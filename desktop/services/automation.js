@@ -2262,7 +2262,7 @@ export class AutomationService extends EventEmitter {
     await this.setMarketplaceText(field, location);
     const option = await this.pollUntil(
       () => this.findLocationSuggestion(location),
-      { timeout: 8000, interval: 50 },
+      { timeout: 15000, interval: 100 },
     );
     if (option) {
       const selectedText = (await option.innerText().catch(() => "")).trim();
@@ -2277,9 +2277,10 @@ export class AutomationService extends EventEmitter {
       );
       return selectedText || location;
     } else {
+      const visibleText = await this.page.locator("body").innerText().catch(() => "");
       this.emit(
         "log",
-        `${tag} Saran lokasi tidak ditemukan: "${location}". Pilih manual.`,
+        `${tag} Saran lokasi tidak ditemukan: "${location}". Teks halaman: ${visibleText.slice(-500)}`,
         "warn",
       );
     }
@@ -2307,7 +2308,22 @@ export class AutomationService extends EventEmitter {
         fallback = candidate;
       }
     }
-    return fallback;
+    if (fallback) return fallback;
+
+    const textCandidates = this.page.getByText(exactTarget, { exact: true });
+    const textCount = await textCandidates.count();
+    for (let index = 0; index < textCount; index++) {
+      const candidate = textCandidates.nth(index);
+      if (await candidate.isVisible().catch(() => false)) return candidate;
+    }
+
+    const partialCandidates = this.page.getByText(exactTarget, { exact: false });
+    const partialCount = await partialCandidates.count();
+    for (let index = 0; index < partialCount; index++) {
+      const candidate = partialCandidates.nth(index);
+      if (await candidate.isVisible().catch(() => false)) return candidate;
+    }
+    return null;
   }
 
   async autoPublish(tag, expectedLocation, selectedLocation = "") {
