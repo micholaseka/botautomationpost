@@ -1131,9 +1131,6 @@ export class AutomationService extends EventEmitter {
         "Belum terdeteksi login. Silakan login manual ke Facebook terlebih dahulu.",
       );
     }
-    this.running = true;
-    this.stopRequested = false;
-
     const {
       photoPaths,
       locations,
@@ -1156,6 +1153,9 @@ export class AutomationService extends EventEmitter {
         `Butuh minimal ${totalPostings} foto (1 foto per posting), baru ada ${photoPaths.length}. Tambah foto atau kurangi jumlah posting.`,
       );
     }
+
+    this.running = true;
+    this.stopRequested = false;
 
     this.emit("log", "--- MEMULAI BATCH POSTING ---", "info");
     this.emit(
