@@ -441,6 +441,7 @@ function buildListing() {
     condition: els.condition.value,
     description: els.description.value.trim(),
     locations: getLocations(),
+    locationCity: els.citySelector?.value?.trim() || "",
     loops: Number.parseInt(els.loops.value, 10) || 1,
   };
 }

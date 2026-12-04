@@ -1447,7 +1447,10 @@ export class AutomationService extends EventEmitter {
     await this.waitForUploadsToSettle(tag);
     await this.recheckCoreFields(item, tag);
     await this.typeLocation(item.expectedLocation, tag);
-    await this.waitForManualLocationAndPublish(tag, item.expectedLocation);
+    const publishedAutomatically = await this.autoPublish(tag, item.expectedLocation);
+    if (!publishedAutomatically) {
+      await this.waitForManualLocationAndPublish(tag, item.expectedLocation);
+    }
 
     // Baris ini hanya tercapai kalau batch TIDAK dibatalkan (waitFor... memanggil
     // throwIfCancelled di akhir). Jadi tab dengan form yang belum terbit tidak
@@ -2277,7 +2280,7 @@ export class AutomationService extends EventEmitter {
 
   async findLocationSuggestion(target) {
     const candidates = this.page.locator(
-      '[role="listbox"] [role="option"], [role="listbox"] li',
+      '[role="listbox"] [role="option"], [role="listbox"] li, [role="option"], [role="menu"] [role="menuitem"], [role="combobox"] + div [role="button"]',
     );
     const normalized = (value) =>
       value.normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleLowerCase();
@@ -2297,6 +2300,40 @@ export class AutomationService extends EventEmitter {
       }
     }
     return fallback;
+  }
+
+  async autoPublish(tag, expectedLocation) {
+    const selected = await this.detectSelectedMarketplaceLocation();
+    if (!selected || !this.locationMatches(selected, expectedLocation)) {
+      this.emit("log", `${tag} Lokasi belum terverifikasi; menunggu manual.`, "warn");
+      return false;
+    }
+
+    const buttons = this.page.locator('button, [role="button"]');
+    const count = await buttons.count();
+    for (let index = 0; index < count; index++) {
+      const button = buttons.nth(index);
+      if (!(await button.isVisible().catch(() => false))) continue;
+      const text = (await button.innerText().catch(() => "")).trim();
+      if (!/(publish|terbitkan|jual)/i.test(text)) continue;
+      if (await button.isDisabled().catch(() => true)) continue;
+      await button.click();
+      this.emit("log", `${tag} Lokasi terverifikasi; tombol Terbitkan diklik.`, "success");
+      await this.pollUntil(async () => {
+        const body = await this.page.locator("body").innerText().catch(() => "");
+        return /(published|diterbitkan|berhasil)/i.test(body) || null;
+      }, { timeout: 15000, interval: 300 });
+      return true;
+    }
+    this.emit("log", `${tag} Tombol Terbitkan belum ditemukan; menunggu manual.`, "warn");
+    return false;
+  }
+
+  locationMatches(selected, expected) {
+    const normalize = (value) => String(value).normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleLowerCase();
+    const actual = normalize(selected);
+    const target = normalize(expected);
+    return actual === target || actual.includes(target) || target.includes(actual);
   }
 
   async waitForManualLocationAndPublish(tag, expectedLocation) {
