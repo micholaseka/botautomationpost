@@ -1424,10 +1424,7 @@ export class AutomationService extends EventEmitter {
     await this.fillDescription(item.description, tag);
     await this.waitForUploadsToSettle(tag);
     await this.recheckCoreFields(item, tag);
-    const targetLocation = /^\d{5}$/.test(item.expectedLocation) && item.locationCity
-      ? `${item.expectedLocation} ${item.locationCity}`
-      : item.expectedLocation;
-    const selectedLocation = await this.typeLocation(targetLocation, tag);
+    const selectedLocation = await this.typeLocation(item.expectedLocation, tag);
     const publishedAutomatically = await this.autoPublish(
       tag,
       item.expectedLocation,
@@ -2059,7 +2056,26 @@ export class AutomationService extends EventEmitter {
     );
   }
 
+  async skipAiLabel(tag) {
+    const labels = ["Beri label AI", "Label AI", "AI label", "Add AI label"];
+    for (const text of labels) {
+      const node = await this.findFirstVisible(this.page.getByText(text, { exact: false }));
+      if (!node) continue;
+      const container = node.locator("xpath=ancestor::*[.//input[@type='checkbox'] or .//*[@role='checkbox']][1]");
+      const checkbox = await this.findFirstVisible(container.locator("input[type='checkbox'], [role='checkbox']"));
+      if (!checkbox) continue;
+      const checked = (await checkbox.isChecked().catch(() => false)) ||
+        (await checkbox.getAttribute("aria-checked").catch(() => "")) === "true";
+      if (checked) {
+        await checkbox.click();
+        this.emit("log", `${tag} Opsi label AI dimatikan.`, "info");
+      }
+      return;
+    }
+  }
+
   async fillLabel(label, tag) {
+    await this.skipAiLabel(tag);
     await this.fillMarketplaceTextField(label, tag, {
       fieldName: "label",
       selectors:
@@ -2281,12 +2297,8 @@ export class AutomationService extends EventEmitter {
       const text = (await candidate.innerText().catch(() => "")).trim();
       const firstLine = text.split("\n")[0].trim();
       const candidateText = normalized(text || firstLine);
-      const postal = normalizedTarget.match(/\b\d{5}\b/)?.[0];
-      const targetWords = normalizedTarget.split(/\s+/).filter((word) => word !== postal);
       const exactMatch = candidateText === normalizedTarget || normalized(firstLine) === normalizedTarget;
-      const postalCityMatch = postal && candidateText.includes(postal) &&
-        targetWords.every((word) => candidateText.includes(word));
-      if (exactMatch || postalCityMatch) {
+      if (exactMatch) {
         const key = candidateText;
         if (!matchTexts.has(key)) {
           matchTexts.add(key);
