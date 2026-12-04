@@ -1146,10 +1146,6 @@ export class AutomationService extends EventEmitter {
       "warn",
     );
 
-    if (totalPostings > 10) {
-      throw new Error("Jumlah formulir dalam satu batch tidak boleh lebih dari 10.");
-    }
-
     try {
       let currentIndex = 0;
 
@@ -1331,9 +1327,6 @@ export class AutomationService extends EventEmitter {
       throw new Error("Pilih kondisi barang dari daftar yang tersedia.");
     if (!Number.isInteger(loops) || loops < 1 || loops > 150)
       throw new Error("Jumlah posting harus antara 1 sampai 150.");
-    if (loops * locations.length > 10)
-      throw new Error("Jumlah formulir dalam satu batch tidak boleh lebih dari 10.");
-
     return {
       photoPaths,
       locations,
