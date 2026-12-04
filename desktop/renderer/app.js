@@ -193,6 +193,19 @@ function renderLocationChoices(errorMessage = "") {
   summary.className = errorMessage ? "help-text error" : "help-text";
   summary.textContent = errorMessage || `${state.locationChoices.length} pilihan tersedia.`;
   els.locationChoices.appendChild(summary);
+  if (!errorMessage && state.locationChoices.length) {
+    const selectAll = document.createElement("button");
+    selectAll.type = "button";
+    selectAll.className = "secondary-btn";
+    selectAll.textContent = "Centang semua";
+    selectAll.addEventListener("click", () => {
+      const values = state.locationChoices.map((item) => item.value);
+      els.location.value = values.join(" / ");
+      renderLocationChoices();
+      updatePairingInfo();
+    });
+    els.locationChoices.appendChild(selectAll);
+  }
   const selected = new Set(getLocations());
   state.locationChoices.forEach((item) => {
     const label = document.createElement("label");
