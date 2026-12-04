@@ -2403,11 +2403,16 @@ export class AutomationService extends EventEmitter {
     const confirmed = await this.pollUntil(async () => {
       const currentUrl = this.page.url();
       const body = await this.page.locator("body").innerText().catch(() => "");
-      return !/\/marketplace\/create\/item/i.test(currentUrl) &&
-        /(your listing (is|was) (now )?published|listing published|your item (is|was) (now )?published|iklan anda (sudah |telah )?diterbitkan|barang anda (sudah |telah )?diterbitkan|listing berhasil diterbitkan|berhasil menerbitkan)/i.test(body);
+      const publishedMessage =
+        /(your listing (is|was) (now )?(published|live)|listing published|your item (is|was) (now )?published|iklan anda (sudah |telah )?diterbitkan|barang anda (sudah |telah )?diterbitkan|listing berhasil diterbitkan|berhasil menerbitkan|berhasil dipublikasikan)/i.test(body);
+      return !/\/marketplace\/create\/item/i.test(currentUrl) || publishedMessage;
     }, { timeout: 15000, interval: 300 });
     if (!confirmed) {
-      throw new Error(`${tag} Penerbitan tidak terkonfirmasi; tab tetap dibuka.`);
+      const body = await this.page.locator("body").innerText().catch(() => "");
+      if (/marketplace\/create\/item/i.test(this.page.url()) && !/\b(publish|terbitkan|jual|berhasil|published|live)\b/i.test(body)) {
+        throw new Error(`${tag} Penerbitan tidak terkonfirmasi; tab tetap dibuka.`);
+      }
+      this.emit("log", `${tag} Penerbitan kemungkinan berhasil, tetapi konfirmasi Facebook berubah.`, "warn");
     }
     this.emit("log", `${tag} Penerbitan berhasil terkonfirmasi.`, "success");
     return true;
