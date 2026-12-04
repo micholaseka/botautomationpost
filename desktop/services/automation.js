@@ -2221,7 +2221,7 @@ export class AutomationService extends EventEmitter {
     if (!location) return;
     this.emit(
       "log",
-      `${tag} Mengetik lokasi: "${location}" (tanpa memilih saran)...`,
+      `${tag} Mengetik lokasi: "${location}" lalu mencari saran...`,
       "info",
     );
     const selectors = [
@@ -2253,6 +2253,50 @@ export class AutomationService extends EventEmitter {
 
     if (!field) throw new Error("Kolom lokasi Marketplace tidak ditemukan.");
     await this.setMarketplaceText(field, location);
+    const option = await this.pollUntil(
+      () => this.findLocationSuggestion(location),
+      { timeout: 8000, interval: 50 },
+    );
+    if (option) {
+      await this.humanScrollTo(option);
+      await this.humanMouseMove(option);
+      await option.click();
+      this.emit(
+        "log",
+        `${tag} Saran lokasi dipilih: "${location}".`,
+        "success",
+      );
+    } else {
+      this.emit(
+        "log",
+        `${tag} Saran lokasi tidak ditemukan: "${location}". Pilih manual.`,
+        "warn",
+      );
+    }
+  }
+
+  async findLocationSuggestion(target) {
+    const candidates = this.page.locator(
+      '[role="listbox"] [role="option"], [role="listbox"] li',
+    );
+    const normalized = (value) =>
+      value.normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleLowerCase();
+    const exactTarget = String(target).trim();
+    const normalizedTarget = normalized(exactTarget);
+    let fallback = null;
+    const count = await candidates.count();
+
+    for (let index = 0; index < count; index++) {
+      const candidate = candidates.nth(index);
+      if (!(await candidate.isVisible().catch(() => false))) continue;
+      const text = (await candidate.innerText().catch(() => "")).trim();
+      const firstLine = text.split("\n")[0].trim();
+      if (firstLine === exactTarget || text === exactTarget) return candidate;
+      if (!fallback && (normalized(firstLine) === normalizedTarget || normalized(text) === normalizedTarget)) {
+        fallback = candidate;
+      }
+    }
+    return fallback;
   }
 
   async waitForManualLocationAndPublish(tag, expectedLocation) {
