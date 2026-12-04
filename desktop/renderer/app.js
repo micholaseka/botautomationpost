@@ -187,11 +187,11 @@ function getLocations() {
   return els.location.value.split("/").map((value) => value.trim()).filter(Boolean);
 }
 
-function renderLocationChoices() {
+function renderLocationChoices(errorMessage = "") {
   els.locationChoices.replaceChildren();
   const summary = document.createElement("p");
-  summary.className = "help-text";
-  summary.textContent = `${state.locationChoices.length} pilihan tersedia.`;
+  summary.className = errorMessage ? "help-text error" : "help-text";
+  summary.textContent = errorMessage || `${state.locationChoices.length} pilihan tersedia.`;
   els.locationChoices.appendChild(summary);
   const selected = new Set(getLocations());
   state.locationChoices.forEach((item) => {
@@ -220,7 +220,14 @@ async function loadLocationChoices() {
     return;
   }
   const kind = document.querySelector('input[name="locationMode"]:checked')?.value || "location";
-  state.locationChoices = await api.listCityLocations(city, kind);
+  try {
+    state.locationChoices = await api.listCityLocations(city, kind);
+  } catch (error) {
+    state.locationChoices = [];
+    renderLocationChoices(error instanceof Error ? error.message : String(error));
+    appendLog(`Gagal memuat database lokasi: ${error.message || error}`, "error");
+    return;
+  }
   if (!state.locationChoices.length && kind === "postal") {
     appendLog(`Tidak ada kode pos untuk ${city}.`, "warn");
   }
@@ -448,7 +455,14 @@ function buildListing() {
 
 async function loadCities() {
   if (!api?.listCities || !els.citySelector) return;
-  const cities = await api.listCities();
+  let cities;
+  try {
+    cities = await api.listCities();
+  } catch (error) {
+    renderLocationChoices(error instanceof Error ? error.message : String(error));
+    appendLog(`Gagal memuat database lokasi: ${error.message || error}`, "error");
+    return;
+  }
   for (const city of cities) {
     const option = document.createElement("option");
     option.value = city.name;
@@ -481,6 +495,11 @@ function bridgeIpc() {
     setPostingState(false);
     setProgress(0, state.totalPosts, "Batch dibatalkan");
     appendLog("Batch dihentikan oleh pengguna.", "warn");
+  });
+  api.onLocationDatabaseError?.((error) => {
+    state.locationChoices = [];
+    renderLocationChoices(String(error));
+    appendLog(`Gagal memuat database lokasi: ${error}`, "error");
   });
   api.onError((error) => {
     setPostingState(false);

@@ -11,6 +11,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     listCities: () => ipcRenderer.invoke('locations:list-cities'),
     listCityLocations: (city, kind) => ipcRenderer.invoke('locations:by-city', city, kind),
     searchLocations: (query) => ipcRenderer.invoke('locations:search', query),
+    onLocationDatabaseError: (callback) => {
+        const listener = (_event, error) => callback(error);
+        ipcRenderer.on('locations:error', listener);
+        return () => ipcRenderer.removeListener('locations:error', listener);
+    },
     getFilePath: (file) => webUtils.getPathForFile(file),
 
     // Listen (events from main)

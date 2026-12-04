@@ -29,7 +29,6 @@
     "asar": true,
     "files": [
       "desktop/**/*",
-      "data/locations.sqlite",
       "package.json"
     ],
     "extraResources": [

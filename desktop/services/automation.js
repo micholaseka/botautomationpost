@@ -1147,11 +1147,7 @@ export class AutomationService extends EventEmitter {
     );
 
     if (totalPostings > 10) {
-      this.emit(
-        "log",
-        `PERINGATAN: Total ${totalPostings} formulir dalam satu batch berisiko memicu spam filter Facebook. Disarankan maksimal 5-10 posting per sesi.`,
-        "warn",
-      );
+      throw new Error("Jumlah formulir dalam satu batch tidak boleh lebih dari 10.");
     }
 
     try {
@@ -1192,28 +1188,36 @@ export class AutomationService extends EventEmitter {
             text: `Posting ${postingNumber}/${totalPostings}...`,
           });
 
-          await this.executeSinglePost(
-            {
-              photos: photoForThisPost,
-              title: dynamicTitle,
-              price,
-              sku: dynamicSku,
-              label: dynamicLabel,
-              brand,
-              category,
-              subcategory,
-              condition,
-              description: dynamicDescription,
-              expectedLocation,
-            },
-            tag,
-          );
+          let publishedAutomatically;
+          try {
+            publishedAutomatically = await this.executeSinglePost(
+              {
+                photos: photoForThisPost,
+                title: dynamicTitle,
+                price,
+                sku: dynamicSku,
+                label: dynamicLabel,
+                brand,
+                category,
+                subcategory,
+                condition,
+                description: dynamicDescription,
+                expectedLocation,
+              },
+              tag,
+            );
+          } finally {
+            if (this.page && !this.page.isClosed() && this.page !== this.mainPage) {
+              await this.page.close().catch(() => {});
+            }
+            this.restoreMainPage();
+          }
 
           this.throwIfCancelled();
 
           this.emit(
             "log",
-            `${tag} Lokasi dan penerbitan telah dikonfirmasi manual.`,
+            `${tag} Lokasi dan penerbitan telah dikonfirmasi ${publishedAutomatically ? "otomatis" : "manual"}.`,
             "success",
           );
 
@@ -1327,6 +1331,8 @@ export class AutomationService extends EventEmitter {
       throw new Error("Pilih kondisi barang dari daftar yang tersedia.");
     if (!Number.isInteger(loops) || loops < 1 || loops > 150)
       throw new Error("Jumlah posting harus antara 1 sampai 150.");
+    if (loops * locations.length > 10)
+      throw new Error("Jumlah formulir dalam satu batch tidak boleh lebih dari 10.");
 
     return {
       photoPaths,
@@ -1428,14 +1434,12 @@ export class AutomationService extends EventEmitter {
       item.expectedLocation,
       selectedLocation,
     );
-    if (!publishedAutomatically) {
-      await this.waitForManualLocationAndPublish(tag, item.expectedLocation);
-    }
 
     // Baris ini hanya tercapai kalau batch TIDAK dibatalkan (waitFor... memanggil
     // throwIfCancelled di akhir). Jadi tab dengan form yang belum terbit tidak
     // ikut tertutup saat pengguna menekan Batal.
     await this.closePostedTab(postPage, tag);
+    return publishedAutomatically;
   }
 
   async closePostedTab(postPage, tag) {
@@ -2254,13 +2258,10 @@ export class AutomationService extends EventEmitter {
       return selectedText || location;
     } else {
       const visibleText = await this.page.locator("body").innerText().catch(() => "");
-      this.emit(
-        "log",
+      throw new Error(
         `${tag} Saran lokasi tidak ditemukan: "${location}". Teks halaman: ${visibleText.slice(-500)}`,
-        "warn",
       );
     }
-    return "";
   }
 
   async findLocationSuggestion(target) {
@@ -2356,8 +2357,7 @@ export class AutomationService extends EventEmitter {
       { timeout: 5000, interval: 200 },
     );
     if (!selected) {
-      this.emit("log", `${tag} Lokasi belum terverifikasi setelah dipilih; menunggu manual.`, "warn");
-      return false;
+      throw new Error(`${tag} Lokasi tidak cocok atau ambigu; bot dihentikan agar tidak salah memilih.`);
     }
     this.emit("log", `${tag} Lokasi terdeteksi: "${selected}".`, "info");
 
@@ -2377,8 +2377,7 @@ export class AutomationService extends EventEmitter {
       { timeout: 10000, interval: 250 },
     );
     if (!publishButton) {
-      this.emit("log", `${tag} Tombol Terbitkan belum ditemukan; menunggu manual.`, "warn");
-      return false;
+      throw new Error(`${tag} Tombol Terbitkan tidak ditemukan; bot dihentikan.`);
     }
 
     await this.humanScrollTo(publishButton);

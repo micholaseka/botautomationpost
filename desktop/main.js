@@ -132,13 +132,37 @@ ipcMain.handle('continue-after-manual-publish', async () => {
     }
 });
 
-ipcMain.handle('locations:list-cities', () => locations.listCities());
+function locationDatabaseError(operation, err) {
+    const message = err instanceof Error ? err.message : String(err);
+    const error = `Gagal ${operation} database lokasi: ${message}`;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('locations:error', error);
+    }
+    throw new Error(error);
+}
+
+ipcMain.handle('locations:list-cities', () => {
+    try {
+        return locations.listCities();
+    } catch (err) {
+        return locationDatabaseError('memuat kota dari', err);
+    }
+});
 ipcMain.handle('locations:by-city', (_event, city, kind = 'location') => {
-    const databaseKind = kind === 'postal' ? 'postal_code' : 'location';
-    return locations.byCity(city, 1000).filter((item) => item.kind === databaseKind);
-},
-);
-ipcMain.handle('locations:search', (_event, query) => locations.search(query));
+    try {
+        const databaseKind = kind === 'postal' ? 'postal_code' : 'location';
+        return locations.byCity(city, 1000).filter((item) => item.kind === databaseKind);
+    } catch (err) {
+        return locationDatabaseError('memuat pilihan lokasi dari', err);
+    }
+});
+ipcMain.handle('locations:search', (_event, query) => {
+    try {
+        return locations.search(query);
+    } catch (err) {
+        return locationDatabaseError('mencari di', err);
+    }
+});
 
 ipcMain.handle('check-session', async () => {
     try {
