@@ -207,6 +207,9 @@ function renderLocationChoices(errorMessage = "") {
     els.locationChoices.appendChild(selectAll);
   }
   const selected = new Set(getLocations());
+  summary.textContent = errorMessage
+    ? errorMessage
+    : `${selected.size} dari ${state.locationChoices.length} lokasi dipilih.`;
   state.locationChoices.forEach((item) => {
     const label = document.createElement("label");
     label.className = "location-choice";
@@ -217,6 +220,7 @@ function renderLocationChoices(errorMessage = "") {
     checkbox.addEventListener("change", () => {
       const values = Array.from(els.locationChoices.querySelectorAll("input:checked"), (input) => input.value);
       els.location.value = values.join(" / ");
+      renderLocationChoices();
       updatePairingInfo();
     });
     label.append(checkbox, document.createTextNode(` ${item.value}`));
