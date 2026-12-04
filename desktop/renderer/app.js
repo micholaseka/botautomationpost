@@ -373,8 +373,8 @@ function validateListing() {
   }
 
   const loops = Number.parseInt(els.loops.value, 10);
-  if (Number.isNaN(loops) || loops < 1 || loops > 20) {
-    return "Jumlah posting harus antara 1 sampai 20 (demi keamanan akun).";
+  if (Number.isNaN(loops) || loops < 1 || loops > 150) {
+    return "Jumlah posting harus antara 1 sampai 150.";
   }
 
   return "";

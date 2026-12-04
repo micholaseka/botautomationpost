@@ -1349,8 +1349,8 @@ export class AutomationService extends EventEmitter {
     }
     if (condition && !MARKETPLACE_CONDITIONS[condition])
       throw new Error("Pilih kondisi barang dari daftar yang tersedia.");
-    if (!Number.isInteger(loops) || loops < 1 || loops > 20)
-      throw new Error("Jumlah posting harus antara 1 sampai 20 (demi keamanan akun).");
+    if (!Number.isInteger(loops) || loops < 1 || loops > 150)
+      throw new Error("Jumlah posting harus antara 1 sampai 150.");
 
     return {
       photoPaths,
