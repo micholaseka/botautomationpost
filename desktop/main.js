@@ -133,8 +133,10 @@ ipcMain.handle('continue-after-manual-publish', async () => {
 });
 
 ipcMain.handle('locations:list-cities', () => locations.listCities());
-ipcMain.handle('locations:by-city', (_event, city, kind = 'location') =>
-    locations.byCity(city, 1000).filter((item) => item.kind === kind),
+ipcMain.handle('locations:by-city', (_event, city, kind = 'location') => {
+    const databaseKind = kind === 'postal' ? 'postal_code' : 'location';
+    return locations.byCity(city, 1000).filter((item) => item.kind === databaseKind);
+},
 );
 ipcMain.handle('locations:search', (_event, query) => locations.search(query));
 
