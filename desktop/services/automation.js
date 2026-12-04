@@ -1156,6 +1156,12 @@ export class AutomationService extends EventEmitter {
 
     const totalPostings = loops * locations.length;
 
+    if (photoPaths.length < totalPostings) {
+      throw new Error(
+        `Butuh minimal ${totalPostings} foto (1 foto per posting), baru ada ${photoPaths.length}. Tambah foto atau kurangi jumlah posting.`,
+      );
+    }
+
     this.emit("log", "--- MEMULAI BATCH POSTING ---", "info");
     this.emit(
       "log",
@@ -1189,8 +1195,7 @@ export class AutomationService extends EventEmitter {
           const expectedLocation = locations[locationIndex];
           const postingNumber = currentIndex + 1;
 
-          const photoIndex = currentIndex % photoPaths.length;
-          const photoForThisPost = [photoPaths[photoIndex]];
+          const photoForThisPost = [photoPaths[currentIndex]];
 
           const dynamicTitle = parseSpintax(title);
           const dynamicDescription = addZeroWidthEntropy(parseSpintax(description));
@@ -1200,7 +1205,7 @@ export class AutomationService extends EventEmitter {
           const tag = `[Formulir ${postingNumber}/${totalPostings} | Lokasi: "${expectedLocation}"]`;
           this.emit(
             "log",
-            `${tag} Menggunakan foto ke-${photoIndex + 1}`,
+            `${tag} Menggunakan foto ke-${currentIndex + 1} dari ${photoPaths.length}.`,
             "info",
           );
           if (dynamicTitle !== title) {
@@ -1295,7 +1300,8 @@ export class AutomationService extends EventEmitter {
     const photoPaths = Array.isArray(payload.photos)
       ? payload.photos.filter(Boolean)
       : [];
-    if (!photoPaths.length) throw new Error("Minimal sertakan 1 foto produk.");
+    if (!photoPaths.length)
+      throw new Error("Minimal sertakan 1 foto produk.");
 
     const missingPhoto = await Promise.all(
       photoPaths.map(async (photoPath) => {
@@ -1349,7 +1355,7 @@ export class AutomationService extends EventEmitter {
     if (condition && !MARKETPLACE_CONDITIONS[condition])
       throw new Error("Pilih kondisi barang dari daftar yang tersedia.");
     if (!Number.isInteger(loops) || loops < 1 || loops > 20)
-      throw new Error("Jumlah perulangan harus antara 1 sampai 20 (demi keamanan akun).");
+      throw new Error("Jumlah posting harus antara 1 sampai 20 (demi keamanan akun).");
 
     return {
       photoPaths,

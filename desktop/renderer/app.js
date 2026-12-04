@@ -184,10 +184,7 @@ function getLocations() {
 }
 
 function getTotalPosts() {
-  return (
-    getLocations().length *
-    Math.max(1, Number.parseInt(els.loops.value, 10) || 1)
-  );
+  return Math.max(1, Number.parseInt(els.loops.value, 10) || 1);
 }
 
 function updateMetrics() {
@@ -377,7 +374,7 @@ function validateListing() {
 
   const loops = Number.parseInt(els.loops.value, 10);
   if (Number.isNaN(loops) || loops < 1 || loops > 20) {
-    return "Jumlah putaran perulangan harus antara 1 sampai 20 (demi keamanan akun).";
+    return "Jumlah posting harus antara 1 sampai 20 (demi keamanan akun).";
   }
 
   return "";
