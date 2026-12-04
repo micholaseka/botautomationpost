@@ -2266,6 +2266,7 @@ export class AutomationService extends EventEmitter {
     const exactTarget = String(target).trim();
     const normalizedTarget = normalized(exactTarget);
     const matches = [];
+    const matchTexts = new Set();
     const count = await candidates.count();
 
     for (let index = 0; index < count; index++) {
@@ -2274,10 +2275,21 @@ export class AutomationService extends EventEmitter {
       const text = (await candidate.innerText().catch(() => "")).trim();
       const firstLine = text.split("\n")[0].trim();
       if (normalized(firstLine) === normalizedTarget || normalized(text) === normalizedTarget) {
-        matches.push(candidate);
+        const key = normalized(text || firstLine);
+        if (!matchTexts.has(key)) {
+          matchTexts.add(key);
+          matches.push(candidate);
+        }
       }
     }
-    return matches.length === 1 ? matches[0] : null;
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1) {
+      const preferred = matches.find((candidate) =>
+        candidate.evaluate((element) => element.matches('[role="option"], li')).catch(() => false),
+      );
+      return preferred || null;
+    }
+    return null;
   }
 
   async selectDeliveryPreferences(tag) {
