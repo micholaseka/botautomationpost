@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, safeStorage } from 'electron';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { AutomationService } from './services/automation.js';
+import { LocationDatabase } from './services/location-db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -12,6 +13,10 @@ const automation = new AutomationService({
     sessionDirectory: app.getPath('userData'),
     safeStorage
 });
+const locationDbPath = app.isPackaged
+    ? path.join(process.resourcesPath, 'locations.sqlite')
+    : path.join(__dirname, '..', 'data', 'locations.sqlite');
+const locations = new LocationDatabase(locationDbPath);
 
 function createWindow() {
     mainWindow = new BrowserWindow({
@@ -126,6 +131,9 @@ ipcMain.handle('continue-after-manual-publish', async () => {
         return { success: false, error: err.message };
     }
 });
+
+ipcMain.handle('locations:list-cities', () => locations.listCities());
+ipcMain.handle('locations:search', (_event, query) => locations.search(query));
 
 ipcMain.handle('check-session', async () => {
     try {

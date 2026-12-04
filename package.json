@@ -7,9 +7,11 @@
   "scripts": {
     "start": "electron .",
     "prepare:chromium": "node scripts/prepare-chromium.mjs",
-    "build": "electron-builder --publish never",
-    "dist:win": "npm run prepare:chromium && electron-builder --win nsis --x64 --publish never",
-    "dist:linux": "npm run prepare:chromium && electron-builder --linux deb rpm --x64 --publish never"
+    "import:locations": "node scripts/import-locations.mjs",
+    "test:locations": "node --test test/location-db.test.mjs",
+    "build": "npm run import:locations && electron-builder --publish never",
+    "dist:win": "npm run prepare:chromium && npm run import:locations && electron-builder --win nsis --x64 --publish never",
+    "dist:linux": "npm run prepare:chromium && npm run import:locations && electron-builder --linux deb rpm --x64 --publish never"
   },
   "author": "",
   "license": "ISC",
@@ -27,17 +29,22 @@
     "asar": true,
     "files": [
       "desktop/**/*",
+      "data/locations.sqlite",
       "package.json"
-    ],
-    "asarUnpack": [
-      "node_modules/playwright/**",
-      "node_modules/playwright-core/**"
     ],
     "extraResources": [
       {
         "from": "vendor/chromium",
         "to": "chromium"
+      },
+      {
+        "from": "data/locations.sqlite",
+        "to": "locations.sqlite"
       }
+    ],
+    "asarUnpack": [
+      "node_modules/playwright/**",
+      "node_modules/playwright-core/**"
     ],
     "win": {
       "target": [

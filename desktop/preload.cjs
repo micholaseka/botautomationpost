@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     cancelPost: () => ipcRenderer.invoke('cancel-post'),
     continueAfterManualPublish: () => ipcRenderer.invoke('continue-after-manual-publish'),
     checkSession: () => ipcRenderer.invoke('check-session'),
+    listCities: () => ipcRenderer.invoke('locations:list-cities'),
+    searchLocations: (query) => ipcRenderer.invoke('locations:search', query),
     getFilePath: (file) => webUtils.getPathForFile(file),
 
     // Listen (events from main)

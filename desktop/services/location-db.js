@@ -1,0 +1,60 @@
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+export class LocationDatabase {
+  constructor(databasePath) {
+    this.databasePath = databasePath;
+    this.db = new DatabaseSync(databasePath, { readOnly: true });
+  }
+
+  listCities() {
+    return this.db.prepare("SELECT name, province FROM cities ORDER BY name").all();
+  }
+
+  byCity(city, limit = 100) {
+    const safeLimit = Math.min(1000, Math.max(1, Number(limit) || 100));
+    return this.db.prepare(`
+      SELECT c.name AS city, c.province, v.value, v.kind
+      FROM location_values v JOIN cities c ON c.id = v.city_id
+      WHERE c.name = ? COLLATE NOCASE
+      ORDER BY v.kind, v.value LIMIT ?
+    `).all(String(city).trim(), safeLimit);
+  }
+
+  byPostal(postal, limit = 100) {
+    const safeLimit = Math.min(1000, Math.max(1, Number(limit) || 100));
+    return this.db.prepare(`
+      SELECT c.name AS city, c.province, v.value, v.kind
+      FROM location_values v JOIN cities c ON c.id = v.city_id
+      WHERE v.value = ? AND v.kind = 'postal_code'
+      ORDER BY c.name LIMIT ?
+    `).all(String(postal).trim(), safeLimit);
+  }
+
+  search(query = "", limit = 50) {
+    const value = String(query).trim();
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
+    if (!value) return [];
+    const pattern = `%${value}%`;
+    return this.db.prepare(`
+      SELECT c.name AS city, c.province, v.value, v.kind
+      FROM location_values v
+      JOIN cities c ON c.id = v.city_id
+      WHERE c.name LIKE ? OR v.value LIKE ?
+      ORDER BY c.name, v.kind, v.value
+      LIMIT ?
+    `).all(pattern, pattern, safeLimit);
+  }
+
+  close() {
+    this.db.close();
+  }
+}
+
+export function openLocationDatabase(databasePath) {
+  if (!fs.existsSync(databasePath)) {
+    throw new Error(`Location database tidak ditemukan: ${path.basename(databasePath)}`);
+  }
+  return new LocationDatabase(databasePath);
+}

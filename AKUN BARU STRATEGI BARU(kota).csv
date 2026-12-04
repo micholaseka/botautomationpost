@@ -1,0 +1,1243 @@
+SURABAYA,,JOMBANG,,KEDIRI,,BLITAR,,PACITAN,,GRESIK,,TULUNGAGUNG,,SIDOARJO,,LAMONGAN,,PONOROGO,,MALANG,,NGANJUK,,TRENGGALEK,,MOJOKERTO
+LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI,,LOKASI
+60111,,61411,,64111,,66113,,63511,,61111,,66211,,"(( Tambakcemandi )), Indonesia",,62211,,63411,,65111,,64311,,66311,,61311
+60112,,61412,,64112,,66114,,63512,,61112,,66212,,61212,,62212,,63412,,65112,,64312,,66312,,61312
+60113,,61413,,64113,,66115,,63513,,61113,,66213,,61213,,62213,,63413,,65113,,64313,,66313,,61313
+60114,,61415,,64114,,66116,,63514,,61114,,66214,,61214,,62214,,63414,,65115,,64314,,66314,,61314
+60115,,61416,,64115,,66117,,63515,,61115,,66215,,61215,,62215,,63415,,65116,,64315,,66315,,61315
+60116,,61417,,64116,,66121,,63516,,61116,,66216,,61216,,62216,,63416,,65117,,64391,,66316,,61316
+60117,,61418,,64117,,66122,,63518,,61117,,66217,,61217,,62217,,63417,,65118,,64392,,66317,,61317
+60118,,61419,,64118,,66124,,63552,,61118,,66218,,61218,,62218,,63418,,65119,,64393,,66318,,61318
+60119,,61451,,64119,,66125,,63553,,61119,,66219,,61219,,62252,,63419,,65121,,64394,,66319,,61319
+60121,,61452,,64121,,66126,,63554,,61121,,66252,,61223,,62253,,63451,,65122,,64395,,66351,,61321
+60122,,61453,,64122,,66133,,63561,,61122,,66253,,61224,,62254,,63453,,65123,,64411,,66352,,61322
+60123,,61454,,64123,,66134,,63571,,61123,,66261,,61225,,62255,,63454,,65124,,64413,,66361,,61323
+60124,,61455,,64124,,66135,,63572,,61124,,66262,,61226,,62256,,63455,,65125,,64415,,66362,,61324
+60125,,61456,,64125,,66136,,63573,,61151,,66263,,61228,,62257,,,,65126,,64416,,66363,,61325
+60126,,61457,,64126,,66137,,63581,,61152,,66271,,61231,,62261,,63461,,65132,,64417,,66364,,61326
+60127,,61461,,64127,,66151,,63582,,61153,,66273,,61233,,62262,,63462,,65133,,64418,,66365,,61327
+60128,,61462,,64128,,66152,,63583,,61154,,66274,,61234,,62263,,63463,,65134,,64419,,66371,,61328
+60129,,61463,0,64129,,66153,,63584,,61155,,66275,,61252,,62264,,63464,,65135,,64451,,66372,,61351
+60131,,61471,,64131,,66154,,"Bandar, Jawa Timur, Indonesia",,61156,,66281,,61253,,62265,,63471,,65136,,64452,,66373,,61352
+60132,,61473,,64132,,66155,,Cangkring,,61162,,66283,,61254,,62271,,63472,,65137,,64453,,66381,,61353
+60133,,61474,,64133,,66161,,Cemeng,,61171,,66284,,61256,,62272,,63473,,65138,,64461,,66382,,61354
+60134,,61475,,64134,,66163,,Cokrokembang,,61172,,66291,,61257,,62273,,63474,,65139,,64462,,"Bendoagung, Jawa Timur, Indonesia",,61361
+60135,,61476,,64135,,66171,,Dadapan,,61173,,66292,,61258,,62274,,63475,,65141,,64471,,"Doerenan, East Java",,61362
+60136,,61481,,64136,,66172,,Dersono,,61174,,66293,,61261,,62275,,63481,,65142,,64472,,"Dongko, Jawa Timur, Indonesia",,61363
+60141,,61482,,64137,,66173,,Gasang,,61175,,Bago,,61262,,62281,,63482,,65143,,64473,,Gembleh,,61364
+60143,,61483,,64138,,66174,,Gawang,,61176,,Bangoan,,61263,,62282,,63491,,65144,,64474,,"Jarakan, Jawa Timur, Indonesia",,61371
+60144,,61484,,64139,,66181,,Gayuhan,,61177,,"Boro, Tulungagung",,61264,,62283,,63492,,65145,,64475,,"Kacangan, Jawa Timur, Indonesia",,61372
+60145,,61485,,64151,,66182,,Gedangan,,61181,,Botoran,,61265,,62284,,63493,,65146,,64481,,Karangsoko,,61373
+60151,,Alang Alang Caruban,,64152,,66183,,Gedompol,,61182,,"Boyolangu, Jawa Timur, Indonesia",,61271,,62291,,"Badegan, Jawa Tengah, Indonesia",,65147,,64482,,"Munjungan, Jawa Timur, Indonesia",,61374
+60152,,Asem Gede,,64153,,66184,,Gegeran,,Abar-Abir,,Bulusari ,,61272,,62292,,"Bajang, Jawa Timur, Indonesia",,65148,,64484,,Ngadirengga,,61375
+60153,,"Badang, Ngoro",,64154,,66186,,Gemaharjo,,"Abar-abir, East Java",,"Campurdarat, Jawa Timur, Indonesia",,61273,,62293,,Bangunsari,,65149,,Babadan,,Ngantru,,61381
+60154,,"Badas, Sumobito",,64155,,66187,,Gembong,,Ambeng Ambeng Watangrejo,,"Domasan, East Java",,61274,,"Babad, East Java",,Banyudono,,65151,,"Babadan, Patianrowo",,Ngares,,61382
+60155,,Bagus Kedaleman,,64156,,66191,,Gembuk,,"Araararedja, East Java",,Gendingan 1,,61275,,"Babat, East Java ",,Bareng ,,65152,,Bagor,,"Ngepeh, Jawa Timur, Indonesia",,61383
+60161,,Bakalanrayung,,,,66192,,Gendaran,,Asempapak,,Gendingan 2,,61276,,"Babat, Jawa Timur, Indonesia",,Beduri,,65153,,Bagor Kulon,,Ngetal,,61384
+60162,,Balong Besuk,,64161,,66193,,Glinggangan,,Babakbawo,,"Gondang, Jawa Timur, Indonesia",,Anggaswangi,,"Bandung 1, Indonesia",,Brotonegaran,,65154,,Bagor Wetan,,"Nglongsor, Jawa Timur, Indonesia",,61385
+60163,,Balonggemek,,64162,,66194,,Gondang,,Babaksari,,Jepun,,"Badas, Jawa Timur, Indonesia",,"Bangkok, Jawa Timur, Indonesia",,"Bungkal, Jawa Timur, Indonesia",,65155,,"Bagor, East Java",,Ngulah Kulon,,Awangawang
+60164,,Balongsari ,,64171,,Bacem,,Gondosari,,Babatan,,"Kalangbret, Jawa Timur, Indonesia",,Bakalan Wringinpitu,,Banjarmendalan,,Cokromenggalan,,65156,,Bajang,,Ngulah Wetan,,Balongmojo
+60165,,Bandung,,64172,,"Bacem, Jawa Timur, Indonesia",,Gunung Rejo,,"Bakalan, East Java",,"Kalidawir, Jawa Timur, Indonesia",,Bakung Pringgodani,,"Bapuhbandung, East Java",,Gupolo,,65157,,Bajulan,,"Panggul, Jawa Timur, Indonesia",,Balongsari
+60171,,Bangsri,,64173,,"Beru, Jawa Timur, Indonesia",,Gunungsari,,"Bakung, East Java",,Kampungdalem,,Bakung Temenggungan,,"Bapuh-baru, East Java",,"Jenangan, Jawa Timur, Indonesia",,65158,,Baleturi,,Parakan,,"Balongtjangak, East Java"
+60172,,Banjar Dowo,,64174,,Bendo,,Hadiluwih,,"Balekambang, East Java",,Karangwaru,,"Balanggabus, East Java",,Beru,,Kadipaten,,65162,,Balong Asem,,"Poele 1, East Java",,"Bangsal, Jawa Timur, Indonesia"
+60173,,Banjar Sari,,64175,,Bendogerit,,Hadiwarno,,Balikterus,,Kauman    ,,"Balepanjang, East Java",,Besur,,Kanitem,,65163,,Balong Gebang,,"Pogalan, Jawa Timur, Indonesia",,"Bangun, East Java"
+60174,,Banjaragung ,,,,"Bendorejo, East Java",,Jatigunung,,Balong Panggang,,Kauman     ,,Balong Garut,,Blajo,,Kepatihan     ,,65164,,Balong Pacul,,Rejowinangun,,Banjaragung
+60175,,Banyuarang,,64181,,Blitar,,Jatimalang,,"Balongdinding, East Java",,Kedungsoko,,Balongbendo,,Blawi,,"Kesugihan, East Java, Indonesia",,65165,,Balongpacung,,Sambilrejo,,Belahantengah
+60176,,Barong Sawahan,,64182,,"Bumirejo, Jawa Timur, Indonesia",,Jeruk,,"Balongjrambah, East Java",,"Kedungwaru, Jawa Timur, Indonesia",,"Balongbendo, Jawa Timur, Indonesia",,Blawirejo,,"Pulung, Jawa Timur, Indonesia",,65166,,Balongrejo,,Sukosari ,,Bendunganjati
+60177,,Bawangan,,64183,,,,Jetak,,Balongmojo,,Kenayan,,Balongdowo,,"Bluluk, East Java ",,,,65167,,Balongrejo I,,Sumberdadi,,Bening
+60178,,Bedah Lawak,,64211,,Doko,,Jetis Kidul,,Balongpanggang,,Kepatihan ,,"Balongdowo, Jawa Timur, Indonesia",,Blumbang,,Mangkujayan,,65168,,Banaran,,Sumbergedong,,Beratkulon
+60179,,"Bejijong, East Java",,64212,,"Gabru, East Java",,"Jetis-kidul, East Java",,"Balongpanggang, East Java",,Ketanon,,Balonggabus,,Bluri,,Mangunsuman,,65171,,Banaran ,,Surodakan,,Beratwetan
+60182,,Bendet,,64213,,"Gambar, East Java",,Jetislor,,"Balongsari, Jawa Timur, Indonesia",,"Krenggan, East Java",,Balongmacekan,,Bogobabadan,,"Mlarak, Jawa Timur, Indonesia",,65172,,Banaran Kulon,,"Suruh-wetan, East Java",,Betro
+60183,,Bendungan,,64214,,"Gandusari, Jawa Timur, Indonesia",,Jlubang,,Balongtunjung,,Kutoanyar,,Balongtani,,Bojoasri,,"Ngebel, Jawa Timur, Indonesia",,65173,,Banaran Wetan,,Tamanan ,,Bicak
+60184,,"Betek, Mojoagung",,64215,,Gaprang,,Kalak,,"Balongwangon, East Java",,Majan,,Bangah,,Botoputih,,"Ngrajoen, East Java, Indonesia",,65174,,Bandung,,"Tasikmadoe, East Java",,Bleberan
+60185,,Blimbing,,64216,,"Garum, Jawa Timur, Indonesia",,Kalikuning,,Bambe,,Mangunsari,,"Bangeran, East Java",,Brangsi,,"Ngrayun, Jawa Timur, Indonesia",,65175,,Bandung ,,"Toegoe 1, East Java",,Blimbingsari
+60186,,"Blimbing, Jawa Timur, Indonesia",,64217,,Gedog,,"Kampoeng Tempuran, East Java",,"Bambe, Jawa Timur, Indonesia",,"Ngantru, Jawa Timur, Indonesia",,Bangsri,,Brengkok,,"Ngumpul, Jawa Timur, Indonesia",,65176,,Banggle,,"Watulimo, Jawa Timur, Indonesia",,Blooto
+60187,,Bongkot,,64218,,"Gogoniti, East Java",,Karanganyar,,"Bandung 2, East Java",,"Ngoedjang, East Java",,"Bangsri, East Java",,"Brondong, East Java ",,Ngunut,,65178,,Bangsri,,"Wonocoyo, Jawa Timur, Indonesia",,Brangkal
+60188,,Brambang,,64219,,Jatinom,,Karanggede,,Bandungsekaran,,"Ngujang, Jawa Timur, Indonesia",,Banjar Asri,,Bronjong,,Nologaten,,65179,,"Bangsri, Kertosono",,"Wonocoyo, Trenggalek",,Brayublandong
+60189,,Brangkalan,,64221,,"Jegu, Sutojayan",,Karangnongko,,Bangeran,,"Ngunut, Jawa Timur, Indonesia",,Banjar Kemuning,,Brumbun,,Paju,,65181,,Banjar Anyar,,,,Brayung
+60191,,"Brodot, Bandar Kedung Mulyo",,64222,,Jingglong,,Karangrejo,,"Bangkingan, Jawa Timur, Indonesia",,"Pagerwojo, Jawa Timur, Indonesia",,Banjar Panji,,Bugel,,Pakunden  ,,65182,,Banjar Dowo,,,,Candiharjo
+60192,,Brudu,,64223,,Kalipang,,Kasihan,,Banjaragung,,Panggungrejo,,Banjarbendo,,Bugoharjo,,Patihan Wetan,,65183,,Banjar Sari,,,,Candiwatu
+60195,,Budugsidorejo,,64224,,"Kanigoro, Jawa Timur, Indonesia",,Katipugal,,Banjaran,,"Panjerrejo, East Java",,Banjarkemantren,,Bulutengger,,"Pelem 1, East Java",,65211,,Banjaranyar,,,,Centong
+60196,,Bulurejo,,64225,,Karangsari,,Kayen,,"Banjaran, East Java",,Plandaan,,"Banjarkemantren, East Java",,Bulutigo,,Pinggirsari,,65213,,Banjarejo,,,,Cepokolimo
+60197,,Candi Mulyo,,64226,,Kaulon,,Kebon Agung,,"Banjar-anyar, East Java",,Plosokandang,,"Banjarkemuning, East Java",,Butungan,,"Ponogoro, Jawa Timur, Indonesia",,65214,,Banjarejo   ,,,,Cinandang
+60198,,Cangkringrandu,,64227,,"Kawisari, East Java",,Kebonagung,,Banjarsari,,"Redjotangan 1, East Java",,Banjarsari,,Candisari,,"Pudakkulon, East Java, Indonesia",,65215,,Banjarsari ,,,,Claket
+60199,,Carangwulung,,64228,,Kedungbunder,,Kebondalem,,"Banjarsari, East Java",,Rejoagung,,Banjarwungu,,Canditunggal,,"Sambit, Jawa Timur, Indonesia",,65216,,Bareng,,,,Curahmojo
+60211,,Cetak Gayam,,64229,,"Kembangarum, Sutojayan",,Kebonsari,,Banter,,"Rejotangan, Jawa Timur, Indonesia",,"Bantengan, East Java",,Canggah,,"Sampung, Jawa Tengah, Indonesia",,65391,,"Bareng, Sawahan",,,,Dawar Blandong
+60212,,"Ceweng, Diwek",,64291,,Kepanjen Lor,,Kedungbendo,,Banyutengah,,Ringinpitu,,"Bareng, Jawa Timur, Indonesia",,Cangkring,,"Slahung, Jawa Timur, Indonesia",,65392,,Baron,,,,Dawarblandong
+60213,,"Cukir, Jawa Timur, Indonesia",,64292,,"Keras, East Java",,Kembang,,Banyuurip,,"Ruser, East Java",,Barengkrajan,,Centini,,Surodikraman,,65393,,Batembat,,,,Dilem
+60214,,Cupak,,64293,,Klampok,,Kemuning,,Banyuwangi,,"Sembung, Tulungagung",,"Barengkrajan, Jawa Timur, Indonesia",,Cluring,,"Tamansari, Jawa Timur, Indonesia",,Amadanom,,Begadung,,,,Dinoyo
+60215,,"Curah Malang, Sumobito",,64294,,"Krisik, Jawa Timur, Indonesia",,Kendal,,Baron,,Simo,,Bebekan,,Cungkup,,Tambakbayan,,"Ampel, East Java ",,Begendeng,,,,Dlanggu
+60216,,"Curahmalang, East Java",,"Badek, East Java",,Kuningan,,Ketanggung,,"Batanggadjah, East Java",,"Sumbergempol, Jawa Timur, Indonesia",,Becirongengor,,Dagan,,Tonatan,,"Ampelantuk, East Java",,Benda Asri,,,,Domas
+60217,,Dadi Tunggal,,Balowerti,,"Lodoyo, Jawa Timur, Indonesia",,Ketepung,,Bedanten,,"Sumberpandan, East Java",,"Bendotrelek, East Java",,Daliwangun,,,,Ampeldento,,Bendolo,,,,Dukuhngarjo
+60218,,Dapur Kejambon,,"Bambingan, East Java",,"Maron, Jawa Timur, Indonesia",,Ketro,,"Bedanten, East Java",,"Suruhan, Jawa Timur, Indonesia",,Bendotretek,,Dateng,,,,Ampelgading,,Bendungrejo,,,,Duyung
+60219,,"Darurejo, Plandaan",,Bandar Kidul,,Ngadirejo,,Kledung,,Bedilan,,Tamanan,,Berbek,,Datinawong,,,,"Ampelgading, Jawa Timur, Indonesia",,Berbek,,,,Gading
+60221,,"Denanyar, Jawa Timur, Indonesia",,Bandar Lor,,"Nglegok, Jawa Timur, Indonesia",,Klepu,,"Bedilan, Jawa Timur, Indonesia",,"Tapan, Tulungagung",,"Besuk 2, East Java",,,,,,Ardimulyo,,Betet,,,,Gayaman
+60222,,"Diwek, Jawa Timur, Indonesia",,Banjaran,,Pakunden,,Klepu (Kelepu),,"Belahanredjo, East Java",,Tawangsari,,"Besuk, East Java",,,,,,"Ardimulyo, Jawa Timur, Indonesia",,Blitaran,,,,Gebangmalang
+60223,,"Djombang, Jawa Timur, Indonesia",,Banjarmlati,,Pandanarum,,Klesem,,Belahanrejo,,Tertek,,Besuki,,"Deket-wetan, East Java",,,,Ardirejo,,"Blitaran, Sukomoro",,,,Gebangsari
+60224,,Dukuh Arum,,"Banyakan, Jawa Timur, Indonesia",,Papungan,,Kluwih,,Bendungan,,"Toeloengagoeng, East Java",,Betro,,Deketagung,,,,"Ardirejo, Jawa Timur, Indonesia",,Blongko,,,,Gedeg
+60225,,Dukuh Klopo,,"Besowo, Jawa Timur, Indonesia",,"Pelas, Jawa Timur, Indonesia",,Losari,,Bengkelolor,,Tunggulsari,,Bligo,,Dermo Lemahbang,,,,"Ardowinangun, East Java",,Bodor,,,,Gedongan
+60226,,Dukuh Mojo,,"Bogokidul, East Java",,"Penataran, Jawa Timur, Indonesia",,Mangunharjo,,Benjeng,,Winong,,Bluru Kidul,,Dibe,,,,Argosari,,Bogo,,,,Gembongan
+60227,,Dukuhdimoro,,"Brenggolo, Jawa Timur, Indonesia",,Plosokerep,,"Mangunharjo, Jawa Timur, Indonesia",,Betiting,,"Ngrejo, Jawa Timur",,Bogem Pinggir,,Doyomulyo,,,,Argosuko,,Buduran,,,,"Gembongan, Jawa Timur, Indonesia"
+60228,,Gabusbanaran,,Bujel,,"Pohgajih, Jawa Timur, Indonesia",,Mantren,,Beton,,,,"Bogem, Jawa Timur, Indonesia",,Dradah Blumbang,,,,"Argosuko, East Java",,Bukur,,,,Gemekan
+60229,,Gadingmangu,,Campurejo,,Pojok ,,Menadi,,Betoyoguci,,,,"Bogempinggir, East Java",,Drajat,,,,Argotirto,,Bulu,,,,Gempolkrep
+60231,,Galengdowo,,Dandangan,,"Ponggok, Jawa Timur, Indonesia",,Mendolo Kidul,,Betoyokauman,,,,Bohar,,Drujugurit,,,,Argoyuwono,,Bungur,,,,Gumeng
+60232,,Gambiran,,Dermo,,Rembang,,Mendolo Lor,,"Bibis-kulon, East Java",,,,Boro,,Duduk Lor,,,,Arjosari,,Campur,,,,Gunung Gedangan
+60233,,Gebang Bunder,,Duwet,,"Sanankulon, East Java",,Mentoro,,"Bibis-wetan, East Java",,,,"Boro, Jawa Timur, Indonesia",,"Dukuh, East Java",,,,"Arjosari, Jawa Timur, Indonesia",,Candirejo,,,,Gunungan
+60234,,Gedangan,,"Gadungan, Wates",,"Selopuro, Jawa Timur, Indonesia",,Mlati,,Boboh,,,,Bringinbendo,,Dukuhagung,,,,Arjowilangun,,Cangkringan,,,,Gunungsari
+60235,,Gedangan ,,"Gampeng, East Java",,"Semen, Jawa Timur, Indonesia",,"Pachitan, Jawa Timur, Indonesia",,Bolo,,,,"Bringinbendo, East Java",,Dukuhtunggal,,,,Arjowinangun,,Cengkok,,,,"Jabon, Jawa Timur, Indonesia"
+60236,,Gempol Legundi,,"Gampengrejo, Jawa Timur, Indonesia",,Sentul,,"Punung, Jawa Timur, Indonesia",,"Boro-kulon, East Java",,,,"Bringin-kulon, East Java",,Dumpiagung,,,,Asrikaton,,Cepoko,,,,Jabontegal
+60237,,Genengan Jasem,,Gayam,,"Serang, Jawa Timur, Indonesia",,"Tegalombo, Jawa Timur, Indonesia",,Boteng,,,,"Bringin-wetan, East Java",,Duri Kulon,,,,Babadan,,Cerme,,,,"Jagalan,Mojokerto,Jawa Timur"
+60238,,"Genukwatu, Ngoro",,"Gurah, Jawa Timur, Indonesia",,"Sirahkentjong, East Java",,"Tulakan, Jawa Timur, Indonesia",,Brangkal,,,,Buduran,,Durikedungjero,,,,"Badut, East Java",,Dadapan,,,,Jambuwok
+60239,,Glagahan,,Jagalan,,"Srengat, Jawa Timur, Indonesia",,,,Bringkang,,,,Bulang,,Duriwetan,,,,"Bagor 1, East Java",,Dawuhan,,,,Jampirogo
+60242,,Godong,,Jajar ,,Sumberejo,,Nanggungan,,"Bringkang, East Java",,,,Bulusidokare,,Gambuhan,,,,"Bagor Dua, East Java",,Dawuhan ,,,,Japan
+60243,,Gondang Manis,,"Janti, Wates",,"Suruhwadang, Jawa Timur, Indonesia",,"Nawangan, Jawa Tengah, Indonesia",,Bulangan,,,,"Bulusidokari, Jawa Timur, Indonesia",,Gampang Sejati,,,,Bagor Kulon,,Demangan,,,,Jasem
+60244,,Gondek,,"Joho, Wates",,"Taloen, Jawa Timur, Indonesia",,"Ngadirojo, Jawa Timur, Indonesia",,Bulangkulon,,,,Buncitan,,Ganggantingan,,,,Bakalan,,Dluru,,,,Jatidukuh
+60245,,Gongseng,,"Jugo, Jawa Timur, Indonesia",,Tanggung,,"Pringkuku, Jawa Timur, Indonesia",,Bululanjang,,,,Bungurasih,,Garung,,,,Bakalan Krajan,,Drenges,,,,Jatijejer
+60246,,Grobogan,,Kaliombo,,Tlumpu,,,,Bulurejo,,,,Candi,,Gawerejo,,,,Balearjo,,"Drenges, Kertosono",,,,Jatilangkung
+60251,,Grogol,,Kampung Dalem,,Turi,,,,"Bulurejo, East Java",,,,Candinegoro,,Gebangangkrik,,,,"Balearjo, East Java",,Duren,,,,Jatipasar
+60252,,"Gudo, Swiss",,"Kandat, Jawa Timur, Indonesia",,"Udanawu, Jawa Timur, Indonesia",,,,Bunderan,,,,Candipari,,Gedongboyo Untung,,,,Balearjosari,,Gampeng,,,,"Jatirejo, Jawa Timur, Indonesia"
+60253,,Gumulan,,Karanganyar ,,"Wlingi, Jawa Timur, Indonesia",,,,Bungah,,,,Cangkring,,Geger,,,,"Balearjosari, Jawa Timur, Indonesia",,Gandu,,,,Jatirowo
+60254,,Jabon,,"Kawarasan, East Java",,"Wonodadi, Jawa Timur, Indonesia",,,,Cagakagung,,,,Cangkringsari,,Gelap,,,,Balesari,,Ganung Kidul,,,,Jembul
+60255,,"Janti, Jogoroto",,"Kedak, Jawa Timur, Indonesia",,,,,,Campurejo,,,,Cangkringturi,,Gembong,,,,Bambang,,Garu,,,,Jerukseger
+60256,,"Janti, Mojoagung",,Kediri,,,,,,Cangaan,,,,"Cari, East Java",,Gempol Tukmloko,,,,"Bambang, Jawa Timur, Indonesia",,Gebang Kerep,,,,Jiyu
+60261,,Jantiganggong,,Kemasan,,,,,,Cangkir,,,,Celep,,Gempolmanis,,,,Bandulan,,Gejagan,,,,Jolotundo
+60262,,Japanan,,"Kepung, Jawa Timur, Indonesia",,,,,,Cerme,,,,Cemandi,,Gempolpading,,,,Bandung Rejosari,,Gemenggeng,,,,Jotangan
+60263,,Japanan ,,"Kunjang, Jawa Timur, Indonesia",,,,,,Cerme Kidul,,,,Cemeng Bakalan,,Gempolpendowo,,,,Bandungrejo,,Gempol,,,,"Jotangan, Jawa Timur, Indonesia"
+60264,,Japanan Kaler,,Lirboyo,,,,,,Cerme Lor,,,,Cemeng Kalang,,Gendong Kulon,,,,"Bandungrejo, Jawa Timur, Indonesia",,Genjeng,,,,Jrambe
+60265,,Jarak,,"Maesan, Jawa Timur, Indonesia",,,,,,"Cerme, Jawa Timur, Indonesia",,,,Damarsi,,German,,,,Bandungrejosari,,Getas,,,,Jumeneng
+60271,,Jarak Kulon,,"Minggiran, Jawa Timur, Indonesia",,,,,,"Cerme-kidul, East Java",,,,"Damarsi Kidul, East Java",,Gintungan,,,,Bangelan,,Girirejo,,,,Kaligoro
+60272,,Jati Duwur,,"Mojokerep, Jawa Timur, Indonesia",,,,,,"Cerme-lor, East Java",,,,"Damarsi Lor, East Java",,Girik,,,,"Banggi, East Java",,Girirejo I,,,,Kalikatir
+60273,,Jati Wates,,"Mojoroto, Kediri",,,,,,Cermen,,,,"Damarsi Wetan, East Java",,Glagah,,,,Banjararum,,Godean,,,,Kalipuro
+60274,,Jatibanjar,,Mrican,,,,,,Dadapkuning,,,,"Damarsi, East Java",,"Glagah, Jawa Timur, Indonesia",,,,Banjarejo,,Gondang,,,,Karangasem
+60275,,Jatigedong,,"Ngadiluwih, Jawa Timur, Indonesia",,,,,,"Dagang, East Java",,,,"Dukuh Tengah, East Java",,Godog,,,,Banjarjo,,Gondang Kulon,,,,Karangdiyeng
+60281,,Jatimlerek,,Ngadirejo  ,,,,,,Dahanrejo,,,,Dukuhsari,,Gondang Lor,,,,Banjarrejo,,Gondang Wetan,,,,Karangjeruk
+60282,,Jatipelem,,Ngampel,,,,,,Dalegan,,,,"Dukuhsari, Jawa Timur, Indonesia",,Guci,,,,Banjarsari,,Gondanglegi,,,,Karangkedawang
+60283,,Jatirejo  ,,"Ngancar, Jawa Timur, Indonesia",,,,,,Dampaan,,,,Dukuhtengah,,Gumantuk,,,,Bantur,,Grojogan,,,,Karangkuten
+60284,,Jelakombo,,"Ngawinan, Jawa Timur, Indonesia",,,,,,Dapet,,,,Durungbanjar,,Guminingrejo,,,,Banturejo,,Guyangan,,,,"Karanglo, East Java"
+60285,,Jenisgelaran,,Pagu,,,,,,Daun,,,,"Durungbedug, Jawa Timur",,Gunungrejo,,,,Bareng,,Jaan,,,,Kauman   
+60286,,"Jipurapah, Plandaan",,"Pagu, Jawa Timur, Indonesia",,,,,,Dekatagung,,,,Entalsewu,,Jagran,,,,"Baru, East Java",,Jambi,,,,Kebondalem
+60291,,Jogoloyo,,"Pagungjoho, East Java",,,,,,Deliksumber,,,,Gading,,Jangkungsomo,,,,Baturetno,,Jampes,,,,Kebontunggul
+60292,,Johowinong,,Pakelan,,,,,,Dermo,,,,Gagang Kepuhsari,,Jatidrojok,,,,"Baturetno, Jawa Timur, Indonesia",,Jati Punggur,,,,Kedundung
+60293,,"Jombang, Jawa Timur, Indonesia",,"Papar, Jawa Timur, Indonesia",,,,,,Diponggo,,,,Gampang,,Jatipandak,,,,"Bawang, East Java",,Jatigreges,,,,Kedunggede
+60294,,Jombatan,,Parang,,,,,,Dohoagung,,,,Gamping,,Jatipayak,,,,Bayem,,Jatikalen,,,,Kedunggempol
+60295,,Jombatan ,,Pare,,,,,,Domas,,,,Gampingrowo,,Jatirenggo,,,,Bedali,,Jatirejo,,,,Kedunglengkong
+60296,,Jombok,,Plaosan,,,,,,Dooro,,,,Ganggang Panjang,,Jegreg,,,,"Bedali 1, East Java",,Jatirejo   ,,,,Kedungmaling
+60297,,"Jombok, Ngoro",,"Plemahan, Jawa Timur, Indonesia",,,,,,Doudo,,,,Ganting,,Jejel,,,,"Bedali Dua, East Java",,Jatirejo    ,,,,Kedungmunggal
+60298,,"Kabuh, Jawa Timur, Indonesia",,"Ploso 1, East Java",,,,,,Drancang,,,,Gebang,,Jelakcatur,,,,"Bedali, Jawa Timur, Indonesia",,Jatirejo I,,,,Kedungudi
+60299,,Kademangan,,Pocanan,,,,,,Driyorejo,,,,Gedang,,Jetis ,,,,"Bedaliledok, East Java",,Jegreg,,,,Kedunguneng
+Airlangga,,Kalang Semanding,,"Pohsarang, East Java",,,,,,Duduk Sampeyan,,,,Gedangan,,"Jetis, Jawa Timur, Indonesia",,,,Belung,,Jekek,,,,Kejagan
+Alun-alun Contong,,Kali Kejambon,,Pojok,,,,,,Dukuh Kembar,,,,"Gedangan, Jawa Timur, Indonesia",,"Jetis, Lamongan",,,,Bendosari,,Jetis,,,,Kelurahan
+Ampel,,Kaliwungu,,Pojok  ,,,,,,"Dukuh, Jawa Timur, Indonesia",,,,Gedangrowo,,Jotosanur,,,,Benjor,,Jintel,,,,Kemasantani
+Babat Jerawat,,"Kampungbaru, Plandaan",,"Puncu, Jawa Timur, Indonesia",,,,,,Dukun,,,,Gelam,,Jubel Kidul,,,,"Beru, Jawa Timur, Indonesia",,Jogomerto,,,,Kembangbelor
+"Babatan, Jawa Timur, Indonesia",,Karang Dagangan,,Ringin Anom,,,,,,"Dukun, Jawa Timur, Indonesia",,,,"Gelam, Jawa Timur, Indonesia",,Jubel Lor,,,,"Binangun, Jawa Timur, Indonesia",,Joho,,,,Kembangringgit
+"Bajangan, East Java, Indonesia",,Karang Mojo,,"Sambi, Jawa Timur, Indonesia",,,,,,Dukunanyar,,,,Gelang,,Jugo,,,,Blayu,,Juwet,,,,Kembangsri
+Balas Klumprik,,Karang Pakis,,"Sambirejo, Jawa Timur, Indonesia",,,,,,Dungus,,,,Geluran,,Kadungrembug,,,,Blimbing,,Juwono,,,,Kemlagi
+Balong Sari,,"Karanglo, Mojowarno",,"Satak, East Java",,,,,,"Dungus, East Java",,,,Gempol Sari,,Kakatpenjalin,,,,Bocek,,Kacangan,,,,Kenanten
+"Bandarejo, East Java",,Karangwinongan,,,,,,,,,,,,,,,,,,Bokor,,,,,,
+Banjar Sugihan,,Karobelah,,"Segaran, Wates",,,,,,Gadingwatu,,,,Gempolklutuk,,Kalanganyar,,,,"Boronggondang, East Java",,Kali Anyar,,,,Kepuhanyar
+"Banjarrejo, East Java",,"Kauman, Mojoagung",,Semampir,,,,,,"Gadingwatu, East Java",,,,Gemurung,,"Kalen, East Java",,,,"Boronglalang, East Java",,Kalianyar,,,,Kepuharum
+Banyu Urip,,Kayen,,Setono Gedong,,,,,,Gadung,,,,"Gemurung, Jawa Timur, Indonesia",,Kaligerman,,,,Bringin,,Kaloran,,,,Kepuhpandak
+Barata Jaya,,Keboan,,Setono Pande,,,,,,Ganggang,,,,Gilang,,"Kalitengah, Jawa Timur, Indonesia",,,,Brongkal,,Kampungbaru,,,,Kesemen
+Bendul Merisi,,Kebon Agung,,Sidomulyo  ,,,,,,Gapurosukolilo,,,,Gisik Cemandi,,Kaliwates,,,,"Bugis, East Java",,Kapas,,,,Kesiman
+"Benowo, East Java",,Kebontemu,,Silir,,,,,,Gedangan,,,,Glagah Arum,,"Kambangan, East Java",,,,"Bulukerto, Jawa Timur, Indonesia",,Kapas I,,,,Kesimantengah
+Bibis,,Kedawong,,Sukorame,,,,,,Gedangkulut,,,,Grabagan,,Kandang Semangkon,,,,Bululawang,,Karang Tengah,,,,Ketapanrame
+Bongkaran,,Kedung Betik,,Sumberagung ,,,,,,Gedongkedoan,,,,Grinting,,Kandangrejo,,,,"Bululawang, Jawa Timur, Indonesia",,Karangsemi,,,,Ketemasdungus
+"Bringin, Jawa Timur, Indonesia",,Kedung Bogo,,"Tamanan, Kediri",,,,,,Gelam,,,,Grogol,,Kanugrahan,,,,Bulupitu,,Karangsono,,,,Kintelan
+Bulak Banteng,,Kedung Jati,,"Tangkilan, East Java",,,,,,Gempolkurung,,,,Jabaran,,Karang,,,,Bumiayu,,Karangtengah ,,,,Klinterejo
+"Bulak, East Java",,Kedung Losari,,Tawang,,,,,,Gending,,,,Jabon,,Karang Sambigalih,,,,"Bumiayu Dua, East Java",,Kartoharjo,,,,"Kranggan, Kota Mojokerto"
+"Bulakbanteng, East Java",,Kedung Mlati,,"Tegowangi, East Java",,,,,,Giri,,,,"Jabonprambon, East Java",,Karangagung,,,,"Bumiayu Satu, East Java",,Katerban,,,,Kumitir
+Buntaran,,Kedung Otok,,Tempurejo,,,,,,Glanggang,,,,Jambangan,,Karanganom,,,,"Bumiayu, Jawa Timur, Indonesia",,Kauman,,,,Kunjorowesi
+"Dermo-kulon, East Java",,Kedung Rejo,,Tunge,,,,,,Glatik,,,,"Jambangan, East Java",,"Karangbinangun, East Java ",,,,Bumirejo,,Kebon Agung,,,,Kupang
+Dr Sutomo,,"Kedungbungkil, East Java",,"Turus, East Java",,,,,,Glindah,,,,Janti,,Karangcangkring,,,,Bunulrejo,,Kebonagung  ,,,,Kuripansari
+Dukuh Kupang,,Kedungdowo ,,"Weru, East Java",,,,,,Gluranploso,,,,"Japanan, Jawa Timur, Indonesia",,Karanggeneng,,,,Bunutwetan,,Kecubung,,,,Kutogirang
+Dukuh Menanggal,,Kedunglumpang,,"Wonorejo, Wates",,,,,,Golokan,,,,Jati,,"Karanggeneng, East Java ",,,,"Bunut-Wetan, Jawa Timur, Indonesia",,Kedondong,,,,Kutoporong
+Dukuh Sutorejo,,"Kedungmaing, East Java",,,,,,,,"Golokan, East Java",,,,Jati Alun Alun,,Karangkembang,,,,Buring,,Kedung Dowo,,,,Kutorejo
+"Dukuh Sutorejo, Jawa Timur, Indonesia",,Kedungpapar,,,,,,,,Gosari,,,,"Jati, Jawa Timur, Indonesia",,Karanglangit,,,,Candirenggo,,Kedung Glugu,,,,"Kutorejo, Jawa Timur, Indonesia"
+"Dukuhpakis, East Java",,"Kedungpari, Mojowarno",,,,,,,,Gredek,,,,Jatikalang,,Karangtawar,,,,"Candirenggo, Jawa Timur, Indonesia",,Kedung Mlaten,,,,Kwatu
+"Dupak, Jawa Timur, Indonesia",,Kedungturi,,,,,,,,Grejeg,,,,Jatirejo,,Karangtinggil,,,,Cemorokandang,,Kedung Ombo,,,,"Kwatu, East Java"
+Embong Kaliasin,,"Kendalsari, Sumobito",,,,,,,,Gresik,,,,Jedongcangkring,,Karangturi,,,,Cepokomulyo,,Kedung Padang,,,,Kwedenkembar
+Gadel,,Kepanjen,,,,,,,,"Grogol 1, East Java",,,,Jemirahan,,Karangwedoro,,,,Ciptomulyo,,Kedung Soko,,,,Lakardowo
+"Gading, Tambaksari",,Keplaksari,,,,,,,,"Grogol, East Java",,,,Jemundo,,Karangwungu,,,,Clumprit,,Kedungdowo,,,,Lebakjabung
+Gebang Putih,,Kepuh Doko,,,,,,,,Gulomantung,,,,Jenggot,,Karangwungu Lor,,,,Codo,,Kedungrejo,,,,Lebaksono
+"Gebang Putih, Surabaya City, East Java, Indonesia",,Kepuhkajang,,,,,,,,Gumeng,,,,Jeruk Gamping,,Katemas,,,,Curung Rejo,,Kedungsoko ,,,,Leminggir
+Genting Kalianak,,Kepuhkembeng,,,,,,,,Gumeno,,,,Jeruk Legi,,Kawistolegi,,,,Dadapan,,Kelutan,,,,Lolawang
+"Gubeng, East Java",,Kepuhrejo,,,,,,,,"Gunungsari, Jawa Timur, Indonesia",,,,Jiken,,Kebalan Kulon,,,,"Dadapan, Jawa Timur, Indonesia",,"Kelutan, Ngronggot",,,,Madureso
+Gundih,,Kepuhrejo Sako,,,,,,,,Gunungteguh,,,,Jimbaran Kulon,,Kebalandono,,,,Dalisodo,,Kemaduh,,,,Mager Sari
+"Gunung Anyar, East Java",,"Keras, Diwek",,,,,,,,Guranganyar,,,,Jimbaran Wetan,,Kebalanpelang,,,,Dampit,,Kemlokolegi,,,,Manduro Manggung Gajah
+"Gunung Sari, Dukuh Pakis",,"Kertorejo, Jawa Timur, Indonesia",,,,,,,,"Hendrasalam, East Java",,,,"Jimbaran-kulon, East Java",,Keben,,,,"Dampit, Jawa Timur, Indonesia",,Kendal Rejo,,,,Manting
+"Gununganyar Utara, East Java",,Kesamben,,,,,,,,"Hendrasari, East Java",,,,"Jimbaran-wetan, East Java",,Kebet,,,,"Darungan, Jawa Timur, Indonesia",,Kendalrejo,,,,Medali
+"Gununganyartambak Timur, East Java",,"Kesamben, Jawa Timur, Indonesia",,,,,,,,Hendrosari,,,,Jogosatru,,"Kebonagung, Jawa Timur, Indonesia",,,,Dau,,Kenep,,,,Mejoyo
+"Gununganyartambak, East Java",,Ketapang Kuning,,,,,,,,Hulaan,,,,"Joho, East Java",,Kedali,,,,"Dau, Jawa Timur, Indonesia",,Kepanjen,,,,"Mejoyo, East Java"
+"Jagir, Jawa Timur, Indonesia",,Klitih,,,,,,,,"Hulakan, East Java",,,,Jumputrejo,,Kediren,,,,Dawuhan,,Kepanjen ,,,,"Menanggal, Mojosari"
+Jajar Tunggal,,"Krembangan, Gudo",,,,,,,,Ikerikergeger,,,,Junwangi,,Kedukbembem,,,,"Dawuhan 2, East Java",,Kepel,,,,Mentikan
+Jajar Tunggal ,,Kromong,,,,,,,,Imaan,,,,Juwet Kenongo,,Kedungasri,,,,"Dawuhan, East Java",,Kepuh,,,,Meri
+Jemur Wonosari,,"Kudu, East Java",,,,,,,,Indro,,,,"Kadelesan, East Java",,Kedungbanjar,,,,Dengkol,,"Kepuh,Kertosono",,,,Miji
+Jepara,,Kudubanjar,,,,,,,,Indrodelik,,,,Kajartengguli,,Kedungdadi,,,,Dilem,,Kerep Kidul,,,,Mlaten
+"Jeruk, Jawa Timur, Indonesia",,Kwaron,,,,,,,,Jatirembe,,,,Kajeksan,,Kedungkumpul,,,,Dinoyo,,Kertosono,,,,Mlirip
+Kali Rungkut,,"Latsari, Mojowarno",,,,,,,,Jogodalu,,,,"Kajeksan, East Java",,Kedunglerep,,,,Donomulyo,,Ketandan,,,,Modongan
+"Kalibokor, Jawa Timur, Indonesia",,"Losari, Ploso",,,,,,,,Jombangdelik,,,,Kalanganyar,,Kedungmegarih,,,,Donowarih,,Ketawang,,,,Modopuro
+"Kalijudan, Jawa Timur, Indonesia",,Madyopuro,,,,,,,,Jono,,,,Kalidawir,,Kedungmentawar,,,,Druju,,Klagen,,,,Mojoanyar
+"Kalisari Jawa Timur, Indonesia",,Mancar,,,,,,,,Jrebeng,,,,Kalijaten,,Kedungpengaron,,,,Duwet,,Klodan,,,,Mojodowo
+Kandangan ,,Mancilan,,,,,,,,"Juwet Satu, East Java",,,,Kalimati,,"Kedungpring, East Java ",,,,Duwet Krajan,,Klurahan,,,,Mojogebang
+"Kapasan, Simokerto",,Manduro,,,,,,,,"Kademean, East Java",,,,Kalipecabean,,"Kedungpring, Jawa Timur, Indonesia",,,,Gadang,,Kramat,,,,Mojogeneng
+"Kapasari, Jawa Timur, Indonesia",,"Mangunan, Kabuh",,,,,,,,"Kalimat, East Java",,,,Kalisampurno,,Kedungrejo,,,,Gading,,Kudu,,,,Mojojajar
+"Karah, Jawa Timur, Indonesia",,Manunggal,,,,,,,,Kalipadang,,,,Kalitengah,,Kedungwangi,,,,Gading Kembar,,Kuncir,,,,Mojokarang
+"Karangpilang, East Java",,Marmoyo,,,,,,,,Kalirejo,,,,"Kampak, East Java",,Kedungwaras,,,,Gadingkasri,,Kurungrejo,,,,Mojokembang
+Karangpoh,,Mayangan,,,,,,,,"Kambing, East Java",,,,Kandangan,,Keduyung,,,,Gadingkulon,,Kutorejo,,,,Mojokumpul
+"Kebonsari, Jawa Timur, Indonesia",,"Megaluh, East Java",,,,,,,,Kambingan,,,,Karangbong,,Kelorarum,,,,Gadungsari,,Kwagean,,,,Mojokusumo
+"Kebraon, Jawa Timur, Indonesia",,"Mejoyolosari, Gudo",,,,,,,,"Kambingan, East Java",,,,"Karangbong, Jawa Timur, Indonesia",,Kembangan,,,,Gajahrejo,,Kweden,,,,Mojolebak
+"Kedung Baruk, Rungkut",,Menganto,,,,,,,,Kandangan,,,,Karangpuri,,"Kembangbahu, East Java ",,,,Gampingan,,Lambang Kuning,,,,Mojopilang
+Kedung Cowek,,Mentaos,,,,,,,,"Kandangan, Jawa Timur, Indonesia",,,,Karangtanjung,,Kemlaggi Lor,,,,Ganjaran,,Lengkong,,,,Mojoranu
+"Kedungasem, Jawa Timur, Indonesia",,Mentoro,,,,,,,,Karangandong,,,,Katrungan (Katerungan),,Kemlagigede,,,,Gedangan,,Lengkong Lor,,,,"Mojosari, Jawa Timur, Indonesia"
+Kedungdoro,,Menturus,,,,,,,,Karangankidul,,,,Kebakalan,,Kendal,,,,Gedog Kulon,,Lengkonglor,,,,Mojosulur
+Kedungdoro ,,Miagan,,,,,,,,Karangcangkring,,,,Kebaron,,Kendalkemlagi,,,,Gedog Wetan,,Lestari,,,,Mojotamping
+"Kedurus, Jawa Timur, Indonesia",,"Mlaras, Sumobito",,,,,,,,"Karanggundang, East Java",,,,"Kebaron, Jawa Timur, Indonesia",,Kentong,,,,Genengan,,"Lestari, Patianrowo",,,,Mojowatesrejo
+Kejawan Putih Tambak,,"Mojoagung, Jawa Timur, Indonesia",,,,,,,,Karangkering,,,,Keboananom,,Kepudibener,,,,"Genengan, Jawa Timur, Indonesia",,Loceret,,,,Mojowiryo
+Kemayoran,,Mojodanu,,,,,,,,Karangpoh,,,,"Keboananom, Jawa Timur, Indonesia",,Kesambi,,,,Girimoyo,,Losari,,,,Mojowono
+Kendangsari,,"Mojoduwur, Jawa Timur, Indonesia",,,,,,,,Karangrejo,,,,Keboansikep,,Ketapangtelu,,,,Girimulyo,,Lumpang Kuwik,,,,Ngareskidul
+"Kenjeran, East Java",,Mojojejer,,,,,,,,"Karangrejo, East Java",,,,"Keboansikep, Jawa Timur, Indonesia",,Keting,,,,"Glagaharun, East Java",,Mabung,,,,Ngarjo
+"Keputih, Jawa Timur, Indonesia",,Mojokambang,,,,,,,,Karangsemanding,,,,Keboguyang,,Keyongan,,,,"Glagahombo, East Java",,Macanan,,,,Ngastemi
+"Keputran, Jawa Timur, Indonesia",,Mojokrapak,,,,,,,,Karangturi,,,,Keboharan,,Klagensrampat,,,,Glanggang,,Maguan,,,,Ngembat
+"Kertajaya Timur, Jawa Timur, Indonesia",,Mojongapit,,,,,,,,Katimoho,,,,"Keboharan, Jawa Timur, Indonesia",,Konang,,,,"Glendangan, East Java",,Malangsari,,,,Ngembeh
+"Kertajaya, Jawa Timur, Indonesia",,"Mojoroto, Jawa Timur, Indonesia",,,,,,,,Kauman,,,,Kebonagung,,Kradenanrejo,,,,Gondanglegi,,Mancon,,,,"Ngemplak 1, East Java"
+"Ketabang, Jawa Timur, Indonesia",,Mojotengah,,,,,,,,"Kaweden, East Java",,,,Kebunsari,,Kramat,,,,Gondanglegi Kulon,,Mangun Dikaran,,,,Ngimbangan
+"Ketintang, Jawa Timur, Indonesia",,Mojotrisno,,,,,,,,Kawisanyar,,,,Kedensari,,Kranji,,,,Gondanglegi Wetan,,Margopatut,,,,Ngingasrembyong
+"Klampis Ngasem, Sukolilo",,Mojowangi,,,,,,,,"Kawis-anyar, East Java",,,,Kedinding,,Kreteranggon,,,,"Gondanglegi-wetan, East Java",,Mlandangan,,,,Ngoro
+Komplek Kenjeran,,"Mojowarno, Jawa Timur, Indonesia",,,,,,,,Kawistowindu,,,,"Kedinding, East Java",,Kudikan,,,,Gondowangi,,Mlilir,,,,Ngrame
+Krembangan Utara,,Morosunggingan,,,,,,,,"Kawistowindu, East Java",,,,Kedondong,,Kuluran,,,,Gubukklakah,,Mlorah,,,,Ngrowo
+"Krembangan, East Java",,Mundusewu,,,,,,,,Kebomas,,,,Kedung Banteng,,Kuripan,,,,Gunung Jati,,Mojo Agung,,,,Nogosari
+Kupang Krajan,,Munung Kerep,,,,,,,,"Kebomas, Jawa Timur, Indonesia",,,,Kedung Bendo,,Kuro,,,,Gunungrejo,,Mojoduwur,,,,Pacet
+"Kutisari, Jawa Timur, Indonesia",,Murukan,,,,,,,,Kebon Teluk Dalam,,,,Kedung Peluk,,Kuwurejo,,,,"Gunungrejo, Jawa Timur, Indonesia",,Mojokendil,,,,Pacing
+"Lakarsantri, East Java",,Ngampel ,,,,,,,,Kebonagung,,,,Kedung Sukodani,,Labuhan,,,,Gunungronggo,,Mojorembun,,,,Padangasri
+"Lidah-Kulon, Jawa Timur, Indonesia",,Ngampungan,,,,,,,,Kebungson,,,,"Kedungbanteng, Tanggulangin",,Laladan,,,,Gunungsari,,Mojoseto,,,,Padi
+"Lidah-Wetan, Jawa Timur, Indonesia",,Nglebak,,,,,,,,"Kebungson, Jawa Timur, Indonesia",,,,Kedungbendo,,Lamongan,,,,Harjokuncaran,,Mungkung,,,,Padusan
+"Lontar, Jawa Timur, Indonesia",,Nglele,,,,,,,,Kedamean,,,,Kedungbocok,,Lamongrejo,,,,Jabung,,Munung,,,,Pagerjo
+"Made, Jawa Timur, Indonesia",,Ngogri,,,,,,,,Kedanyang,,,,Kedungboto,,"Laren, East Java ",,,,Jambangan,,Musir Kidul,,,,Pagerluyung
+Manukan Kulon,,Ngrandu Lor,,,,,,,,Kedunganyar,,,,Kedungcangkring,,Latek,,,,Jambearjo,,Musir Lor,,,,Pandankrajan
+Manukan Wetan,,"Ngrimbi, Bareng",,,,,,,,"Kedungbanteng, East Java",,,,Kedungkembar,,Latukan,,,,"Jambearjo, East Java",,Ngadiboyo,,,,Panggih
+Manyar Sabrangan,,Ngudirejo,,,,,,,,Kedungpring,,,,Kedungkendo,,Lawak,,,,Jambesari,,Ngadipiro,,,,Payungrejo
+Margorejo,,Ngumpul,,,,,,,,Kedungrukem,,,,Kedungpandan,,Lawangan Agung,,,,"Jambu, East Java",,Ngadirejo,,,,Pekukuhan
+"Medokan Ayu, Rungkut",,Ngusikan,,,,,,,,Kedungsekar,,,,Kedungrawan,,Lebakadi,,,,Jambuwer,,"Ngandjoek, East Java",,,,Pekuwon
+Medokan Semampir,,Pacar Peluk,,,,,,,,Kedungsumber,,,,Kedungrejo,,Lembor,,,,"Jambuwer, Jawa Timur, Indonesia",,Ngangkatan,,,,Penanggungan
+Menanggal,,Pager Tanjung,,,,,,,,Kelompang Gubug,,,,Kedungsolo,,"Lengkong, East Java",,,,Jatiguwi,,Nganjuk,,,,Penompo
+Menur Pumpungan,,"Pagerwojo, Perak",,,,,,,,Kemangi,,,,Kedungsugo,,Lohgung,,,,Jatikerto,,Ngasem,,,,Perning
+"Mojo, Jawa Timur, Indonesia",,Pakel,,,,,,,,Kembangan,,,,Kedungsumur,,Lopang,,,,"Jatikerto, Jawa TImur",,Ngepeh,,,,"Perning, Jawa Timur, Indonesia"
+"Morokrembangan, Jawa Timur, Indonesia",,Palrejo,,,,,,,,Kemudi,,,,Kedungturi,,Lukrejo,,,,Jatimulyo,,Ngepung,,,,Petak
+"Mulyorejo, East Java",,Pandan Blole,,,,,,,,Kemuteran,,,,Kedungwonokerto,,Made,,,,"Jatimulyo, Jawa Timur, Indonesia",,Ngetos,,,,Peterongan
+"Ngagel Timur, Jawa Timur, Indonesia",,Pandanwangi,,,,,,,,Kepatihan,,,,Keloposepuluh,,Madulegi,,,,"Jatirejoso, Jawa Timur, Indonesia",,Nglaban,,,,"Plasa 2, East Java"
+"Ngagel, Jawa Timur, Indonesia",,"Panglungan, Wonosalam",,,,,,,,Kepuh Legundi,,,,Kemangsen,,"Maduran, Jawa Timur, Indonesia",,,,Jatirejoyoso,,Nglawak,,,,Plososari
+Nginden Jangkungan,,"Pelem, Jawa Timur, Indonesia",,,,,,,,Kepuh Teluk,,,,Kemantren,,Maindu,,,,Jatisari,,Ngliman,,,,Pohjejer
+Nyamplungan,,"Pengampon, Kabuh",,,,,,,,Kepuhklagen,,,,"Kemantren, East Java",,Majenang,,,,"Jeding, East Java",,Nglinggo,,,,Pohkecik
+Pacar Keling,,"Penggaron, Jawa Timur, Indonesia",,,,,,,,Kertosono,,,,Kemasan,,"Majenang, Jawa Timur, Indonesia",,,,Jedong,,Nglundo,,,,Prajurit Kulon
+Pacar Kembang,,"Perak, Jawa Timur, Indonesia",,,,,,,,Kesamben Kulon,,,,"Kemasan, Krian",,Mangkujajar,,,,Jenggolo,,Ngluyu,,,,Pucuk
+"Pagesangan, Jawa Timur, Indonesia",,"Pesanggrahan, Gudo",,,,,,,,"Kesamben-kulon, East Java",,,,Kemiri,,"Mantup, East Java ",,,,Jeru,,Ngrami,,,,Pugeran
+"Pakal, Jawa Timur, Indonesia",,"Pesantren, Tembelang",,,,,,,,Kesambenwetan,,,,"Kemiri, Jawa Timur, Indonesia",,"Mantup, Jawa Timur, Indonesia",,,,Jodipan,,Ngrawan,,,,"Pugeran, Jawa Timur, Indonesia"
+"Pakis, East Java",,Plabuhan,,,,,,,,"Kesamben-wetan, East Java",,,,Kemuning,,Manyar,,,,Jogomulyan,,Ngrengket,,,,Puloniti
+Panjang Jiwo,,Plandi,,,,,,,,Ketanen,,,,Kendalpecabean,,Maor,,,,Jombok,,Ngringin,,,,Pulorejo
+Pegirian,,"Plasa, East Java",,,,,,,,Ketapang Lor,,,,Kendalsewu,,Margoanyar,,,,"Jombok, Jawa Timur, Indonesia",,Ngrombot,,,,Pungging
+"Penjaringansari, Jawa Timur, Indonesia",,Plemahan,,,,,,,,Kisik,,,,Kenongo,,Mayong,,,,"Juwet, East Java",,Ngronggot,,,,"Pungging, Jawa Timur, Indonesia"
+Perak Barat,,Plosogeneng,,,,,,,,Klampok,,,,Kepadangan,,Medalem,,,,"Kacuk, East Java",,"Ngronggot, Jawa Timur, Indonesia",,,,Punggul
+Perak Timur,,Plosogenuk,,,,,,,,"Klampok, East Java",,,,Kepatihan,,Medang,,,,Kademangan,,Ngudikan,,,,Puri
+Perak Utara,,"Plosokerep, Sumobito",,,,,,,,Klangonan,,,,Keper,,Mekanderejo,,,,"Kajang, East Java",,Ngujung,,,,Purwojati
+Petemon,,Plumbon Gambang,,,,,,,,Klotok,,,,Kepuh Kemiri,,Meluntur,,,,"Kajar, East Java",,Ngumpul,,,,Purwotengah
+"Petireman, East Java",,Podoroto,,,,,,,,Kota Kusuma,,,,Kepuh Kiriman,,Meluwur,,,,Kaliasri,,Ngumpul ,,,,Randegan
+"Ploso, Jawa Timur, Indonesia",,Pojok Kulon,,,,,,,,Kramat,,,,"Kepuh, Jawa Timur, Indonesia",,Mendogo,,,,Kalipare,,Oro-Oro Ombo,,,,Randubango
+Pradah Kalikendal,,Pojok Rejo,,,,,,,,Kramat Kulon,,,,"Kepuhbeiro, East Java",,Menganti,,,,"Kalipare, Jawa Timur, Indonesia",,Pace,,,,Randugenengan
+Pucang Sewu,,Pucang Simo,,,,,,,,Kramatinggil,,,,"Kepuhkemiri, East Java",,Menongo,,,,Kalirejo,,Pace Wetan,,,,Randuharjo
+"Pucanganom, Jawa Timur, Indonesia",,Pulo Gedang,,,,,,,,Krikilan,,,,"Kepuhsari, East Java",,Mertani,,,,"Kalisari, East Java",,Pacekulon,,,,Sadartengah
+"Pucangsewu, Jawa Timur, Indonesia",,Pulo Lor,,,,,,,,Kroman,,,,"Kepungmlaten, East Java",,Miru,,,,Kalisongo,,Pakuncen,,,,Sajen
+Putat Jaya,,Pundong,,,,,,,,Kumalasa,,,,Kepunten,,"Modo, East Java ",,,,Kambingan,,Pandan Toyo,,,,Salen
+"Putat-Gede, Jawa Timur, Indonesia",,Purisemanding,,,,,,,,Laban,,,,"Kepunten, East Java",,"Modo, Jawa Timur, Indonesia",,,,"Kambingan Dua, East Java",,Pandantoyo,,,,Sambilawang
+"Raci, East Java",,Puton,,,,,,,,Lampah,,,,Keret,,Mojo Asem,,,,"Kambingan Satu, East Java",,Pandean,,,,Sambiroto
+"Rangkah, Jawa Timur, Indonesia",,Randuwatang,,,,,,,,Lasem,,,,Kesambi,,Moro,,,,Kanigoro,,Paron,,,,"Sambiroto-kulon, East Java"
+"Romokalisari, Benowo",,Rejoslamet,,,,,,,,Lebak,,,,Ketajen,,Morocalan,,,,"Kapru, East Java",,"Paron,kec.bagor",,,,Sampangagung
+"Rungkut Kidul, Jawa Timur, Indonesia",,Rejoso Pinggir,,,,,,,,Lebanisuko,,,,Ketapang,,Moronyamplung,,,,"Kapurono, East Java",,Patianrowo,,,,Sarirejo
+Rungkut Menanggal,,Sambirejo ,,,,,,,,Lebaniwaras,,,,Ketegan,,Moropelang,,,,Karang Besuki,,"Patianrowo, Jawa Timur, Indonesia",,,,Sawahan
+Rungkut Tengah,,Sambirrejo,,,,,,,,Lengkong,,,,Ketimang,,Mragel,,,,Karanganyar,,Patihan,,,,Sawo
+"Rungkut, East Java",,Sambong Dukuh,,,,,,,,Leran,,,,Klantingsari,,Mungli,,,,Karangduren,,Patranrejo,,,,Sedati
+Sambi Kerep,,Sawiji,,,,,,,,Lowayu,,,,Kletek,,Munungrejo,,,,Karangkates,,Payaman,,,,Seduri
+"Sawahan, East Java",,Sebani,,,,,,,,Lumpur,,,,"Kletek Sambikerep, Jawa Timur, Indonesia",,Ngambeg,,,,Karangnongko,,Pecuk,,,,Segunung
+Sawunggaling,,Segodorejo,,,,,,,,Lundo,,,,Kludan,,Ngarum,,,,Karangpandan,,Pehserut,,,,Sekargadung
+Sememi,,Seketi,,,,,,,,Madumulyorejo,,,,Klurak,,Ngasem Lemahbang,,,,Karangploso,,Pelem,,,,Seloliman
+"Semolowaru, Jawa Timur, Indonesia",,"Selorejo, Jawa Timur, Indonesia",,,,,,,,"Mandu, East Java",,,,Kragan,,Ngayung,,,,Karangrejo,,"Pelem, Kertosono",,,,Selotapak
+Sidodadi  ,,"Semboeng, East Java",,,,,,,,Manyar,,,,Kramat Jegu,,"Ngimbang, East Java ",,,,"Karangrejo Dua, East Java",,Perning,,,,Sentanan
+"Sidosermo, Jawa Timur, Indonesia",,Sembung,,,,,,,,Manyar Sidomukti,,,,Kramat Temenggung,,Nglebur,,,,Karangsari,,Pesudukuh,,,,
+Sidotopo Wetan,,Senden,,,,,,,,Manyar Sidorukun,,,,Kraton,,Ngujungrejo,,,,"Karangsari 1, East Java",,Petak,,,,
+"Sidotopo, Jawa Timur, Indonesia",,"Sengon, Jombang",,,,,,,,"Manyar, Jawa Timur, Indonesia",,,,Krembangan,,Nguwok,,,,"Karangsari Satu, Jawa Timur, Indonesia",,Pinggir,,,,"Simo, East Java"
+Simolawang,,"Sentul, Tembelang",,,,,,,,Manyarejo,,,,Krembung,,Nogojatisari,,,,Karangsuko,,Pisang,,,,
+"Simomulyo, Jawa Timur, Indonesia",,Sepanyul,,,,,,,,"Manyarrejo, East Java",,,,Krian,,"Paciran, East Java ",,,,"Karangtengah, East Java",,Ploso,,,,
+"Simowahu, East Java",,Sidokaton,,,,,,,,Masangan,,,,Kupang,,Padenganploso,,,,Karangwidoro,,Ploso I,,,,Sooko
+Siwalankerto,,Sidokerto,,,,,,,,Melirang,,,,Kureksari,,Pajangan,,,,Kasembon,,Plosoharjo,,,,
+"Sonokwijenan, Jawa Timur, Indonesia",,"Sidomulyo, Megaluh",,,,,,,,Menganti,,,,"Kwangen, East Java",,Paji,,,,"Kasembon, Jawa Timur, Indonesia",,Prambon,,,,
+South Krembangan,,Sidowarek,,,,,,,,Mentaras,,,,Kwangsan,,Palangan,,,,"Kasian, East Java",,Prayungan,,,,
+"Sukolilo, East Java",,Sudimoro,,,,,,,,Menunggal,,,,"Kwangsan Kidul, East Java",,Paloh,,,,"Kasim, East Java",,"Pucuk, Patianrowo",,,,
+Sumber Rejo,,Sugihwaras ,,,,,,,,"Mertani, Jawa Timur, Indonesia",,,,"Kwangsan Lor, East Java",,Pamotan,,,,Kasin,,Puh Kerep,,,,
+"Sumberjo, Jawa Timur, Indonesia",,Sukodadi ,,,,,,,,Metatu,,,,"Kwangsan Tengah, East Java",,Pandanpancur,,,,Kasri,,"Puhkerep, Rejoso",,,,Sumbertanggul
+Sumur Welut,,Sukoiber,,,,,,,,Mojoasem,,,,"Kwangsan, East Java",,Pangean,,,,"Kasur, East Java",,Pule,,,,"Sumberwuluh, Jawa Timur, Indonesia"
+"Sumurwelut, East Java",,Sukopinggir,,,,,,,,Mojogede,,,,Lajuk,,Panggang,,,,Kauman,,Pulowetan,,,,"Tangunan, Jawa Timur, Indonesia"
+"Surabaya, Indonesia",,Sukorejo     ,,,,,,,,Mojopetung,,,,Lambangan,,Pangkatrejo,,,,Kaumrejo,,Putren,,,,"Tinggalbuntul, East Java"
+"Tambak Langon Jawa Timur, Indonesia",,Sukosari  ,,,,,,,,Mojopuro Gede,,,,Larangan,,Parengan,,,,"Kebalon, East Java",,Putukrejo,,,,"Trawas, Jawa Timur, Indonesia"
+Tambak Osowilangon,,Sumber Agung,,,,,,,,Mojopuro Wetan,,,,Lebo,,Pasarlegi,,,,Kebobang,,Rejoso,,,,"Trewa, East Java"
+Tambak Wedi,,"Sumber Gondang, Kabuh",,,,,,,,"Mojopuro-gede, East Java",,,,Lemahputro,,Pasi,,,,Kebonagung,,"Rejoso, East Java",,,,Wates
+"Tambakdana, East Java",,Sumber Nongko,,,,,,,,"Mojopuro-wetan, East Java",,,,Lemujut,,Pataan,,,,Kebonsari,,Ringin Anom,,,,"Watukenongo, East Java"
+Tambakdono,,"Sumber Teguh, Kudu",,,,,,,,Mojosarirejo,,,,"Maduretno, East Java",,Patihan,,,,Kebonsari ,,Ringinanom,,,,Wonokusumo 
+"Tambakosowilangun, East Java",,Sumberagung,,,,,,,,"Mojosarirejo, East Java",,,,Magersari,,Pelang,,,,"Kebuban, East Java",,Rowoharjo,,,,
+Tambakrejo,,Sumberagung  ,,,,,,,,Mojotengah,,,,Masangan Kulon,,"Pelang, East Java",,,,"Kedawung, Jawa Timur, Indonesia",,Rowomarto,,,,
+"Tambaksari, East Java",,"Sumberjae, East Java",,,,,,,,"Mojotengah, East Java",,,,Masangan Wetan,,Pelangwot,,,,Kedok,,"Salamdjudek, East Java",,,,
+"Tambaksarioso, East Java",,Sumberjo,,,,,,,,Mojowuku,,,,Medaeng,,Pendowokumpul,,,,Kedung Pedaringan,,Salamrojo,,,,
+Tanah Kali Kedinding,,Sumberjo ,,,,,,,,Mondoluku,,,,Medalem,,Pendowolimo,,,,Kedungbanteng,,Sambi Kerep,,,,
+Tandes,,Sumbermulyo,,,,,,,,"Mondoluku, East Java",,,,Mergobener,,Pengangsalan,,,,Kedungkandang,,"Sambikerep, Rejoso",,,,
+Tandes Kidul,,"Sumberpenganten, East Java",,,,,,,,Morobakung,,,,"Mergobener, East Java",,Pengumbulanadi,,,,Kedungpedaringan,,Sambirejo,,,,
+Tandes Kidul 1,,Sumberrejo  ,,,,,,,,Morowudi,,,,"Mergojog, East Java",,Plabuhanrejo,,,,Kedungrejo,,Sambiroto,,,,
+Tandes Lor 2,,Sumberringin,,,,,,,,Mriyunan,,,,Mergosari,,Plosobuden,,,,Kedungsalam,,Sanan,,,,
+"Tanjoeng Perak, East Java",,"Sumbersari, Megaluh",,,,,,,,Mulung,,,,"Mergosari, East Java",,Plososetro,,,,Kemantren,,Sanggrahan,,,,
+Tanjungsari,,"Sumobito, Jawa Timur, Indonesia",,,,,,,,Munggugebang,,,,"Mijen, East Java",,Plosowahyu,,,,"Kemantren Dua, East Java",,Sawahan,,,,
+"Tegalsari, East Java",,Talun Kidul,,,,,,,,Munggugianti,,,,Mindi,,Plumpang,,,,"Kemantren Satu, East Java",,Sekar Putih,,,,
+Tembok Dukuh,,Tambak Rejo,,,,,,,,Ngabetan,,,,Mindugading,,Pomahan Janggan,,,,Kemiri,,Sekaran,,,,
+"Tenggilis Mejoyo, East Java",,"Tambar, Jogoroto",,,,,,,,"Ngablak 2, East Java",,,,"Mlati 1, East Java",,Porodeso,,,,Kemulan,,Selorejo,,,,
+"Tenggulunan, East Java",,Tamping Mojo,,,,,,,,"Ngablak, East Java",,,,Mliriprowo,,Prijek Ngablag,,,,Kendalpayak,,Semare,,,,
+"Tubanan, Jawa Timur, Indonesia",,Tanggalrejo,,,,,,,,Ngampel,,,,Modong,,Primpen,,,,Kenongo,,Sendang Bumen,,,,
+"Ujung, Jawa Timur, Indonesia",,Tanggung Kramat,,,,,,,,"Ngampel, East Java",,,,"Mojokemuning, East Java",,Pringgoboyo,,,,Kepanjen,,Sendangbumen,,,,
+Warugunung,,Tanggungan,,,,,,,,Ngargosari,,,,Mojorangagung,,Priyoso,,,,"Kepanjen, Jawa Timur, Indonesia",,Senggowar,,,,
+"Warugunung, East Java",,Tanjung Gunung,,,,,,,,Ngasin,,,,"Mojorangagung, East Java",,Pucakwangi,,,,Kepatihan,,Sengkut,,,,
+"Watulawang, East Java",,Tanjung Wadung,,,,,,,,Ngawen,,,,Mojoruntut,,Pucangro,,,,Kepuharjo,,Senjayan,,,,
+"Wiyung, East Java",,"Tapen, Jawa Timur, Indonesia",,,,,,,,"Ngembes, East Java",,,,Mulyodadi,,Pucangtelu,,,,"Kepuharjo, Jawa Timur, Indonesia",,Setren,,,,
+"Wonocolo, East Java",,Tebel,,,,,,,,Ngemboh,,,,Ngaban,,"Pucuk, East Java ",,,,Kesamben,,Sidoharjo,,,,
+"Wonokerto, Jawa Timur, Indonesia",,Tejo,,,,,,,,"Ngembuh, East Java",,,,"Ngaglik, Jawa Timur, Indonesia",,"Pucuk, Jawa Timur, Indonesia",,,,Kesatrian,,Sidokare,,,,
+"Wonokromo, East Java",,"Tembelang, Jawa Timur, Indonesia",,,,,,,,Ngembung,,,,Ngampelsari,,Putatbangah,,,,Ketawang,,Sidokerto,,,,
+Wonokusumo,,Temuwulan,,,,,,,,"Ngembung, East Java",,,,Ngaresrejo,,Putatkumpul,,,,"Ketawang, East Java",,Sidoklumpuk,,,,
+"Wonorejo, Rungkut",,Tengaran,,,,,,,,Ngepung,,,,"Ngaresrejo, East Java",,Puter,,,,Ketawanggede,,Sidokumpul,,,,
+,,Tinggar,,,,,,,,Ngipik,,,,Ngelom,,Rancang Kencono,,,,"Ketawanggede, Jawa Timur, Indonesia",,Sidomojo,,,,
+,,"Tjukir, East Java",,,,,,,,Pacuh,,,,Ngingas,,Randubener,,,,Ketindan,,Sidomulyo,,,,
+,,Tondowulan,,,,,,,,Padang Bandung,,,,Pabean,,Rayunggumuk,,,,Kidal,,Sidorejo,,,,
+,,Trawasan,,,,,,,,Padeg,,,,Pademonegoro,,Rejotengah (Tejotengah),,,,"Kidal 1, East Java",,Sidorejo  ,,,,
+,,"Trowulan, Jawa Timur, Indonesia",,,,,,,,Palebon,,,,"Pager, Jawa Timur, Indonesia",,Rumpuk,,,,"Kidal, Jawa Timur, Indonesia",,Simo Angin Angin,,,,
+,,Tugusumberjo,,,,,,,,Panceng,,,,Pagerngumbuk,,Sambangan,,,,Kidangbang,,Simogirang,,,,
+,,Tunggorono,,,,,,,,Pandanan,,,,Pagerwojo,,Sambangrejo,,,,Kidul Dalem,,Simoketawang,,,,
+,,Turi Pinggir,,,,,,,,Pandu,,,,"Pagerwojo-lor, East Java",,"Sambeng, East Java ",,,,Klampok,,Simpang,,,,
+,,"Wangkal, East Java",,,,,,,,Pangkah Kulon,,,,Pamotan,,Sambopinggir,,,,Klampok ,,Singkal Anyar,,,,
+,,Wangkalkepuh,,,,,,,,Pangkah Wetan,,,,Panggreh,,Sambungrejo,,,,"Klampok 1, East Java",,Singkalan,,,,
+,,Watu Dakon,,,,,,,,"Pangkah, East Java",,,,Pangkemiri,,Sedayulawas,,,,Klepu,,Singkalanyar,,,,
+,,Watugaluh,,,,,,,,"Pangkah-kulon, East Java",,,,Panjunan,,"Sekaran, East Java ",,,,Klojen,,Singogalih,,,,
+,,"Wonokerso, East Java",,,,,,,,"Pangkah-wetan, East Java",,,,Pejangkungan,,"Sekaran, Jawa Timur, Indonesia",,,,Kluwut,,Singopadu,,,,
+,,"Wonokerto, Wonosalam",,,,,,,,Panjunan,,,,Pejarakan,,Sekarbagus,,,,Kotalama,,Siring,,,,
+,,Wonomerto,,,,,,,,Pantenan,,,,Pekarungan,,Sekidang,,,,Kranggan,,Siwalan,,,,
+,,"Wonosalam, Jawa Timur, Indonesia",,,,,,,,Pasinan Lemahputih,,,,Pekauman,,Selorejo,,,,Krebet,,Siwalan Panji,,,,
+,,"Wonosari, Jawa Timur, Indonesia",,,,,,,,"Pasinanlemahpoetih, East Java",,,,Penambangan,,Semampirejo,,,,Krebet Senggrong,,Sombron,,,,
+,,Wringinpitu,,,,,,,,Patarselamat,,,,"Penambangan, East Java",,Sendangagung,,,,Kromengan,,Sono Ageng,,,,
+,,Wuluh,,,,,,,,Pedagangan,,,,Penatarsewu,,Sendangduwur,,,,Kucur,,Sono Patik,,,,
+,,,,,,,,,,Peganden,,,,Pepe,,Sendangrejo,,,,Kuwolu,,Sonobekel,,,,
+,,,,,,,,,,Pegundan,,,,Pepelegi,,"Sentul, East Java",,,,Landungsari,,Sruni,,,,
+,,,,,,,,,,Pejangganan,,,,Permisan,,Sewor,,,,Langlang,,Sudimoro,,,,
+,,,,,,,,,,Pekalongan,,,,Permisan Sidoarjo,,Sidobangun,,,,Lawang,,Sudimoroharjo,,,,
+,,,,,,,,,,Pekauman,,,,Pertapan Maduretno,,Sidobinangun,,,,Lebakharjo,,Sugih Waras,,,,
+,,,,,,,,,,Pekelingan,,,,Pesawahan,,Sidobogem,,,,"Ledok 2, East Java",,Sugihwaras,,,,
+,,,,,,,,,,"Pelakaran, East Java",,,,Pilang,,Sidodowo,,,,"Ledokomo, East Java",,"Sugihwaras, Bagor",,,,
+,,,,,,,,,,"Pelemdadol, East Java",,,,Plaosan,,Sidogembul,,,,Lesanpuro,,"Sugihwaras, Prambon",,,,
+,,,,,,,,,,Pelemwatu,,,,"Plaosan, Jawa Timur, Indonesia",,Sidokelar,,,,Losari,,Suko,,,,
+,,,,,,,,,,Pengalangan,,,,Ploso,,Sidokumpul,,,,Lowokwaru,,Sukodono,,,,
+,,,,,,,,,,"Pengampon, East Java",,,,Plumbon,,Sidomlangean,,,,Lumbangsari,,Sukoharjo,,,,
+,,,,,,,,,,Pengulu,,,,Plumbungan,,Sidomukti,,,,Madiredo,,Sukoharjo ,,,,
+,,,,,,,,,,Peromaan (Paromaan),,,,"Plumbungan, East Java",,"Siman, East Java",,,,Madyopuro,,Sukomoro,,,,
+,,,,,,,,,,"Pesantren, East Java",,,,"Plumpung, East Java",,"Simongagrok, East Java",,,,Madyopuro ,,"Sukomoro, East Java",,,,
+,,,,,,,,,,Petiken,,,,"Pohjejer, East Java",,"Soko, Jawa Timur, Indonesia",,,,"Magersari, East Java",,Sukorejo,,,,
+,,,,,,,,,,"Petiken, East Java",,,,Ponokawan,,"Sugio, East Java ",,,,"Magoean, Jawa Timur, Indonesia",,Sukorejo    ,,,,
+,,,,,,,,,,"Petis, East Java",,,,Popoh,,"Sukobendu, East Java, Indonesia",,,,Maguan,,Sumber Agung,,,,
+,,,,,,,,,,Petisbenem,,,,"Popoh, East Java",,"Sukodadi, East Java ",,,,Majangtengah,,Sumber Kepuh,,,,
+,,,,,,,,,,Petiyin Tunggal,,,,Porong,,"Sukodadi, Jawa Timur, Indonesia",,,,Malangsuko,,Sumber Urip,,,,
+,,,,,,,,,,Petung,,,,Prambon,,Sukomulyo,,,,"Manggis, East Java",,Sumberagung   ,,,,
+,,,,,,,,,,Pinggir,,,,Pranti,,Sukorejo  ,,,,"Manggissari, East Java",,Sumberejo,,,,
+,,,,,,,,,,"Plasakerep, East Java",,,,Prasung,,"Taban, East Java",,,,Mangliawan,,Sumberjo,,,,
+,,,,,,,,,,"Ploso-lor, East Java",,,,Pucang,,"Tanggungprigel, East Java",,,,Mangunrejo,,Sumberjo  ,,,,
+,,,,,,,,,,"Pojok, East Java",,,,"Pucang, Jawa Timur, Indonesia",,"Tikung, East Java ",,,,"Mangunrejo, Jawa Timur, Indonesia",,Sumberkepuh,,,,
+,,,,,,,,,,Pongangan,,,,Pucanganom,,Tlogoanyar,,,,Mendalanwangi,,Sumberkepuh I,,,,
+,,,,,,,,,,Prambangan,,,,Pulungan,,"Turi, East Java",,,,Mentaraman,,Sumbermiri,,,,
+,,,,,,,,,,Pranti,,,,Punggul,,"Turi, Jawa Timur, Indonesia",,,,Mergosono,,Sumbermulyo,,,,
+,,,,,,,,,,Prupuh,,,,"Punggul, Jawa Timur, Indonesia",,"Wanareja, East Java",,,,"Mergosono, Jawa Timur, Indonesia",,Sumbersono,,,,
+,,,,,,,,,,Pucung,,,,Putat,,"Wedoro, East Java",,,,Merjosari,,Sumberwindu,,,,
+,,,,,,,,,,Pudakit Barat,,,,Randegan,,"Wudi, East Java",,,,"Merjosari, Jawa Timur, Indonesia",,Sumengko,,,,
+,,,,,,,,,,Pudakit Timur,,,,Rangkahkidul,,,,,,"Merjoyo, East Java",,Sumengko I,,,,
+,,,,,,,,,,"Pule, East Java",,,,"Rangkah-kidul, East Java",,,,,,Mojolangu,,Sumokali,,,,
+,,,,,,,,,,Pulopancikan,,,,"Rangkah-lor, East Java",,,,,,"Mojorejo, Jawa Timur, Indonesia",,Sumokembangsri,,,,
+,,,,,,,,,,Punduttrate,,,,Rejeni,,,,,,Mojosari,,Sumorame,,,,
+,,,,,,,,,,"Punduttrate, East Java",,,,Renokenongo,,,,,,Mojosari ,,Sumput,,,,
+,,,,,,,,,,Purwodadi,,,,Sadang,,,,,,"Mondoroko, East Java",,Suru,,,,
+,,,,,,,,,,Putat Lor,,,,Sambi Bulu,,,,,,Mulyoagung,,Suruh,,,,
+,,,,,,,,,,Racikulon,,,,"Sambiroto 1, East Java",,,,,,Mulyoarjo,,Surui,,,,
+,,,,,,,,,,Racitengah,,,,Sambungrejo,,,,,,Mulyoasri,,Suwaluh,,,,
+,,,,,,,,,,"Raci-tengah, East Java",,,,Sari Rogo,,,,,,Mulyorejo,,Talang,,,,
+,,,,,,,,,,Raciwetan,,,,"Sarirogo, East Java",,,,,,"Nanasan, East Java",,"Talang, Rejoso",,,,
+,,,,,,,,,,Randegansari,,,,Sawocangkring,,,,,,Ngabab,,Talun,,,,
+,,,,,,,,,,Randuagung,,,,"Sawocangkring, East Java",,,,,,Ngadas,,Taman,,,,
+,,,,,,,,,,"Randuagung, Jawa Timur, Indonesia",,,,Sawohan,,,,,,Ngadilangkung,,"Tamanan, Jawa Timur, Indonesia",,,,
+,,,,,,,,,,Randuboto,,,,"Sawohan, East Java",,,,,,"Ngadipuro, Jawa Timur, Indonesia",,Tambak Cemandi,,,,
+,,,,,,,,,,Randupadangan,,,,Sawotratap,,,,,,Ngadirejo,,Tambak Kalisogo,,,,
+,,,,,,,,,,Roomo,,,,Sebani,,,,,,Ngadireso,,Tambak Kemerakan,,,,
+,,,,,,,,,,Sambipondok,,,,Sedati,,,,,,Ngajum,,Tambak Oso,,,,
+,,,,,,,,,,Sambogunung,,,,Sedati Agung,,,,,,Ngajung (Ngajum),,Tambak Rejo,,,,
+,,,,,,,,,,Samirplapan,,,,Sedati Gede,,,,,,"Ngandat, East Java",,Tambak Sawah,,,,
+,,,,,,,,,,"Sampean, East Java",,,,"Sedati, Jawa Timur, Indonesia",,,,,,"Nganding, East Java",,Tambak Sumur,,,,
+,,,,,,,,,,Sangkapura,,,,"Sedatigede, Jawa Timur, Indonesia",,,,,,Ngantang,,Tambakrejo,,,,
+,,,,,,,,,,Sawahmulya,,,,Sedengan Mijen,,,,,,"Ngantang, Jawa Timur, Indonesia",,Tanggul,,,,
+,,,,,,,,,,Sawo,,,,Seduri,,,,,,Ngantru,,Tanggulangin,,,,
+,,,,,,,,,,"Sawo, East Java",,,,Segodobancang,,,,,,Ngasem,,Tanjeg Wagir,,,,
+,,,,,,,,,,Sedagaran,,,,Segoro Tambak,,,,,,Ngawonggo,,Tanjung,,,,
+,,,,,,,,,,Sedapurklagen,,,,Sekardangan,,,,,,Ngebruk,,Tanjung Anom,,,,
+,,,,,,,,,,Segoromadu,,,,"Sekelor Utara, East Java",,,,,,Ngembal,,Tanjung Kalang,,,,
+,,,,,,,,,,Sekapuk,,,,Seketi,,,,,,"Ngembal 1, East Java",,Tanjung Tani,,,,
+,,,,,,,,,,"Sekaran-kidul, East Java",,,,"Seketi, East Java",,,,,,"Ngembal Dua, East Java",,Tanjunganom,,,,
+,,,,,,,,,,Sekargadung,,,,Semambung,,,,,,"Ngemptak, East Java",,Tanjungrejo,,,,
+,,,,,,,,,,Sekarkurung,,,,"Semambung, Jawa Timur, Indonesia",,,,,,Ngenep,,Tanjungsari,,,,
+,,,,,,,,,,Sekarputih,,,,Semampir,,,,,,"Ngenep, Jawa Timur, Indonesia",,Tanjungtani,,,,
+,,,,,,,,,,"Semambung-kulon, East Java",,,,Semampir Barat,,,,,,Ngijo,,Tarik,,,,
+,,,,,,,,,,"Semambung-wetan, East Java",,,,"Semampir Timur, Jawa Timur, Indonesia",,,,,,Ngingit,,Tawangsari,,,,
+,,,,,,,,,,Semampir,,,,Sentul,,,,,,"Ngrejo, Jawa Timur, Indonesia",,Tebel,,,,
+,,,,,,,,,,"Semampir, East Java",,,,Sentul  ,,,,,,Ngroto,,Tegaron,,,,
+,,,,,,,,,,Sembayat,,,,Sepande,,,,,,Oro Oro Dowo,,Teken Glagahan,,,,
+,,,,,,,,,,Sembung,,,,"Sepande, Jawa Timur, Indonesia",,,,,,"Pabrik, East Java",,Tekenglagahan,,,,
+,,,,,,,,,,Sembung Anyar,,,,Sepanjang,,,,,,Pagak,,Tembarak,,,,
+,,,,,,,,,,Sembungan Kidul,,,,"Sepanjang, Jawa Timur, Indonesia",,,,,,Pagedangan,,Tempel,,,,
+,,,,,,,,,,Serah,,,,Sidoarjo,,,,,,Pagelaran,,Tempel Wetan,,,,
+,,,,,,,,,,Setro,,,,Sidodadi,,,,,,Pagentan,,Tempelwetan,,,,
+,,,,,,,,,,Setrohadi,,,,"Sidodadi 1, East Java",,,,,,Pagersari,,Tempuran,,,,
+,,,,,,,,,,Sidayu,,,,"Sidodadi Dua, East Java",,,,,,Pait,,Temu,,,,
+,,,,,,,,,,Sidogedung Batu,,,,Sidokare,,,,,,Pajaran,,Tenggulunan,,,,
+,,,,,,,,,,Sidojangkung,,,,Sidokepung,,,,,,"Pajaran, Jawa Timur, Indonesia",,Terik,,,,
+,,,,,,,,,,Sidokumpul,,,,Sidokerto,,,,,,Pakis,,Terung Kulon,,,,
+,,,,,,,,,,"Sidokumpul, East Java",,,,"Sidokerto, Jawa Timur, Indonesia",,,,,,"Pakis, East Java ",,Terung Wetan,,,,
+,,,,,,,,,,Sidomoro,,,,Sidoklumpuk,,,,,,Pakisaji,,Tiripan,,,,
+,,,,,,,,,,Sidomukti,,,,Sidokumpul,,,,,,"Pakisaji, Jawa Timur, Indonesia",,Tirtobinangun,,,,
+,,,,,,,,,,Sidomulyo,,,,Sidokumpul ,,,,,,Pakisjajar,,Tlasih,,,,
+,,,,,,,,,,Sidoraharjo,,,,Sidomojo,,,,,,Pakiskembar,,Trayang,,,,
+,,,,,,,,,,Sidorejo,,,,Sidomulyo,,,,,,"Pakiskembar, Jawa Timur, Indonesia",,Tritik,,,,
+,,,,,,,,,,"Sidorejo, East Java",,,,Sidomulyo ,,,,,,Palaan,,"Tritik, Jawa Timur, Indonesia",,,,
+,,,,,,,,,,Sidorukun,,,,Sidorejo,,,,,,Pamotan,,Trompoasri,,,,
+,,,,,,,,,,Sidorukun,,,,"Sidorejo Dua, East Java",,,,,,Pandanajeng,,Tropodo,,,,
+,,,,,,,,,,Sidowungu,,,,Simo Angin Angin,,,,,,Pandanlandung,,Trosobo,,,,
+,,,,,,,,,,Singosari,,,,Simogirang,,,,,,Pandanmulyo,,Tulangan,,,,
+,,,,,,,,,,Sirnoboyo,,,,Simoketawang,,,,,,Pandanrejo,,Urangagung (Jedong),,,,
+,,,,,,,,,,Siwalan,,,,"Simoketawang, East Java",,,,,,Pandansari,,Wadungasih,,,,
+,,,,,,,,,,Slempit,,,,Simpang,,,,,,Pandansari Lor,,Wadungasri,,,,
+,,,,,,,,,,Soko (Sooko),,,,Singkalan,,,,,,"Pandansari-kidul, East Java",,Wage,,,,
+,,,,,,,,,,Srowo,,,,"Singkil, East Java",,,,,,Pandanwangi,,Wangkal,,,,
+,,,,,,,,,,Suci,,,,Singogalih,,,,,,Pandanwangi ,,Waru,,,,
+,,,,,,,,,,"Suci, East Java",,,,Singopadu,,,,,,Pandesari,,Waruberon,,,,
+,,,,,,,,,,Sukalela,,,,"Sirapan, East Java",,,,,,"Panggung 1, East Java",,Warujayeng,,,,
+,,,,,,,,,,Sukaoneng,,,,Siring,,,,,,Panggungharjo,,"Warujayeng, East Java",,,,
+,,,,,,,,,,Sukoanyar,,,,Siwalan Panji,,,,,,Panggungrejo,,Warungotok,,,,
+,,,,,,,,,,Sukodono,,,,"Siwalanpanji, East Java",,,,,,"Panggungrejo, Jawa Timur, Indonesia",,Wates,,,,
+,,,,,,,,,,Sukomulyo,,,,"Slawe, East Java",,,,,,"Panjer, East Java",,Wates ,,,,
+,,,,,,,,,,Sukorame,,,,Sodirejo,,,,,,Parangargo,,Watesari,,,,
+,,,,,,,,,,"Sukorame, Jawa Timur, Indonesia",,,,Sruni,,,,,,"Parangas Tiga, East Java",,Watu Dandang,,,,
+,,,,,,,,,,Sukorejo,,,,Sudimoro,,,,,,Patokpicis,,Watugolong,,,,
+,,,,,,,,,,Sukowati,,,,"Sudimoro, Jawa Timur, Indonesia",,,,,,Penanggungan,,Watutulis,,,,
+,,,,,,,,,,Sumari,,,,Sugih Waras,,,,,,"Penanggungan, Jawa Timur, Indonesia",,Waung,,,,
+,,,,,,,,,,Sumberame,,,,Suko,,,,,,Penarukan,,"Waung, Baron",,,,
+,,,,,,,,,,Sumberejo,,,,Sukodono,,,,,,"Penarukan, Jawa Timur, Indonesia",,Wedi,,,,
+,,,,,,,,,,Sumbergede,,,,Sukorejo,,,,,,"Pendem, Jawa Timur, Indonesia",,Wedoro,,,,
+,,,,,,,,,,"Sumbergondang, East Java",,,,Sumberejo,,,,,,"Penggung, East Java",,Wedoro Klurak,,,,
+,,,,,,,,,,Sumberwaru,,,,Sumokali,,,,,,Peniwen,,Wengkal,,,,
+,,,,,,,,,,Sumengko,,,,Sumokembangsri,,,,,,Permanu,,Werungotok,,,,
+,,,,,,,,,,"Sumengko, East Java",,,,Sumorame,,,,,,"Pesantren 1, East Java",,Wilangan,,,,
+,,,,,,,,,,Sumput,,,,Sumput,,,,,,"Pesantren Dua, East Java",,"Wilangan, East Java",,,,
+,,,,,,,,,,"Sumput, East Java",,,,Suruh,,,,,,Petung Sewu,,Wilayut,,,,
+,,,,,,,,,,Sumurber,,,,"Suruh, East Java",,,,,,"Petungombo, East Java",,Wirobiting,,,,
+,,,,,,,,,,Sungai Rujing,,,,"Susukan, East Java",,,,,,"Petungroto, East Java",,Wono Plintahan,,,,
+,,,,,,,,,,Sungai Teluk,,,,Suwaluh,,,,,,Petungsewu,,Wonoayu,,,,
+,,,,,,,,,,Sungonlegowo,,,,Taman,,,,,,"Petungsewu, East Java",,Wonocolo,,,,
+,,,,,,,,,,"Sungonlegowo, East Java",,,,"Taman, Jawa Timur, Indonesia",,,,,,Pisang Candi,,Wonokalang,,,,
+,,,,,,,,,,Surowiti,,,,Tambak Cemandi,,,,,,Plandi,,Wonokarang,,,,
+,,,,,,,,,,Suwari,,,,Tambak Kalisogo,,,,,,"Plandi, East Java",,Wonokasian,,,,
+,,,,,,,,,,Tajung Widoro,,,,Tambak Kemerakan,,,,,,Plaosan,,Wonokupang,,,,
+,,,,,,,,,,"Talun, East Java",,,,Tambak Kidul,,,,,,"Plosokerep, East Java",,Wonomlati,,,,
+,,,,,,,,,,Tambak,,,,Tambak Oso,,,,,,Pojok,,Wunut,,,,
+,,,,,,,,,,"Tambak, Jawa Timur, Indonesia",,,,Tambak Rejo,,,,,,"Pojok Dua, East Java",,,,,,
+,,,,,,,,,,Tambakberas,,,,Tambak Sawah,,,,,,"Pojok Satu, East Java",,,,,,
+,,,,,,,,,,"Tambakberas 2, East Java",,,,Tambak Sumur,,,,,,Polehan,,,,,,
+,,,,,,,,,,"Tambakberas Satu, East Java",,,,"Tambakkemeraan, East Java",,,,,,Polowijen,,,,,,
+,,,,,,,,,,Tambakrejo,,,,"Tambakoso, East Java",,,,,,Poncokusumo,,,,,,
+,,,,,,,,,,Tanahlandean,,,,Tambakrejo,,,,,,"Poncokusumo, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,Tanggulrejo,,,,Tambarejo,,,,,,Pondok Agung,,,,,,
+,,,,,,,,,,"Tanggungan, East Java",,,,Tanggul,,,,,,"Prangas 1, East Java",,,,,,
+,,,,,,,,,,Tanjangawan,,,,Tanggulangin,,,,,,"Prangas Dua, East Java",,,,,,
+,,,,,,,,,,Tanjung,,,,"Tanggulangin, Jawa Timur, Indonesia",,,,,,Pringgodani,,,,,,
+,,,,,,,,,,Tanjungan,,,,Tanjeg Wagir,,,,,,Pringu,,,,,,
+,,,,,,,,,,Tanjungori,,,,Tanjungsari,,,,,,Pucang Songo,,,,,,
+,,,,,,,,,,Tebalo,,,,"Tanjungsari, East Java",,,,,,Pujiharjo,,,,,,
+,,,,,,,,,,"Tebalo, East Java",,,,Tarik,,,,,,Pujon,,,,,,
+,,,,,,,,,,Tebaloan,,,,"Tarik Kidul, East Java",,,,,,Pujon Kidul,,,,,,
+,,,,,,,,,,"Tebaloan, East Java",,,,"Tarik, Jawa Timur, Indonesia",,,,,,Pujon Lor,,,,,,
+,,,,,,,,,,Tebuwung,,,,Tawangsari,,,,,,Pulungdowo,,,,,,
+,,,,,,,,,,Teluk Jatidawang,,,,"Tawangsari, East Java",,,,,,"Punten, East Java",,,,,,
+,,,,,,,,,,"Tempel 2, East Java",,,,Tebel,,,,,,Purwantoro,,,,,,
+,,,,,,,,,,Tenaru,,,,Tebel ,,,,,,Purwoasri,,,,,,
+,,,,,,,,,,"Tenger, East Java",,,,"Tebet, East Java",,,,,,"Purwoasri, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,Tenggor,,,,"Tegalgunung, East Java",,,,,,Purwodadi,,,,,,
+,,,,,,,,,,Tenggulunan,,,,"Tekik, East Java",,,,,,Purwoharjo,,,,,,
+,,,,,,,,,,"Terungwangi, East Java",,,,Tempel,,,,,,Purworejo,,,,,,
+,,,,,,,,,,Tirem,,,,"Tempel 1, East Java",,,,,,Purwosekar,,,,,,
+,,,,,,,,,,"Tirem, East Java",,,,Temu,,,,,,Putat Kidul,,,,,,
+,,,,,,,,,,Tiremenggal,,,,Tenggulunan,,,,,,Putat Lor,,,,,,
+,,,,,,,,,,"Tjermen, East Java",,,,Terik,,,,,,Putukrejo,,,,,,
+,,,,,,,,,,"Tjermenlerek, East Java",,,,"Terik, Jawa Timur, Indonesia",,,,,,Rampal Celaket,,,,,,
+,,,,,,,,,,"Tlanak, East Java",,,,Terung Kulon,,,,,,Randuagung,,,,,,
+,,,,,,,,,,"Tlapok, East Java",,,,"Terung Kulon, Jawa Timur, Indonesia",,,,,,Randugading,,,,,,
+,,,,,,,,,,Tlogobendung,,,,Terung Wetan,,,,,,Rejosari,,,,,,
+,,,,,,,,,,Tlogobendung,,,,"Terung Wetan, Jawa Timur, Indonesia",,,,,,Rejoyoso,,,,,,
+,,,,,,,,,,Tlogopatut,,,,"Tiandi, East Java",,,,,,Rembun,,,,,,
+,,,,,,,,,,Tlogopatut,,,,"Tjandihowo, East Java",,,,,,Ringinkembar,,,,,,
+,,,,,,,,,,Tlogopojok,,,,"Tjangkringaalak, East Java",,,,,,Ringinsari,,,,,,
+,,,,,,,,,,Tlogopojok,,,,"Tjelep, East Java",,,,,,"Salam, East Java",,,,,,
+,,,,,,,,,,"Traseng, East Java",,,,Tlasih,,,,,,Samaan,,,,,,
+,,,,,,,,,,Trate,,,,"Tlasih Satu, East Java",,,,,,Sambigede,,,,,,
+,,,,,,,,,,"Trate Gresik, Gresik",,,,"Trengguli, East Java",,,,,,Sanankerto,,,,,,
+,,,,,,,,,,"Trate, Gresik",,,,Trompoasri,,,,,,"Sanankerto, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,"Trate, Jawa Timur, Indonesia",,,,Tropodo,,,,,,Sananrejo,,,,,,
+,,,,,,,,,,"Tugu, East Java",,,,"Tropodo Kulon, Jawa Timur, Indonesia",,,,,,"Sanatejo, East Java",,,,,,
+,,,,,,,,,,Tulung,,,,"Tropodo Wetan, Jawa Timur, Indonesia",,,,,,Saptorenggo,,,,,,
+,,,,,,,,,,"Tulung 1, East Java",,,,"Tropodo, Jawa Timur, Indonesia",,,,,,"Saptorenggo, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,Tumapel,,,,Trosobo,,,,,,Sawahan,,,,,,
+,,,,,,,,,,"Tumpang, East Java",,,,Tulangan,,,,,,Sawojajar,,,,,,
+,,,,,,,,,,Turirejo,,,,"Tulangan, Jawa Timur, Indonesia",,,,,,"Sawojajar, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,"Turirejo, East Java",,,,"Turipinggir, Jawa Timur, Indonesia",,,,,,Sedayu,,,,,,
+,,,,,,,,,,Ujung Pangkah,,,,"Umbutlegi, East Java",,,,,,Segaran,,,,,,
+,,,,,,,,,,"Ujungpangkah, Jawa Timur, Indonesia",,,,Urangagung (Jedong),,,,,,"Sekaran 1, East Java",,,,,,
+,,,,,,,,,,Wadak Kidul,,,,Urangagung Jedong,,,,,,Sekarbanyu,,,,,,
+,,,,,,,,,,Wadak Lor,,,,"Urangagungjedong, East Java",,,,,,Sekarpuro,,,,,,
+,,,,,,,,,,Wadeng,,,,"Wadang, East Java",,,,,,"Selecta, East Java",,,,,,
+,,,,,,,,,,"Wadung, East Java",,,,Wadungasih,,,,,,"Selokentjono, East Java",,,,,,
+,,,,,,,,,,Wahas,,,,"Wadungasih, East Java",,,,,,Selorejo,,,,,,
+,,,,,,,,,,"Wanakasian, East Java",,,,Wadungasri,,,,,,Sempalwadak,,,,,,
+,,,,,,,,,,"Watang, East Java",,,,Wadungasri Dalem,,,,,,Sempol,,,,,,
+,,,,,,,,,,Watestanjung,,,,Wage,,,,,,"Sempukerep, East Java",,,,,,
+,,,,,,,,,,Watuagung,,,,"Wage, East Java",,,,,,Senggreng,,,,,,
+,,,,,,,,,,"Watuagung, East Java",,,,"Wagir, East Java",,,,,,"Senggreng, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,"Watugadjah, East Java",,,,Wangkal,,,,,,Sengguruh,,,,,,
+,,,,,,,,,,"Watu-wetan, East Java",,,,Waru,,,,,,"Sengguruh, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,Wedani,,,,"Waru, Jawa Timur, Indonesia",,,,,,Sepanjang,,,,,,
+,,,,,,,,,,"Wedani, East Java",,,,Waruberon,,,,,,"Sepanjang Dua, East Java",,,,,,
+,,,,,,,,,,"Wedara-kulon, East Java",,,,"Waruberon, East Java",,,,,,"Seruk, East Java",,,,,,
+,,,,,,,,,,"Wedoroanam, East Java",,,,Watesari,,,,,,Sidoasri,,,,,,
+,,,,,,,,,,Wedoroanom,,,,"Watesari, East Java",,,,,,Sidodadi,,,,,,
+,,,,,,,,,,"Windu Dua, East Java",,,,Watugolong,,,,,,Sidoluhur,,,,,,
+,,,,,,,,,,Wonokerto,,,,"Watugolong, Jawa Timur, Indonesia",,,,,,Sidomulyo,,,,,,
+,,,,,,,,,,Wonorejo,,,,Watutulis,,,,,,Sidorahayu,,,,,,
+,,,,,,,,,,"Wonosari 3, East Java",,,,Waung,,,,,,Sidorejo,,,,,,
+,,,,,,,,,,Wotan,,,,Wedi,,,,,,Sidorenggo,,,,,,
+,,,,,,,,,,Wotansari,,,,Wedoro,,,,,,"Silir, East Java",,,,,,
+,,,,,,,,,,Wringin Anom,,,,Wedoro ,,,,,,Simojayan,,,,,,
+,,,,,,,,,,Wringinanom,,,,Wedoro Klurak,,,,,,Sindurejo,,,,,,
+,,,,,,,,,,"Wringinanom, East Java",,,,"Wedoroklurak, East Java",,,,,,Singosari,,,,,,
+,,,,,,,,,,"Wringinkurung, East Java",,,,Wilayut,,,,,,"Singosari, Malang",,,,,,
+,,,,,,,,,,"Wringinwoh, East Java",,,,Wirobiting,,,,,,Sitiarjo,,,,,,
+,,,,,,,,,,Yosowilangun,,,,Wono Plintahan,,,,,,"Sitiarjo, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,"Yosowilangun, Jawa Timur, Indonesia",,,,Wonoayu,,,,,,Sitirejo,,,,,,
+,,,,,,,,,,,,,,Wonocolo,,,,,,Slamet,,,,,,
+,,,,,,,,,,,,,,Wonokalang,,,,,,"Slamet, East Java",,,,,,
+,,,,,,,,,,,,,,"Wonokalang, East Java",,,,,,Slamparejo,,,,,,
+,,,,,,,,,,,,,,Wonokarang,,,,,,"Slamparejo, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,"Wonokarang, East Java",,,,,,Slorok,,,,,,
+,,,,,,,,,,,,,,Wonokasian,,,,,,"Slorok, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,"Wonokasihan, East Java",,,,,,Sonowangi,,,,,,
+,,,,,,,,,,,,,,Wonokupang,,,,,,Srigading,,,,,,
+,,,,,,,,,,,,,,Wonomlati,,,,,,"Srigading, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,"Wonoplintahan, East Java",,,,,,Srigonco,,,,,,
+,,,,,,,,,,,,,,Wunut,,,,,,Srimulyo,,,,,,
+,,,,,,,,,,,,,,"Wunut, Porong",,,,,,Sudimoro,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sudimoro 1, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sudimoro Dua, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sudimoro Satu, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukoanyar,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sukoanyar, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukodadi,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukodono,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukoharjo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukoharjo  ,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukolilo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukomulyo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukonolo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukopuro,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukoraharjo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukorejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukosari,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukowilangun,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sukun,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumber Ngepoh,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumber Porong,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumber Tempur,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberagung,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberagung, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberbendo, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberbening,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberbening, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberdem,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberduren, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberejo, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumbergondo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumbergong, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberjaya,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberkerto,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberkradenan,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumbermanjing Kulon,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumbermanjing Wetan,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumbermanjing-Wetan, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberoto,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberpasir,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberpetung,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberporong, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberpucung,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberpucung, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberpuntjet, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberputih,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumberrejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberrejo Satu, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumbersari,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumbersari 1, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumbersekar,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumbersuko,,,,,,
+,,,,,,,,,,,,,,,,,,,,Sumbertangkil,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberwungu, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberwuni 1, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sumberwuni Dua, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Sutojayan,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Sutojayan, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Suwaru,,,,,,
+,,,,,,,,,,,,,,,,,,,,Taji,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tajinan,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tajinan, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Talangagung,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Talangagung, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Talangsuko,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Talangsuko, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Talok,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Talok, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tamanasri,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tamanharjo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tamanharjo, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tamankuncaran,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tamansari,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tamansatriyan,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tambak Asri,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tambakasri,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tambakrejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tambaksari 3, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tanggung,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tanggung, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tangkilsari,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tangkilsari 1, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tanjungrejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tanjungrejo, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tasikmadu,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tasikmadu, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tawangagung,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tawangargo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tawangargo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tawangrejeni,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tawangsari,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tebo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tegalgondo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tegalgondo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tegalrejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tegalsari,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tegalweru,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tegalweru, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tejosari, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Temenggungan, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Temes,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tempursari,,,,,,
+,,,,,,,,,,,,,,,,,,,,Ternyang,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Terryang, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tindjomojo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tirtomarto,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tirtomoyo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tirtomoyo, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tirtoyudo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tjaru, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tjepokomuljo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tjepokosari, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tjodo 2, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tjurungredjo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tlekung, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tlogomas,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tlogorejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tlogosari,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tlogosari, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tlogowaru,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Toempang, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Toyomarto,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Toyomerto, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tradjeng 1, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Trongredjo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tulungrejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tulusbesar,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tulusrejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tumpakrejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tumpang,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tumpangrejo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tumpukrenteng,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tumpukrenteng, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tunggulwulung,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tunggulwulung, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,Tunjungsekar,,,,,,
+,,,,,,,,,,,,,,,,,,,,Tunjungtirto,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Tunjungtirto, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Turen,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Turen, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Turi 2, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Turi Satu, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Turiredjo 2, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Turirejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Turirejo Satu, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Ubalan, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Ukir, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Undaan,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Undaan 1, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Urek Urek,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Urekurek, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Urungurung, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Wadung,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wagir,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wajak,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Wajak, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Wanakerta 1, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Wandanpuro,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Wandanpuro, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Watesbelung, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Watugede,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Watugede, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Watugedek, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Waturejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wirotaman,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wiyurejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wonoagung,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wonoayu,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Wonokasiah, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Wonokerso,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wonokerto,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wonokoyo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wonomulyo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wonorejo,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wonorejo ,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wonosari,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Wotogalih, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,Wringinanom,,,,,,
+,,,,,,,,,,,,,,,,,,,,Wringinsongo,,,,,,
+,,,,,,,,,,,,,,,,,,,,"Wringinsongo, East Java",,,,,,
+,,,,,,,,,,,,,,,,,,,,"Wunut, Jawa Timur, Indonesia",,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
