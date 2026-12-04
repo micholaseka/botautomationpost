@@ -1120,6 +1120,7 @@ export class AutomationService extends EventEmitter {
       subcategory,
       condition,
       description,
+      locationCity,
       loops,
     } = listing;
 
@@ -1189,6 +1190,7 @@ export class AutomationService extends EventEmitter {
             publishedAutomatically = await this.executeSinglePost(
               {
                 photos: photoForThisPost,
+                locationCity,
                 title: dynamicTitle,
                 price,
                 sku: dynamicSku,
@@ -1421,7 +1423,10 @@ export class AutomationService extends EventEmitter {
     await this.fillDescription(item.description, tag);
     await this.waitForUploadsToSettle(tag);
     await this.recheckCoreFields(item, tag);
-    const selectedLocation = await this.typeLocation(item.expectedLocation, tag);
+    const targetLocation = /^\d{5}$/.test(item.expectedLocation) && item.locationCity
+      ? `${item.expectedLocation} ${item.locationCity}`
+      : item.expectedLocation;
+    const selectedLocation = await this.typeLocation(targetLocation, tag);
     const publishedAutomatically = await this.autoPublish(
       tag,
       item.expectedLocation,
