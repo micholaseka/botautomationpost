@@ -2303,11 +2303,18 @@ export class AutomationService extends EventEmitter {
   }
 
   async autoPublish(tag, expectedLocation) {
-    const selected = await this.detectSelectedMarketplaceLocation();
-    if (!selected || !this.locationMatches(selected, expectedLocation)) {
-      this.emit("log", `${tag} Lokasi belum terverifikasi; menunggu manual.`, "warn");
+    const selected = await this.pollUntil(
+      async () => {
+        const value = await this.detectSelectedMarketplaceLocation();
+        return value && this.locationMatches(value, expectedLocation) ? value : null;
+      },
+      { timeout: 5000, interval: 200 },
+    );
+    if (!selected) {
+      this.emit("log", `${tag} Lokasi belum terverifikasi setelah dipilih; menunggu manual.`, "warn");
       return false;
     }
+    this.emit("log", `${tag} Lokasi terdeteksi: "${selected}".`, "info");
 
     const buttons = this.page.locator('button, [role="button"]');
     const count = await buttons.count();
@@ -2435,7 +2442,7 @@ export class AutomationService extends EventEmitter {
   async detectSelectedMarketplaceLocation() {
     const visibleSuggestion = await this.findFirstVisible(
       this.page.locator(
-        '[role="listbox"] [role="option"], [role="listbox"] li',
+        '[role="listbox"] [role="option"], [role="listbox"] li, [role="option"], [role="menu"] [role="menuitem"]',
       ),
     );
     if (visibleSuggestion) return "";
@@ -2463,7 +2470,8 @@ export class AutomationService extends EventEmitter {
 
       const value = (
         (await control.inputValue().catch(() => "")) ||
-        (await control.innerText().catch(() => ""))
+        (await control.innerText().catch(() => "")) ||
+        (await control.locator("xpath=..").innerText().catch(() => ""))
       ).trim();
       if (value && !/^(location|lokasi)$/i.test(value)) return value;
     }
