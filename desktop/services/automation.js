@@ -1341,6 +1341,7 @@ export class AutomationService extends EventEmitter {
       subcategory,
       condition,
       description: String(payload.description || "").trim(),
+      locationCity: String(payload.locationCity || "").trim(),
       loops,
     };
   }
