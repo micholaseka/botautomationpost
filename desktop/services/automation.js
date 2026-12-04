@@ -2326,21 +2326,24 @@ export class AutomationService extends EventEmitter {
     };
 
     let manualWatcher;
+    let actionPromise;
     try {
-      await new Promise((resolve) => {
+      actionPromise = new Promise((resolve) => {
         action = { resolve };
         this.manualAction = action;
-        manualWatcher = setInterval(() => {
-          monitorManualActions().catch(() => {});
-        }, 300);
         this.emit("manual_action_required", {
           waiting: true,
           tag,
           requiresConfirmation: false,
         });
       });
+      await monitorManualActions();
+      manualWatcher = setInterval(() => {
+        monitorManualActions().catch(() => {});
+      }, 300);
+      await actionPromise;
     } finally {
-      clearInterval(manualWatcher);
+      if (manualWatcher) clearInterval(manualWatcher);
       if (this.manualAction === action) this.manualAction = null;
       this.emit("manual_action_required", { waiting: false });
     }
