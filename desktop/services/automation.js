@@ -722,16 +722,9 @@ export class AutomationService extends EventEmitter {
     try {
       await fs.access(this.sessionFile);
       const raw = await fs.readFile(this.sessionFile);
-      if (this.safeStorage?.isEncryptionAvailable?.()) {
-        try {
-          const decrypted = this.safeStorage.decryptString(raw);
-          return JSON.parse(decrypted);
-        } catch {
-          // Fallback membaca plain JSON jika file sesi dibuat sebelum enkripsi aktif
-          return JSON.parse(raw.toString("utf8"));
-        }
-      }
-      return JSON.parse(raw.toString("utf8"));
+      if (!this.safeStorage?.isEncryptionAvailable?.()) return null;
+      const decrypted = this.safeStorage.decryptString(raw);
+      return JSON.parse(decrypted);
     } catch {
       return null;
     }
@@ -743,14 +736,10 @@ export class AutomationService extends EventEmitter {
       const state = await this.context.storageState();
       const json = JSON.stringify(state);
       await fs.mkdir(path.dirname(this.sessionFile), { recursive: true });
-      if (this.safeStorage?.isEncryptionAvailable?.()) {
-        const encrypted = this.safeStorage.encryptString(json);
-        await fs.writeFile(this.sessionFile, encrypted);
-        this.emit("log", "Sesi login berhasil disimpan (terenkripsi DPAPI/SafeStorage).", "info");
-      } else {
-        await fs.writeFile(this.sessionFile, json, "utf8");
-        this.emit("log", "Sesi login berhasil disimpan.", "info");
-      }
+      if (!this.safeStorage?.isEncryptionAvailable?.()) return;
+      const encrypted = this.safeStorage.encryptString(json);
+      await fs.writeFile(this.sessionFile, encrypted);
+      this.emit("log", "Sesi login berhasil disimpan (terenkripsi DPAPI/SafeStorage).", "info");
     } catch (e) {
       console.error("Gagal simpan sesi:", e.message);
     }
@@ -1059,7 +1048,11 @@ export class AutomationService extends EventEmitter {
   startLoginDetection() {
     if (this.detectionTimer) clearInterval(this.detectionTimer);
 
-    this.detectionTimer = setInterval(async () => {
+    let detectionInFlight = false;
+    let detectionTimer;
+    detectionTimer = setInterval(async () => {
+      if (detectionInFlight) return;
+      detectionInFlight = true;
       try {
         if (
           !this.browser ||
@@ -1067,8 +1060,8 @@ export class AutomationService extends EventEmitter {
           !this.page ||
           this.page.isClosed()
         ) {
-          clearInterval(this.detectionTimer);
-          this.detectionTimer = null;
+          clearInterval(detectionTimer);
+          if (this.detectionTimer === detectionTimer) this.detectionTimer = null;
           return;
         }
 
@@ -1102,6 +1095,8 @@ export class AutomationService extends EventEmitter {
         }
       } catch {
         // Ignore transient evaluation errors when page navigates
+      } finally {
+        detectionInFlight = false;
       }
     }, 2500);
   }
@@ -1128,14 +1123,14 @@ export class AutomationService extends EventEmitter {
       );
     }
 
+    const listing = await this.validatePayload(payload);
+
     const isLoggedIn = await this.checkLoginStatus();
     if (!isLoggedIn) {
       throw new Error(
         "Belum terdeteksi login. Silakan login manual ke Facebook terlebih dahulu.",
       );
     }
-
-    const listing = await this.validatePayload(payload);
     this.running = true;
     this.stopRequested = false;
 
@@ -2273,6 +2268,7 @@ export class AutomationService extends EventEmitter {
     });
 
     let lastDetectedLocation = "";
+    let manualActionInFlight = false;
     const detectLocation = async () => {
       const selectedLocation = await this.detectSelectedMarketplaceLocation();
       if (!selectedLocation || selectedLocation === lastDetectedLocation)
@@ -2312,26 +2308,31 @@ export class AutomationService extends EventEmitter {
     };
 
     const monitorManualActions = async () => {
-      await detectLocation();
-      if (await isPublished()) {
-        this.emit(
-          "log",
-          `${tag} Penerbitan manual terdeteksi. Membuka formulir berikutnya...`,
-          "success",
-        );
-        this.manualAction?.resolve();
+      if (manualActionInFlight) return;
+      manualActionInFlight = true;
+      try {
+        await detectLocation();
+        if (await isPublished()) {
+          this.emit(
+            "log",
+            `${tag} Penerbitan manual terdeteksi. Membuka formulir berikutnya...`,
+            "success",
+          );
+          this.manualAction?.resolve();
+        }
+      } finally {
+        manualActionInFlight = false;
       }
     };
 
-    await monitorManualActions();
-    const manualWatcher = setInterval(() => {
-      monitorManualActions().catch(() => {});
-    }, 300);
-
+    let manualWatcher;
     try {
       await new Promise((resolve) => {
         action = { resolve };
         this.manualAction = action;
+        manualWatcher = setInterval(() => {
+          monitorManualActions().catch(() => {});
+        }, 300);
         this.emit("manual_action_required", {
           waiting: true,
           tag,
