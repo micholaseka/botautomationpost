@@ -1424,7 +1424,10 @@ export class AutomationService extends EventEmitter {
     await this.fillDescription(item.description, tag);
     await this.waitForUploadsToSettle(tag);
     await this.recheckCoreFields(item, tag);
-    const selectedLocation = await this.typeLocation(item.expectedLocation, tag);
+    const locationQuery = /^\d{5}$/.test(item.expectedLocation) && item.locationCity
+      ? `${item.expectedLocation} ${item.locationCity}`
+      : item.expectedLocation;
+    const selectedLocation = await this.typeLocation(locationQuery, tag);
     const publishedAutomatically = await this.autoPublish(
       tag,
       item.expectedLocation,
@@ -2066,10 +2069,14 @@ export class AutomationService extends EventEmitter {
       if (!checkbox) continue;
       const checked = (await checkbox.isChecked().catch(() => false)) ||
         (await checkbox.getAttribute("aria-checked").catch(() => "")) === "true";
-      if (checked) {
-        await checkbox.click();
-        this.emit("log", `${tag} Opsi label AI dimatikan.`, "info");
+      if (!checked) return;
+      await checkbox.click().catch(async () => node.click());
+      const stillChecked = (await checkbox.isChecked().catch(() => false)) ||
+        (await checkbox.getAttribute("aria-checked").catch(() => "")) === "true";
+      if (stillChecked) {
+        await node.click().catch(() => {});
       }
+      this.emit("log", `${tag} Opsi label AI dimatikan.`, "info");
       return;
     }
   }
@@ -2297,8 +2304,12 @@ export class AutomationService extends EventEmitter {
       const text = (await candidate.innerText().catch(() => "")).trim();
       const firstLine = text.split("\n")[0].trim();
       const candidateText = normalized(text || firstLine);
+      const postal = normalizedTarget.match(/\b\d{5}\b/)?.[0];
+      const targetWords = normalizedTarget.split(/\s+/).filter((word) => word !== postal);
       const exactMatch = candidateText === normalizedTarget || normalized(firstLine) === normalizedTarget;
-      if (exactMatch) {
+      const postalCityMatch = postal && candidateText.includes(postal) &&
+        targetWords.every((word) => candidateText.includes(word));
+      if (exactMatch || postalCityMatch) {
         const key = candidateText;
         if (!matchTexts.has(key)) {
           matchTexts.add(key);
