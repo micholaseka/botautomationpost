@@ -2279,8 +2279,14 @@ export class AutomationService extends EventEmitter {
       if (!(await candidate.isVisible().catch(() => false))) continue;
       const text = (await candidate.innerText().catch(() => "")).trim();
       const firstLine = text.split("\n")[0].trim();
-      if (normalized(firstLine) === normalizedTarget || normalized(text) === normalizedTarget) {
-        const key = normalized(text || firstLine);
+      const candidateText = normalized(text || firstLine);
+      const postal = normalizedTarget.match(/\b\d{5}\b/)?.[0];
+      const targetWords = normalizedTarget.split(/\s+/).filter((word) => word !== postal);
+      const exactMatch = candidateText === normalizedTarget || normalized(firstLine) === normalizedTarget;
+      const postalCityMatch = postal && candidateText.includes(postal) &&
+        targetWords.every((word) => candidateText.includes(word));
+      if (exactMatch || postalCityMatch) {
+        const key = candidateText;
         if (!matchTexts.has(key)) {
           matchTexts.add(key);
           matches.push(candidate);
