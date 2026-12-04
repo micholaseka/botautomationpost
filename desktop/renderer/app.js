@@ -219,8 +219,11 @@ async function loadLocationChoices() {
     renderLocationChoices();
     return;
   }
-  const kind = document.querySelector('input[name="locationMode"]:checked')?.value || "locations";
+  const kind = document.querySelector('input[name="locationMode"]:checked')?.value || "location";
   state.locationChoices = await api.listCityLocations(city, kind);
+  if (!state.locationChoices.length && kind === "postal") {
+    appendLog(`Tidak ada kode pos untuk ${city}.`, "warn");
+  }
   els.location.value = "";
   renderLocationChoices();
   updatePairingInfo();
