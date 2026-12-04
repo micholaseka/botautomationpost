@@ -2326,6 +2326,58 @@ export class AutomationService extends EventEmitter {
     return null;
   }
 
+  async selectDeliveryPreferences(tag) {
+    const labels = [
+      ["Pertemuan publik", "Public meetup"],
+      ["Pengambilan di rumah", "Door pickup"],
+      ["Pengantaran sampai rumah", "Door dropoff"],
+    ];
+    let clicked = 0;
+
+    for (const aliases of labels) {
+      for (const label of aliases) {
+        const node = await this.findFirstVisible(this.page.getByText(label, { exact: false }));
+        if (!node) continue;
+        const container = node.locator("xpath=ancestor::*[.//input[@type='checkbox'] or .//*[@role='checkbox']][1]");
+        const checkbox = await this.findFirstVisible(
+          container.locator("input[type='checkbox'], [role='checkbox']"),
+        );
+        if (!checkbox) continue;
+        const checked =
+          (await checkbox.isChecked().catch(() => false)) ||
+          (await checkbox.getAttribute("aria-checked").catch(() => "")) === "true";
+        if (!checked) {
+          await this.humanScrollTo(checkbox);
+          await checkbox.click();
+          await this.humanDelay(120, 250);
+          clicked++;
+        }
+        break;
+      }
+    }
+
+    if (clicked > 0) {
+      this.emit("log", `${tag} ${clicked} preferensi pertemuan dicentang.`, "info");
+    }
+  }
+
+  async findActionButton(pattern) {
+    const buttons = this.page.locator('button, [role="button"]');
+    const count = await buttons.count();
+    for (let index = 0; index < count; index++) {
+      const button = buttons.nth(index);
+      if (!(await button.isVisible().catch(() => false))) continue;
+      const text = (await button.innerText().catch(() => "")).trim();
+      if (!pattern.test(text)) continue;
+      const disabled =
+        (await button.isDisabled().catch(() => false)) ||
+        (await button.getAttribute("aria-disabled").catch(() => "")) === "true";
+      if (disabled) continue;
+      return button;
+    }
+    return null;
+  }
+
   async autoPublish(tag, expectedLocation, selectedLocation = "") {
     const selected = selectedLocation || await this.pollUntil(
       async () => {
@@ -2340,24 +2392,37 @@ export class AutomationService extends EventEmitter {
     }
     this.emit("log", `${tag} Lokasi terdeteksi: "${selected}".`, "info");
 
-    const buttons = this.page.locator('button, [role="button"]');
-    const count = await buttons.count();
-    for (let index = 0; index < count; index++) {
-      const button = buttons.nth(index);
-      if (!(await button.isVisible().catch(() => false))) continue;
-      const text = (await button.innerText().catch(() => "")).trim();
-      if (!/(publish|terbitkan|jual)/i.test(text)) continue;
-      if (await button.isDisabled().catch(() => true)) continue;
-      await button.click();
-      this.emit("log", `${tag} Lokasi terverifikasi; tombol Terbitkan diklik.`, "success");
-      await this.pollUntil(async () => {
-        const body = await this.page.locator("body").innerText().catch(() => "");
-        return /(published|diterbitkan|berhasil)/i.test(body) || null;
-      }, { timeout: 15000, interval: 300 });
-      return true;
+    await this.selectDeliveryPreferences(tag);
+
+    const nextButton = await this.findActionButton(/^(berikutnya|next)$/i);
+    if (nextButton) {
+      await this.humanScrollTo(nextButton);
+      await this.humanMouseMove(nextButton);
+      await nextButton.click();
+      this.emit("log", `${tag} Tombol Berikutnya diklik.`, "info");
+      await this.humanDelay(500, 900);
     }
-    this.emit("log", `${tag} Tombol Terbitkan belum ditemukan; menunggu manual.`, "warn");
-    return false;
+
+    const publishButton = await this.pollUntil(
+      () => this.findActionButton(/^(publish|terbitkan|jual)$/i),
+      { timeout: 10000, interval: 250 },
+    );
+    if (!publishButton) {
+      this.emit("log", `${tag} Tombol Terbitkan belum ditemukan; menunggu manual.`, "warn");
+      return false;
+    }
+
+    await this.humanScrollTo(publishButton);
+    await this.humanMouseMove(publishButton);
+    await publishButton.click();
+    this.emit("log", `${tag} Lokasi terverifikasi; tombol Terbitkan diklik.`, "success");
+    await this.pollUntil(async () => {
+      const currentUrl = this.page.url();
+      if (!/\/marketplace\/create\/item/i.test(currentUrl)) return true;
+      const body = await this.page.locator("body").innerText().catch(() => "");
+      return /(published|diterbitkan|berhasil)/i.test(body) || null;
+    }, { timeout: 15000, interval: 300 });
+    return true;
   }
 
   locationMatches(selected, expected) {
