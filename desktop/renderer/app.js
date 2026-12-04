@@ -1,5 +1,6 @@
 const state = {
   photos: [],
+  locationChoices: [],
   isLoggedIn: false,
   isPosting: false,
   awaitingManualAction: false,
@@ -11,6 +12,8 @@ const state = {
 const els = {
   btnOpenBrowser: document.getElementById("btnOpenBrowser"),
   btnCloseBrowser: document.getElementById("btnCloseBrowser"),
+  citySelector: document.getElementById("citySelector"),
+  locationChoices: document.getElementById("locationChoices"),
   btnPost: document.getElementById("btnPost"),
   btnCancelPost: document.getElementById("btnCancelPost"),
   btnClearLog: document.getElementById("btnClearLog"),
@@ -175,12 +178,52 @@ function updateSubcategoryOptions() {
 els.category.addEventListener("change", () => {
   updateSubcategoryOptions();
 });
+els.citySelector?.addEventListener("change", loadLocationChoices);
+document.querySelectorAll('input[name="locationMode"]').forEach((input) =>
+  input.addEventListener("change", loadLocationChoices),
+);
 
 function getLocations() {
-  return els.location.value
-    .split("/")
-    .map((value) => value.trim())
-    .filter(Boolean);
+  return els.location.value.split("/").map((value) => value.trim()).filter(Boolean);
+}
+
+function renderLocationChoices() {
+  els.locationChoices.replaceChildren();
+  const summary = document.createElement("p");
+  summary.className = "help-text";
+  summary.textContent = `${state.locationChoices.length} pilihan tersedia.`;
+  els.locationChoices.appendChild(summary);
+  const selected = new Set(getLocations());
+  state.locationChoices.forEach((item) => {
+    const label = document.createElement("label");
+    label.className = "location-choice";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = item.value;
+    checkbox.checked = selected.has(item.value);
+    checkbox.addEventListener("change", () => {
+      const values = Array.from(els.locationChoices.querySelectorAll("input:checked"), (input) => input.value);
+      els.location.value = values.join(" / ");
+      updatePairingInfo();
+    });
+    label.append(checkbox, document.createTextNode(` ${item.value}`));
+    els.locationChoices.appendChild(label);
+  });
+  els.locationChoices.dataset.count = String(state.locationChoices.length);
+}
+
+async function loadLocationChoices() {
+  const city = els.citySelector.value;
+  if (!city || !api?.listCityLocations) {
+    state.locationChoices = [];
+    renderLocationChoices();
+    return;
+  }
+  const kind = document.querySelector('input[name="locationMode"]:checked')?.value || "locations";
+  state.locationChoices = await api.listCityLocations(city, kind);
+  els.location.value = "";
+  renderLocationChoices();
+  updatePairingInfo();
 }
 
 function getTotalPosts() {
@@ -399,6 +442,17 @@ function buildListing() {
   };
 }
 
+async function loadCities() {
+  if (!api?.listCities || !els.citySelector) return;
+  const cities = await api.listCities();
+  for (const city of cities) {
+    const option = document.createElement("option");
+    option.value = city.name;
+    option.textContent = `${city.name} — ${city.province}`;
+    els.citySelector.appendChild(option);
+  }
+}
+
 function bridgeIpc() {
   if (!api) {
     appendLog(
@@ -460,6 +514,7 @@ function bridgeIpc() {
 }
 
 bridgeIpc();
+loadCities().catch((error) => appendLog(`Gagal memuat database lokasi: ${error.message}`, "error"));
 
 els.btnOpenBrowser.addEventListener("click", async () => {
   if (!api) return;

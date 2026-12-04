@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     continueAfterManualPublish: () => ipcRenderer.invoke('continue-after-manual-publish'),
     checkSession: () => ipcRenderer.invoke('check-session'),
     listCities: () => ipcRenderer.invoke('locations:list-cities'),
+    listCityLocations: (city, kind) => ipcRenderer.invoke('locations:by-city', city, kind),
     searchLocations: (query) => ipcRenderer.invoke('locations:search', query),
     getFilePath: (file) => webUtils.getPathForFile(file),
 
