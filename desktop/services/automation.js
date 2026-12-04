@@ -81,18 +81,6 @@ function parseSpintax(text) {
   return result;
 }
 
-function addZeroWidthEntropy(text) {
-  if (!text) return text;
-  // Sisipkan 2-5 karakter zero-width tak terlihat di akhir teks agar hash teks unik di Facebook
-  const invisibleChars = ["\u200B", "\u200C", "\u200D", "\uFEFF"];
-  let entropy = "";
-  const count = 2 + Math.floor(Math.random() * 4);
-  for (let i = 0; i < count; i++) {
-    entropy += invisibleChars[Math.floor(Math.random() * invisibleChars.length)];
-  }
-  return text + entropy;
-}
-
 // Script yang di-inject SEBELUM halaman apapun dimuat.  Menutupi SEMUA
 // signal yang dipakai Facebook untuk mendeteksi browser automation — termasuk
 // layer agresif: CDP leak, AudioContext, font enumeration, iframe, Notification
@@ -766,19 +754,8 @@ export class AutomationService extends EventEmitter {
           "--no-first-run",
           "--no-default-browser-check",
           "--disable-notifications",
-          // Anti-detection: sembunyikan semua sinyal automation
-          "--disable-blink-features=AutomationControlled",
-          "--disable-features=AutomationControlled",
-          "--disable-infobars",
-          "--disable-background-timer-throttling",
-          "--disable-backgrounding-occluded-windows",
-          "--disable-renderer-backgrounding",
           "--disable-dev-shm-usage",
-          // Jangan tampilkan "Chrome is being controlled by automated test software"
-          "--disable-component-extensions-with-background-pages",
-          "--excludeSwitches=enable-automation",
         ],
-        ignoreDefaultArgs: ["--enable-automation"],
       });
 
       const storageState = await this.loadSessionState();
@@ -1193,7 +1170,7 @@ export class AutomationService extends EventEmitter {
           const photoForThisPost = [photoPaths[currentIndex]];
 
           const dynamicTitle = parseSpintax(title);
-          const dynamicDescription = addZeroWidthEntropy(parseSpintax(description));
+          const dynamicDescription = parseSpintax(description);
           const dynamicSku = sku ? parseSpintax(sku) : "";
           const dynamicLabel = label ? parseSpintax(label) : "";
 
@@ -2294,7 +2271,7 @@ export class AutomationService extends EventEmitter {
       value.normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleLowerCase();
     const exactTarget = String(target).trim();
     const normalizedTarget = normalized(exactTarget);
-    let fallback = null;
+    const matches = [];
     const count = await candidates.count();
 
     for (let index = 0; index < count; index++) {
@@ -2302,27 +2279,11 @@ export class AutomationService extends EventEmitter {
       if (!(await candidate.isVisible().catch(() => false))) continue;
       const text = (await candidate.innerText().catch(() => "")).trim();
       const firstLine = text.split("\n")[0].trim();
-      if (firstLine === exactTarget || text === exactTarget) return candidate;
-      if (!fallback && (normalized(firstLine) === normalizedTarget || normalized(text) === normalizedTarget)) {
-        fallback = candidate;
+      if (normalized(firstLine) === normalizedTarget || normalized(text) === normalizedTarget) {
+        matches.push(candidate);
       }
     }
-    if (fallback) return fallback;
-
-    const textCandidates = this.page.getByText(exactTarget, { exact: true });
-    const textCount = await textCandidates.count();
-    for (let index = 0; index < textCount; index++) {
-      const candidate = textCandidates.nth(index);
-      if (await candidate.isVisible().catch(() => false)) return candidate;
-    }
-
-    const partialCandidates = this.page.getByText(exactTarget, { exact: false });
-    const partialCount = await partialCandidates.count();
-    for (let index = 0; index < partialCount; index++) {
-      const candidate = partialCandidates.nth(index);
-      if (await candidate.isVisible().catch(() => false)) return candidate;
-    }
-    return null;
+    return matches.length === 1 ? matches[0] : null;
   }
 
   async selectDeliveryPreferences(tag) {
@@ -2332,6 +2293,7 @@ export class AutomationService extends EventEmitter {
       ["Pengantaran sampai rumah", "Door dropoff"],
     ];
     let clicked = 0;
+    let verified = 0;
 
     for (const aliases of labels) {
       for (const label of aliases) {
@@ -2351,13 +2313,21 @@ export class AutomationService extends EventEmitter {
           await this.humanDelay(120, 250);
           clicked++;
         }
+        const verifiedChecked =
+          (await checkbox.isChecked().catch(() => false)) ||
+          (await checkbox.getAttribute("aria-checked").catch(() => "")) === "true";
+        if (!verifiedChecked) {
+          throw new Error(`Preferensi pengiriman tidak berhasil dicentang: ${aliases[0]}.`);
+        }
+        verified++;
         break;
       }
     }
 
-    if (clicked > 0) {
-      this.emit("log", `${tag} ${clicked} preferensi pertemuan dicentang.`, "info");
+    if (verified !== labels.length) {
+      throw new Error(`Preferensi pengiriman tidak lengkap: ${verified}/${labels.length}.`);
     }
+    this.emit("log", `${tag} ${verified} preferensi pengiriman terverifikasi.`, "info");
   }
 
   async findActionButton(pattern) {
@@ -2415,12 +2385,16 @@ export class AutomationService extends EventEmitter {
     await this.humanMouseMove(publishButton);
     await publishButton.click();
     this.emit("log", `${tag} Lokasi terverifikasi; tombol Terbitkan diklik.`, "success");
-    await this.pollUntil(async () => {
+    const confirmed = await this.pollUntil(async () => {
       const currentUrl = this.page.url();
-      if (!/\/marketplace\/create\/item/i.test(currentUrl)) return true;
       const body = await this.page.locator("body").innerText().catch(() => "");
-      return /(published|diterbitkan|berhasil)/i.test(body) || null;
+      return !/\/marketplace\/create\/item/i.test(currentUrl) &&
+        /(your listing (is|was) (now )?published|listing published|your item (is|was) (now )?published|iklan anda (sudah |telah )?diterbitkan|barang anda (sudah |telah )?diterbitkan|listing berhasil diterbitkan|berhasil menerbitkan)/i.test(body);
     }, { timeout: 15000, interval: 300 });
+    if (!confirmed) {
+      throw new Error(`${tag} Penerbitan tidak terkonfirmasi; tab tetap dibuka.`);
+    }
+    this.emit("log", `${tag} Penerbitan berhasil terkonfirmasi.`, "success");
     return true;
   }
 

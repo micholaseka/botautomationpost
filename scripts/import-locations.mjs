@@ -44,6 +44,7 @@ function importCsv(csv) {
       records.push({
         city: city.toUpperCase(),
         value,
+        // Postal values are candidate-only data. They do not prove a postal-label pair.
         type: /^\d{5}$/.test(value) ? "postal_code" : "location",
       });
     }
