@@ -1446,8 +1446,12 @@ export class AutomationService extends EventEmitter {
     await this.fillDescription(item.description, tag);
     await this.waitForUploadsToSettle(tag);
     await this.recheckCoreFields(item, tag);
-    await this.typeLocation(item.expectedLocation, tag);
-    const publishedAutomatically = await this.autoPublish(tag, item.expectedLocation);
+    const selectedLocation = await this.typeLocation(item.expectedLocation, tag);
+    const publishedAutomatically = await this.autoPublish(
+      tag,
+      item.expectedLocation,
+      selectedLocation,
+    );
     if (!publishedAutomatically) {
       await this.waitForManualLocationAndPublish(tag, item.expectedLocation);
     }
@@ -2261,14 +2265,17 @@ export class AutomationService extends EventEmitter {
       { timeout: 8000, interval: 50 },
     );
     if (option) {
+      const selectedText = (await option.innerText().catch(() => "")).trim();
       await this.humanScrollTo(option);
       await this.humanMouseMove(option);
       await option.click();
+      await this.humanDelay(250, 500);
       this.emit(
         "log",
-        `${tag} Saran lokasi dipilih: "${location}".`,
+        `${tag} Saran lokasi dipilih: "${selectedText || location}".`,
         "success",
       );
+      return selectedText || location;
     } else {
       this.emit(
         "log",
@@ -2276,6 +2283,7 @@ export class AutomationService extends EventEmitter {
         "warn",
       );
     }
+    return "";
   }
 
   async findLocationSuggestion(target) {
@@ -2302,8 +2310,8 @@ export class AutomationService extends EventEmitter {
     return fallback;
   }
 
-  async autoPublish(tag, expectedLocation) {
-    const selected = await this.pollUntil(
+  async autoPublish(tag, expectedLocation, selectedLocation = "") {
+    const selected = selectedLocation || await this.pollUntil(
       async () => {
         const value = await this.detectSelectedMarketplaceLocation();
         return value && this.locationMatches(value, expectedLocation) ? value : null;
