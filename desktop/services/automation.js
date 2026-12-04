@@ -1245,7 +1245,7 @@ export class AutomationService extends EventEmitter {
           // Cooldown optimal: 3-6 detik antar posting. Cukup agar network
           // socket selesai & bebas deteksi burst, tanpa membuang waktu.
           if (currentIndex < totalPostings) {
-            const cooldownSeconds = randomInt(3, 6);
+            const cooldownSeconds = randomInt(4, 8);
             this.emit(
               "log",
               `Menunggu ${cooldownSeconds} detik sebelum formulir berikutnya...`,
