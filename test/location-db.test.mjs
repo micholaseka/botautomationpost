@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { openLocationDatabase } from "../desktop/services/location-db.js";
 
 function makeDatabase() {
-  const databasePath = "/tmp/location-db-test.sqlite";
+  const databasePath = path.join(os.tmpdir(), `location-db-test-${process.pid}.sqlite`);
+  fs.rmSync(databasePath, { force: true });
   const db = new DatabaseSync(databasePath);
   db.exec(`
     DROP TABLE IF EXISTS location_values;
