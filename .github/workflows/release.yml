@@ -41,7 +41,7 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
       - name: Run unit tests
-        run: node --test test/
+        run: npm test
 
       - name: Build Windows Installer (.exe dengan Chromium dibundel)
         run: npm run dist:win
@@ -92,7 +92,7 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
       - name: Run unit tests
-        run: node --test test/
+        run: npm test
 
       - name: Build Linux Installer (.deb/.rpm dengan Chromium dibundel)
         run: npm run dist:linux

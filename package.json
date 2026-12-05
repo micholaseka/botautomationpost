@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "electron .",
+    "test": "node --test test/automation.test.mjs test/location-db.test.mjs",
     "prepare:chromium": "node scripts/prepare-chromium.mjs",
     "import:locations": "node scripts/import-locations.mjs",
     "test:locations": "node --test test/location-db.test.mjs",
