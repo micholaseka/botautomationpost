@@ -1,6 +1,6 @@
 {
-  "name": "botautopost",
-  "version": "2.0.0",
+  "name": "marketplace-autopost-bot-3",
+  "version": "3.0.0",
   "description": "Aplikasi desktop untuk membantu membuat listing Facebook Marketplace.",
   "main": "desktop/main.js",
   "type": "module",
@@ -13,7 +13,7 @@
     "dist:win": "npm run prepare:chromium && npm run import:locations && electron-builder --win nsis --x64 --publish never",
     "dist:linux": "npm run prepare:chromium && npm run import:locations && electron-builder --linux deb rpm --x64 --publish never"
   },
-  "author": "",
+  "author": "Marketplace AutoPost Bot <botautopost@users.noreply.github.com>",
   "license": "ISC",
   "dependencies": {
     "playwright": "^1.64.1"
@@ -23,9 +23,9 @@
     "electron-builder": "^26.15.3"
   },
   "build": {
-    "appId": "com.micholaseka.botautopost",
-    "productName": "Marketplace AutoPost Bot",
-    "executableName": "MarketplaceAutoPostBot",
+    "appId": "com.micholaseka.botautopost3",
+    "productName": "Marketplace AutoPost Bot 3",
+    "executableName": "MarketplaceAutoPostBot3",
     "asar": true,
     "files": [
       "desktop/**/*",
@@ -67,8 +67,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Marketplace AutoPost Bot",
-      "artifactName": "MarketplaceAutoPostBot-Setup-${version}.${ext}"
+      "shortcutName": "Marketplace AutoPost Bot 3",
+      "artifactName": "MarketplaceAutoPostBot3-Setup-${version}.${ext}"
     }
   }
 }

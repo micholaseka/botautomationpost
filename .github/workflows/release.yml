@@ -1,7 +1,9 @@
-name: Build Windows Installer (.exe)
+name: Build Installers (Windows & Linux)
 
 on:
   push:
+    branches:
+      - "**"
     tags:
       - "v*"
   workflow_dispatch:
@@ -13,6 +15,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-installers-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-windows:
@@ -31,14 +37,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
-      - name: Get app version
-        id: pkg
-        shell: pwsh
-        run: |
-          $ver = node -p "require('./package.json').version"
-          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host "Versi aplikasi: $ver"
+      - name: Run unit tests
+        run: node --test test/
 
       - name: Build Windows Installer (.exe dengan Chromium dibundel)
         run: npm run dist:win
@@ -66,13 +69,81 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  build-linux:
+    name: Build Linux Installer (.deb/.rpm)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot dpkg
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Run unit tests
+        run: node --test test/
+
+      - name: Build Linux Installer (.deb/.rpm dengan Chromium dibundel)
+        run: npm run dist:linux
+
+      - name: Verifikasi file installer
+        run: |
+          test -n "$(ls dist/*.deb 2>/dev/null)" || { echo "Gagal: File .deb tidak ditemukan di dist/"; exit 1; }
+          test -n "$(ls dist/*.rpm 2>/dev/null)" || { echo "Gagal: File .rpm tidak ditemukan di dist/"; exit 1; }
+          ls -lh dist/*.deb dist/*.rpm
+
+      - name: Upload Installer (.deb/.rpm) ke Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketplaceAutoPostBot-Linux-Installer
+          path: |
+            dist/*.deb
+            dist/*.rpm
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs:
+      - build-windows
+      - build-linux
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.publish_release == 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Get app version
+        id: version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Download semua installer
+        uses: actions/download-artifact@v4
+        with:
+          path: release_files
+          merge-multiple: true
+
       - name: Publish ke GitHub Releases
-        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.publish_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.exe
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', steps.pkg.outputs.version) }}
-          name: ${{ format('Marketplace AutoPost Bot v{0}', steps.pkg.outputs.version) }}
+          files: |
+            release_files/*.exe
+            release_files/*.deb
+            release_files/*.rpm
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', steps.version.outputs.version) }}
+          name: ${{ format('Marketplace AutoPost Bot v{0}', steps.version.outputs.version) }}
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
