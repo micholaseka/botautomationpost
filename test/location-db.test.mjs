@@ -28,6 +28,13 @@ test("queries imported locations by city and postal code", () => {
   db.close();
 });
 
+test("prioritizes East Java cities and postal values", () => {
+  const db = openLocationDatabase(makeDatabase());
+  assert.deepEqual(db.listCities().map(({ name }) => name), ["MALANG", "SURABAYA"]);
+  assert.equal(db.byCity("SURABAYA")[0].kind, "postal_code");
+  db.close();
+});
+
 test("postal mode returns candidate cities, including unpaired postal values", () => {
   const db = openLocationDatabase(makeDatabase());
   assert.deepEqual(db.byPostal("60111").map(({ city, value, kind }) => ({ city, value, kind })), [

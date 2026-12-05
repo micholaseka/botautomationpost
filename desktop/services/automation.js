@@ -679,16 +679,14 @@ const MARKETPLACE_CONDITIONS = {
 };
 
 export class AutomationService extends EventEmitter {
-  constructor({ sessionDirectory, closePostedTabs = true, safeStorage = null } = {}) {
+  constructor({ sessionDirectory, safeStorage = null } = {}) {
     super();
     this.browser = null;
     this.context = null;
     this.page = null;
-    // Tab pertama (halaman login). Tab ini sengaja tidak ditutup otomatis
-    // supaya jendela browser tetap hidup dan deteksi login tetap berjalan.
+    // Tab utama (halaman login). Tab ini juga dipakai ulang untuk semua
+    // formulir supaya Chromium tidak membuat tab baru di tengah batch.
     this.mainPage = null;
-    // Tutup tab formulir otomatis setelah penerbitan terkonfirmasi.
-    this.closePostedTabs = closePostedTabs;
     this.safeStorage = safeStorage;
     // Login cookies are personal data.  Keep them in Electron's per-user
     // data directory instead of the application bundle, which is read-only
@@ -755,6 +753,11 @@ export class AutomationService extends EventEmitter {
           "--no-default-browser-check",
           "--disable-notifications",
           "--disable-dev-shm-usage",
+          // Jangan bekukan tab saat jendela Chromium tidak aktif. Pengguna
+          // sering bekerja di browser lain sementara bot mengisi formulir.
+          "--disable-background-timer-throttling",
+          "--disable-renderer-backgrounding",
+          "--disable-backgrounding-occluded-windows",
         ],
       });
 
@@ -1384,8 +1387,8 @@ export class AutomationService extends EventEmitter {
 
   async executeSinglePost(item, tag) {
     this.throwIfCancelled();
-    this.emit("log", `${tag} Membuka tab formulir Marketplace baru...`, "info");
-    const postPage = await this.context.newPage();
+    this.emit("log", `${tag} Membuka formulir Marketplace...`, "info");
+    const postPage = await this.ensureWorkingPage();
     this.page = postPage;
     this.page.setDefaultTimeout(45000);
     this.page.setDefaultNavigationTimeout(45000);
@@ -1424,10 +1427,7 @@ export class AutomationService extends EventEmitter {
     await this.fillDescription(item.description, tag);
     await this.waitForUploadsToSettle(tag);
     await this.recheckCoreFields(item, tag);
-    const locationQuery = /^\d{5}$/.test(item.expectedLocation) && item.locationCity
-      ? `${item.expectedLocation} ${item.locationCity}`
-      : item.expectedLocation;
-    const selectedLocation = await this.typeLocation(locationQuery, tag);
+    const selectedLocation = await this.typeLocation(item.expectedLocation, tag);
     const publishedAutomatically = await this.autoPublish(
       tag,
       item.expectedLocation,
@@ -1441,48 +1441,28 @@ export class AutomationService extends EventEmitter {
     return publishedAutomatically;
   }
 
-  async closePostedTab(postPage, tag) {
-    if (!this.closePostedTabs) return;
-    if (!postPage || postPage.isClosed()) {
-      this.restoreMainPage();
-      return;
+  async ensureWorkingPage() {
+    if (this.mainPage && !this.mainPage.isClosed()) return this.mainPage;
+    if (this.page && !this.page.isClosed()) {
+      this.mainPage = this.page;
+      return this.page;
     }
+    const page = await this.context.newPage();
+    this.mainPage = page;
+    return page;
+  }
 
-    try {
-      // Beri waktu singkat agar request penerbitan Facebook selesai
-      // sebelum tab ditutup.
-      await this.waitWithCancellation(1500);
-
-      // Jangan sampai browser kehilangan tab terakhir (jendela ikut hilang).
-      const survivors = this.context
-        .pages()
-        .filter((candidate) => candidate !== postPage && !candidate.isClosed());
-      if (!survivors.length) {
-        const holder = await this.context.newPage();
-        holder.setDefaultTimeout(45000);
-        holder.setDefaultNavigationTimeout(45000);
-        this.mainPage = holder;
-      }
-
-      // runBeforeUnload default-nya false, jadi dialog "Tinggalkan halaman?"
-      // dari Facebook tidak menghalangi penutupan.
-      await postPage.close();
-      this.emit("log", `${tag} Tab formulir ditutup otomatis.`, "info");
-    } catch (err) {
-      if (err.code === "BATCH_CANCELLED") throw err;
-      this.emit(
-        "log",
-        `${tag} Gagal menutup tab otomatis: ${err.message}`,
-        "warn",
-      );
-    } finally {
-      this.restoreMainPage();
-    }
+  async closePostedTab() {
+    // Tab formulir dipakai ulang untuk posting berikutnya. Membuat tab baru
+    // setiap formulir membuat Chromium merebut fokus jendela dan mengalihkan
+    // pengguna dari browser lain. Navigasi ulang di tab yang sama tidak
+    // merebut fokus.
+    this.restoreMainPage();
   }
 
   restoreMainPage() {
-    // this.page dipakai oleh deteksi login dan status browser. Setelah tab
-    // posting ditutup, arahkan kembali ke tab yang masih hidup.
+    // this.page dipakai oleh deteksi login dan status browser. Pastikan
+    // selalu menunjuk tab yang masih hidup setelah formulir diproses.
     if (this.page && !this.page.isClosed()) return;
     if (this.mainPage && !this.mainPage.isClosed()) {
       this.page = this.mainPage;
@@ -2288,7 +2268,7 @@ export class AutomationService extends EventEmitter {
 
   async findLocationSuggestion(target) {
     const candidates = this.page.locator(
-      '[role="listbox"] [role="option"], [role="listbox"] li, [role="option"], [role="menu"] [role="menuitem"], [role="combobox"] + div [role="button"]',
+      '[role="listbox"] [role="option"], [role="listbox"] li, [role="option"], [role="menu"] [role="menuitem"], [role="combobox"] + div [role="button"], [data-testid*="location" i] [role="option"], [data-testid*="location" i] li',
     );
     const normalized = (value) =>
       value.normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleLowerCase();
@@ -2305,11 +2285,9 @@ export class AutomationService extends EventEmitter {
       const firstLine = text.split("\n")[0].trim();
       const candidateText = normalized(text || firstLine);
       const postal = normalizedTarget.match(/\b\d{5}\b/)?.[0];
-      const targetWords = normalizedTarget.split(/\s+/).filter((word) => word !== postal);
       const exactMatch = candidateText === normalizedTarget || normalized(firstLine) === normalizedTarget;
-      const postalCityMatch = postal && candidateText.includes(postal) &&
-        targetWords.every((word) => candidateText.includes(word));
-      if (exactMatch || postalCityMatch) {
+      const postalMatch = postal && candidateText.includes(postal);
+      if (exactMatch || postalMatch) {
         const key = candidateText;
         if (!matchTexts.has(key)) {
           matchTexts.add(key);
@@ -2443,9 +2421,17 @@ export class AutomationService extends EventEmitter {
   }
 
   locationMatches(selected, expected) {
-    const normalize = (value) => String(value).normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleLowerCase();
+    const normalize = (value) => String(value)
+      .normalize("NFKC")
+      .replace(/\b(jawa timur|east java)\b/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLocaleLowerCase();
     const actual = normalize(selected);
     const target = normalize(expected);
+    const actualPostal = actual.match(/\b\d{5}\b/)?.[0];
+    const targetPostal = target.match(/\b\d{5}\b/)?.[0];
+    if (actualPostal && targetPostal) return actualPostal === targetPostal;
     return actual === target || actual.includes(target) || target.includes(actual);
   }
 

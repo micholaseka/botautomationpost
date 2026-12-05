@@ -239,6 +239,12 @@ async function loadLocationChoices() {
   const kind = document.querySelector('input[name="locationMode"]:checked')?.value || "location";
   try {
     state.locationChoices = await api.listCityLocations(city, kind);
+    if (kind === "postal") {
+      state.locationChoices = state.locationChoices.map((item) => ({
+        ...item,
+        value: item.value,
+      }));
+    }
   } catch (error) {
     state.locationChoices = [];
     renderLocationChoices(error instanceof Error ? error.message : String(error));
@@ -465,7 +471,6 @@ function buildListing() {
     condition: els.condition.value,
     description: els.description.value.trim(),
     locations: getLocations(),
-    locationCity: els.citySelector?.value?.trim() || "",
     loops: Number.parseInt(els.loops.value, 10) || 1,
   };
 }

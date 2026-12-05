@@ -13,7 +13,14 @@ export class LocationDatabase {
   }
 
   listCities() {
-    return this.db.prepare("SELECT name, province FROM cities ORDER BY name").all();
+    return this.db.prepare(`
+      SELECT name, province
+      FROM cities
+      ORDER BY CASE
+        WHEN lower(province) IN ('jawa timur', 'east java') THEN 0
+        ELSE 1
+      END, name
+    `).all();
   }
 
   byCity(city, limit = 100) {
@@ -22,7 +29,7 @@ export class LocationDatabase {
       SELECT c.name AS city, c.province, v.value, v.kind
       FROM location_values v JOIN cities c ON c.id = v.city_id
       WHERE c.name = ? COLLATE NOCASE
-      ORDER BY v.kind, v.value LIMIT ?
+      ORDER BY CASE WHEN v.kind = 'postal_code' THEN 0 ELSE 1 END, v.value LIMIT ?
     `).all(String(city).trim(), safeLimit);
   }
 

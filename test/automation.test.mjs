@@ -12,6 +12,10 @@ test("locationMatches accepts normalized exact and containing location labels", 
   assert.equal(automation.locationMatches("  Surabaya  ", "surabaya"), true);
   assert.equal(automation.locationMatches("Surabaya, Jawa Timur", "Surabaya"), true);
   assert.equal(automation.locationMatches("Malang", "Surabaya"), false);
+  assert.equal(automation.locationMatches("Surabaya, East Java, 60111", "60111"), true);
+  assert.equal(automation.locationMatches("Surabaya, 60111", "Malang, 60111"), true);
+  assert.equal(automation.locationMatches("JOMBANG, Jawa Timur", "JOMBANG"), true);
+  assert.equal(automation.locationMatches("61411 JOMBANG", "61411"), true);
 });
 
 test("autoPublish throws when publish confirmation times out", async () => {
