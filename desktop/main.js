@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, safeStorage, dialog } from 'electron';
 import path from 'path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'url';
 import { AutomationService } from './services/automation.js';
 import { openLocationDatabase } from './services/location-db.js';
@@ -20,11 +21,44 @@ try {
     ledgerError = err instanceof Error ? err.message : String(err);
 }
 
+const marketplaceFieldsPath = app.isPackaged
+    ? path.join(process.resourcesPath, 'marketplace-fields.json')
+    : path.join(__dirname, '..', 'config', 'marketplace-fields.json');
+let marketplaceFields = { categories: {}, conditions: {} };
+let marketplaceFieldsError = '';
+try {
+    marketplaceFields = JSON.parse(fs.readFileSync(marketplaceFieldsPath, 'utf8'));
+} catch (err) {
+    marketplaceFieldsError = err instanceof Error ? err.message : String(err);
+}
+
+const settingsPath = path.join(userDataDirectory, 'settings.json');
+const DEFAULT_MAX_POSTS = 100;
+function readSettings() {
+    try {
+        const value = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+        return { maxPosts: Math.min(1000, Math.max(1, Number.parseInt(value.maxPosts, 10) || DEFAULT_MAX_POSTS)) };
+    } catch {
+        return { maxPosts: DEFAULT_MAX_POSTS };
+    }
+}
+function writeSettings(settings) {
+    fs.mkdirSync(userDataDirectory, { recursive: true });
+    fs.writeFileSync(settingsPath, JSON.stringify(settings), 'utf8');
+}
+const settings = readSettings();
+
 const automation = new AutomationService({
     sessionDirectory: userDataDirectory,
     safeStorage,
-    ledger
+    ledger,
+    maxPostsPerRun: settings.maxPosts
 });
+
+automation.on('security_status', (data) => sendToRenderer('security-status', data));
+if (marketplaceFieldsError) {
+    setImmediate(() => sendToRenderer('marketplace-fields-error', 'Data kategori Marketplace gagal dimuat.'));
+}
 
 const locationDbPath = app.isPackaged
     ? path.join(process.resourcesPath, 'locations.sqlite')
@@ -217,6 +251,20 @@ ipcMain.handle('runs:csv', (_event, runId) => {
         return '';
     }
 });
+
+ipcMain.handle('marketplace-fields', () => marketplaceFields);
+ipcMain.handle('settings:get', () => settings);
+ipcMain.handle('settings:set-max-posts', (_event, value) => {
+    const maxPosts = Math.min(1000, Math.max(1, Number.parseInt(value, 10) || DEFAULT_MAX_POSTS));
+    settings.maxPosts = maxPosts;
+    automation.maxPostsPerRun = maxPosts;
+    writeSettings(settings);
+    return { maxPosts };
+});
+
+ipcMain.handle('security:status', () => ({
+    available: Boolean(safeStorage?.isEncryptionAvailable?.()),
+}));
 
 ipcMain.handle('check-session', async () => {
     try {

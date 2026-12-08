@@ -14,6 +14,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getLatestRun: () => ipcRenderer.invoke('runs:latest'),
     getResumableRun: () => ipcRenderer.invoke('runs:resumable'),
     getRunCsv: (runId) => ipcRenderer.invoke('runs:csv', runId),
+    getMarketplaceFields: () => ipcRenderer.invoke('marketplace-fields'),
+    getSettings: () => ipcRenderer.invoke('settings:get'),
+    setMaxPosts: (value) => ipcRenderer.invoke('settings:set-max-posts', value),
+    getSecurityStatus: () => ipcRenderer.invoke('security:status'),
     onLocationDatabaseError: (callback) => {
         const listener = (_event, error) => callback(error);
         ipcRenderer.on('locations:error', listener);
@@ -66,6 +70,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
         const listener = (_event, data) => callback(data);
         ipcRenderer.on('bot-screenshot', listener);
         return () => ipcRenderer.removeListener('bot-screenshot', listener);
+    },
+    onMarketplaceFieldsError: (callback) => {
+        const listener = (_event, message) => callback(message);
+        ipcRenderer.on('marketplace-fields-error', listener);
+        return () => ipcRenderer.removeListener('marketplace-fields-error', listener);
+    },
+    onSecurityStatus: (callback) => {
+        const listener = (_event, data) => callback(data);
+        ipcRenderer.on('security-status', listener);
+        return () => ipcRenderer.removeListener('security-status', listener);
     },
     onError: (callback) => {
         const listener = (_event, err) => callback(err);

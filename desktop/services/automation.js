@@ -24,6 +24,9 @@ import { ACCOUNT_LISTINGS_URL, SELECTORS, UI_TEXT } from "./selectors.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..", "..");
 const require = createRequire(import.meta.url);
+const MARKETPLACE_FIELDS = JSON.parse(
+  require("fs").readFileSync(path.join(PROJECT_ROOT, "config/marketplace-fields.json"), "utf8"),
+);
 
 // ---------------------------------------------------------------------------
 // Anti-detection: randomised browser identity per session
@@ -471,226 +474,31 @@ function buildStealthScript({
   `;
 }
 
-const MARKETPLACE_CATEGORIES = {
-  home_garden: {
-    label: "Rumah & Taman",
-    aliases: ["Rumah & Taman", "Rumah dan Taman", "Home & Garden"],
-    subcategories: {
-      equipment: {
-        label: "Peralatan",
-        aliases: ["Peralatan", "Equipment"],
-      },
-      furniture: {
-        label: "Mebel",
-        aliases: ["Mebel", "Furniture"],
-      },
-      home_appliances: {
-        label: "Peralatan Rumah Tangga",
-        aliases: ["Peralatan Rumah Tangga", "Home appliances"],
-      },
-      garden: {
-        label: "Kebun",
-        aliases: ["Kebun", "Garden"],
-      },
-      tools: {
-        label: "Perkakas",
-        aliases: ["Perkakas", "Tools"],
-      },
-    },
-  },
+const MARKETPLACE_CATEGORIES = MARKETPLACE_FIELDS.categories;
+const MARKETPLACE_CONDITIONS = MARKETPLACE_FIELDS.conditions;
+const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
+const PHOTO_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
-  entertainment: {
-    label: "Hiburan",
-    aliases: ["Hiburan", "Entertainment"],
-    subcategories: {
-      video_games: {
-        label: "Video Game",
-        aliases: ["Video Game", "Video Games"],
-      },
-      books: {
-        label: "Buku",
-        aliases: ["Buku", "Books"],
-      },
-      films: {
-        label: "Film",
-        aliases: ["Film", "Films", "Movies"],
-      },
-      music: {
-        label: "Musik",
-        aliases: ["Musik", "Music"],
-      },
-    },
-  },
+function normalizeListingTitle(value) {
+  return String(value || "").normalize("NFKC").toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+}
 
-  clothing_accessories: {
-    label: "Pakaian & Aksesori",
-    aliases: [
-      "Pakaian & Aksesori",
-      "Pakaian dan Aksesori",
-      "Clothing & Accessories",
-    ],
-    subcategories: {
-      bags_luggage: {
-        label: "Tas & Koper",
-        aliases: ["Tas & Koper", "Tas dan Koper", "Bags & Luggage"],
-      },
-      women_clothing_shoes: {
-        label: "Pakaian & Sepatu Wanita",
-        aliases: [
-          "Pakaian & Sepatu Wanita",
-          "Pakaian dan Sepatu Wanita",
-          "Women's Clothing & Shoes",
-        ],
-      },
-      men_clothing_shoes: {
-        label: "Pakaian & Sepatu Pria",
-        aliases: [
-          "Pakaian & Sepatu Pria",
-          "Pakaian dan Sepatu Pria",
-          "Men's Clothing & Shoes",
-        ],
-      },
-      jewelry_accessories: {
-        label: "Perhiasan & Aksesori",
-        aliases: [
-          "Perhiasan & Aksesori",
-          "Perhiasan dan Aksesori",
-          "Jewelry & Accessories",
-        ],
-      },
-    },
-  },
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\\]\\]/g, "\\\\$&");
+}
 
-  family: {
-    label: "Keluarga",
-    aliases: ["Keluarga", "Family"],
-    subcategories: {
-      health_beauty: {
-        label: "Kesehatan & Kecantikan",
-        aliases: [
-          "Kesehatan & Kecantikan",
-          "Kesehatan dan Kecantikan",
-          "Health & Beauty",
-        ],
-      },
-      pet_supplies: {
-        label: "Kebutuhan Hewan Peliharaan",
-        aliases: ["Kebutuhan Hewan Peliharaan", "Pet Supplies"],
-      },
-      baby_children: {
-        label: "Bayi & Anak-anak",
-        aliases: ["Bayi & Anak-anak", "Bayi dan Anak-anak", "Baby & Kids"],
-      },
-      toys_games: {
-        label: "Mainan & Game",
-        aliases: ["Mainan & Game", "Mainan dan Game", "Toys & Games"],
-      },
-    },
-  },
-
-  electronics: {
-    label: "Elektronik",
-    aliases: ["Elektronik", "Electronics"],
-    subcategories: {
-      electronics_computers: {
-        label: "Elektronik & Komputer",
-        aliases: [
-          "Elektronik & Komputer",
-          "Elektronik dan Komputer",
-          "Electronics & Computers",
-        ],
-      },
-      mobile_phones: {
-        label: "Telepon Seluler",
-        aliases: ["Telepon Seluler", "Ponsel", "Mobile Phones", "Cell Phones"],
-      },
-    },
-  },
-
-  hobbies: {
-    label: "Hobi",
-    aliases: ["Hobi", "Hobbies"],
-    subcategories: {
-      bicycles: {
-        label: "Sepeda",
-        aliases: ["Sepeda", "Bicycles"],
-      },
-      arts_crafts: {
-        label: "Seni & Kerajinan",
-        aliases: ["Seni & Kerajinan", "Seni dan Kerajinan", "Arts & Crafts"],
-      },
-      sports_outdoors: {
-        label: "Olahraga & Outdoor",
-        aliases: [
-          "Olahraga & Outdoor",
-          "Olahraga dan Outdoor",
-          "Sports & Outdoors",
-        ],
-      },
-      auto_parts: {
-        label: "Komponen Otomotif",
-        aliases: ["Komponen Otomotif", "Auto Parts"],
-      },
-      musical_instruments: {
-        label: "Alat Musik",
-        aliases: ["Alat Musik", "Musical Instruments"],
-      },
-      antiques_collectibles: {
-        label: "Barang Antik & Koleksi",
-        aliases: [
-          "Barang Antik & Koleksi",
-          "Barang Antik dan Koleksi",
-          "Antiques & Collectibles",
-        ],
-      },
-    },
-  },
-
-  classifieds: {
-    label: "Iklan Baris",
-    aliases: ["Iklan Baris", "Classifieds"],
-    subcategories: {
-      clearance: {
-        label: "Cuci Gudang",
-        aliases: ["Cuci Gudang", "Clearance"],
-      },
-      other: {
-        label: "Lain-lain",
-        aliases: ["Lain-lain", "Lainnya", "Other"],
-      },
-    },
-  },
-
-  vehicles: {
-    label: "Kendaraan",
-    aliases: ["Kendaraan", "Vehicles"],
-    subcategories: {},
-  },
-};
-
-const MARKETPLACE_CONDITIONS = {
-  new: { label: "Baru", aliases: ["Baru", "New"] },
-  used_like_new: {
-    label: "Bekas — Seperti Baru",
-    aliases: [
-      "Bekas - Seperti Baru",
-      "Bekas — Seperti Baru",
-      "Used - Like New",
-    ],
-  },
-  used_good: {
-    label: "Bekas — Baik",
-    aliases: ["Bekas - Baik", "Bekas — Baik", "Used - Good"],
-  },
-  used_fair: {
-    label: "Bekas — Cukup Baik",
-    aliases: ["Bekas - Cukup Baik", "Bekas — Cukup Baik", "Used - Fair"],
-  },
-  for_parts: {
-    label: "Untuk Suku Cadang",
-    aliases: ["Untuk Suku Cadang", "For parts or not working"],
-  },
-};
+function photoSignatureMatches(extension, bytes) {
+  if (extension === ".jpg" || extension === ".jpeg") {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (extension === ".png") {
+    return bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  }
+  if (extension === ".webp") {
+    return bytes.length >= 12 && bytes.subarray(0, 4).toString() === "RIFF" && bytes.subarray(8, 12).toString() === "WEBP";
+  }
+  return false;
+}
 
 export class AutomationService extends EventEmitter {
   constructor({
@@ -743,16 +551,21 @@ export class AutomationService extends EventEmitter {
 
   async saveSessionState() {
     if (!this.context) return;
+    if (!this.safeStorage?.isEncryptionAvailable?.()) {
+      this.emit("security_status", { available: false, persisted: false });
+      this.emit("log", "SafeStorage tidak tersedia. Sesi login tidak disimpan.", "warn");
+      return;
+    }
     try {
       const state = await this.context.storageState();
       const json = JSON.stringify(state);
       await fs.mkdir(path.dirname(this.sessionFile), { recursive: true });
-      if (!this.safeStorage?.isEncryptionAvailable?.()) return;
       const encrypted = this.safeStorage.encryptString(json);
       await fs.writeFile(this.sessionFile, encrypted);
       this.emit("log", "Sesi login berhasil disimpan (terenkripsi DPAPI/SafeStorage).", "info");
-    } catch (e) {
-      console.error("Gagal simpan sesi:", e.message);
+    } catch {
+      this.emit("security_status", { available: true, persisted: false });
+      this.emit("log", "Sesi login tidak dapat disimpan terenkripsi.", "warn");
     }
   }
 
@@ -1665,19 +1478,29 @@ export class AutomationService extends EventEmitter {
     if (!photoPaths.length)
       throw new Error("Minimal sertakan 1 foto produk.");
 
-    const missingPhoto = await Promise.all(
-      photoPaths.map(async (photoPath) => {
-        try {
-          return !(await fs.stat(photoPath)).isFile();
-        } catch {
-          return true;
-        }
-      }),
-    );
-    if (missingPhoto.some(Boolean))
-      throw new Error(
-        "Satu atau lebih foto tidak ditemukan. Pilih ulang foto produk.",
-      );
+    for (const photoPath of photoPaths) {
+      if (typeof photoPath !== "string" || !photoPath.trim()) {
+        throw new Error("Path foto tidak valid.");
+      }
+      const extension = path.extname(photoPath).toLowerCase();
+      if (!PHOTO_EXTENSIONS.has(extension)) {
+        throw new Error("Format foto harus JPG, JPEG, PNG, atau WEBP.");
+      }
+      try {
+        const stat = await fs.stat(photoPath);
+        if (!stat.isFile()) throw new Error("not-file");
+        if (stat.size <= 0) throw new Error("empty");
+        if (stat.size > MAX_PHOTO_BYTES) throw new Error("large");
+        await fs.access(photoPath);
+        const header = await fs.readFile(photoPath, { encoding: null, flag: "r" });
+        if (!photoSignatureMatches(extension, header)) throw new Error("signature");
+      } catch (error) {
+        if (error.message === "large") throw new Error("Ukuran foto maksimal 20 MB.");
+        if (error.message === "empty") throw new Error("File foto kosong dan tidak dapat digunakan.");
+        if (error.message === "signature") throw new Error("Isi file foto tidak cocok dengan ekstensi.");
+        throw new Error("Satu atau lebih foto tidak ditemukan atau tidak dapat dibaca. Pilih ulang foto produk.");
+      }
+    }
 
     const title = String(payload.title || "").trim();
     const price = parsePriceInput(payload.price);
@@ -1783,6 +1606,7 @@ export class AutomationService extends EventEmitter {
 
   async lookupListingOnAccount(title, tag) {
     const originalUrl = this.page.url();
+    this.listingRestoreFailed = false;
     try {
       await this.page.goto(ACCOUNT_LISTINGS_URL, {
         waitUntil: "domcontentloaded",
@@ -1793,19 +1617,24 @@ export class AutomationService extends EventEmitter {
         body.toLowerCase().includes(marker.toLowerCase()),
       );
       if (!markerFound) return "unknown";
-      const normalizedTitle = String(title || "").trim().toLowerCase();
-      return normalizedTitle && body.toLowerCase().includes(normalizedTitle)
-        ? "found"
-        : "absent";
+      if (this.listingRestoreFailed) return "unknown";
+      const normalizedTitle = normalizeListingTitle(title);
+      const listingText = normalizeListingTitle(body);
+      const titlePattern = normalizedTitle
+        ? new RegExp(`(?:^|\\s)${escapeRegExp(normalizedTitle)}(?:$|\\s)`, "i")
+        : null;
+      return titlePattern?.test(listingText) ? "found" : "absent";
     } catch (error) {
       this.emit("log", `${tag} Gagal memeriksa daftar listing: ${error.message}`, "warn");
       return "unknown";
     } finally {
       if (originalUrl && this.page.url() !== originalUrl) {
-        await this.page.goto(originalUrl, {
-          waitUntil: "domcontentloaded",
-          timeout: 20000,
-        }).catch(() => {});
+        try {
+          await this.page.goto(originalUrl, { waitUntil: "domcontentloaded", timeout: 20000 });
+        } catch (error) {
+          this.emit("log", `${tag} Gagal mengembalikan halaman setelah pemeriksaan listing: ${error.message}`, "error");
+          this.listingRestoreFailed = true;
+        }
       }
     }
   }

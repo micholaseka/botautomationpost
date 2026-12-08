@@ -124,6 +124,7 @@ test/
   run-ledger.test.mjs
 config/
   location-priority.json   Kata prioritas pemilih lokasi (Tier 1/2/3)
+  marketplace-fields.json   Sumber kategori, subkategori, dan kondisi
 ```
 
 ## CI / Release

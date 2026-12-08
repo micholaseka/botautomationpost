@@ -69,81 +69,38 @@ const els = {
 
 const api = window.electronAPI;
 
-const MARKETPLACE_CATEGORY_TREE = {
-  home_garden: {
-    label: "Rumah & Taman",
-    subcategories: {
-      equipment: "Peralatan",
-      furniture: "Mebel",
-      home_appliances: "Peralatan Rumah Tangga",
-      garden: "Kebun",
-      tools: "Perkakas",
-    },
-  },
+api?.getSettings?.().then((settings) => {
+  if (settings?.maxPosts && els.maxPosts) els.maxPosts.value = settings.maxPosts;
+});
+api?.getSecurityStatus?.().then((status) => {
+  if (!status?.available) appendLog("SafeStorage tidak tersedia. Sesi login tidak akan disimpan.", "warn");
+});
+api?.onSecurityStatus?.((status) => {
+  if (!status?.available) appendLog("SafeStorage tidak tersedia. Sesi login tidak akan disimpan.", "warn");
+});
+els.maxPosts?.addEventListener("change", () => api?.setMaxPosts?.(getMaxPosts()));
 
-  entertainment: {
-    label: "Hiburan",
-    subcategories: {
-      video_games: "Video Game",
-      books: "Buku",
-      films: "Film",
-      music: "Musik",
-    },
-  },
-
-  clothing_accessories: {
-    label: "Pakaian & Aksesori",
-    subcategories: {
-      bags_luggage: "Tas & Koper",
-      women_clothing_shoes: "Pakaian & Sepatu Wanita",
-      men_clothing_shoes: "Pakaian & Sepatu Pria",
-      jewelry_accessories: "Perhiasan & Aksesori",
-    },
-  },
-
-  family: {
-    label: "Keluarga",
-    subcategories: {
-      health_beauty: "Kesehatan & Kecantikan",
-      pet_supplies: "Kebutuhan Hewan Peliharaan",
-      baby_children: "Bayi & Anak-anak",
-      toys_games: "Mainan & Game",
-    },
-  },
-
-  electronics: {
-    label: "Elektronik",
-    subcategories: {
-      electronics_computers: "Elektronik & Komputer",
-      mobile_phones: "Telepon Seluler",
-    },
-  },
-
-  hobbies: {
-    label: "Hobi",
-    subcategories: {
-      bicycles: "Sepeda",
-      arts_crafts: "Seni & Kerajinan",
-      sports_outdoors: "Olahraga & Outdoor",
-      auto_parts: "Komponen Otomotif",
-      musical_instruments: "Alat Musik",
-      antiques_collectibles: "Barang Antik & Koleksi",
-    },
-  },
-
-  classifieds: {
-    label: "Iklan Baris",
-    subcategories: {
-      clearance: "Cuci Gudang",
-      other: "Lain-lain",
-    },
-  },
-
-  vehicles: {
-    label: "Kendaraan",
-    subcategories: {},
-  },
-};
+let MARKETPLACE_CATEGORY_TREE = {};
+let marketplaceFieldsReady = false;
+let marketplaceFieldsError = false;
+api?.getMarketplaceFields?.().then((fields) => {
+  if (!fields?.categories) throw new Error("Data Marketplace tidak tersedia.");
+  MARKETPLACE_CATEGORY_TREE = Object.fromEntries(Object.entries(fields?.categories || {}).map(([code, category]) => [code, {
+    label: category.label,
+    subcategories: Object.fromEntries(Object.entries(category.subcategories || {}).map(([subcode, item]) => [subcode, item.label])),
+  }]));
+  marketplaceFieldsReady = true;
+  updateSubcategoryOptions();
+}).catch((error) => {
+  marketplaceFieldsError = true;
+  appendLog(`Gagal memuat data Marketplace: ${error.message}`, "error");
+  showBanner("Data kategori Marketplace gagal dimuat. Muat ulang aplikasi.", "error");
+});
+api?.onMarketplaceFieldsError?.(() => {
+  marketplaceFieldsError = true;
+  appendLog("Data kategori Marketplace gagal dimuat.", "error");
+  showBanner("Data kategori Marketplace gagal dimuat. Muat ulang aplikasi.", "error");
+});
 
 function updateSubcategoryOptions() {
   const categoryCode = els.category.value;
@@ -482,6 +439,8 @@ function setLoginState(isLoggedIn) {
 }
 
 function validateListing() {
+  if (marketplaceFieldsError) return "Data kategori Marketplace gagal dimuat. Muat ulang aplikasi.";
+  if (!marketplaceFieldsReady) return "Data kategori Marketplace masih dimuat. Tunggu sebentar.";
   if (!state.photos.length) return "Pilih minimal satu foto produk.";
   if (!els.title.value.trim()) return "Judul produk wajib diisi.";
   if (!els.price.value.trim()) return "Harga wajib diisi.";
@@ -594,8 +553,23 @@ function updateProgressFromCounts(counts) {
   const done = safe.PUBLISHED + safe.SKIPPED + safe.FAILED + safe.UNCONFIRMED;
   const total = safe.total || state.totalPosts || done;
   if (total) {
-    setProgress(done, total, `${done}/${total} selesai`);
+    const percent = Math.min(100, Math.round((done / total) * 100));
+    const startedAt = state.currentRun?.started_at;
+    const parsedStart = startedAt ? new Date(startedAt).getTime() : NaN;
+    const elapsed = Number.isFinite(parsedStart) && parsedStart <= Date.now()
+      ? Date.now() - parsedStart
+      : 0;
+    const eta = done > 0 && elapsed > 0 && done < total
+      ? ` · sisa sekitar ${Math.ceil(((elapsed / done) * (total - done)) / 60000)} mnt`
+      : "";
+    setProgress(done, total, `${percent}% · ${done}/${total} selesai${eta}`);
   }
+}
+
+function formatMonitorTime(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
 function statusCell(status) {
@@ -613,7 +587,7 @@ function renderRunItems(items) {
   if (!state.currentRunItems.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 5;
+    cell.colSpan = 7;
     cell.textContent = "Belum ada item pada run ini.";
     row.appendChild(cell);
     els.runTableBody.appendChild(row);
@@ -626,13 +600,17 @@ function renderRunItems(items) {
     position.textContent = item.position;
     const target = document.createElement("td");
     target.textContent = item.target_value || item.targetValue || "-";
+    const started = document.createElement("td");
+    started.textContent = formatMonitorTime(item.started_at || item.startedAt);
+    const finished = document.createElement("td");
+    finished.textContent = formatMonitorTime(item.finished_at || item.finishedAt);
     const tier = document.createElement("td");
     tier.textContent = item.selected_tier ?? item.selectedTier ?? "-";
     const label = document.createElement("td");
     label.className = "label-cell";
-    label.textContent = item.selected_label || item.selectedLabel || "-";
-    label.title = item.message || item.selected_label || "";
-    row.append(position, target, statusCell(item.status), tier, label);
+    label.textContent = item.selected_label || item.selectedLabel || item.message || item.error_code || "-";
+    label.title = item.message || item.error_code || item.selected_label || "";
+    row.append(position, target, statusCell(item.status), started, finished, tier, label);
     els.runTableBody.appendChild(row);
   }
 }

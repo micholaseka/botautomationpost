@@ -26,7 +26,9 @@ const COUNT_STATUSES = [
   "PUBLISHING"
 ];
 
-const RESUMABLE_STATUSES = ["QUEUED", "FILLING", "LOCATING", "PUBLISHING"];
+const RESUMABLE_STATUSES = ["QUEUED", "FILLING", "LOCATING"];
+
+export const SUMMARY_STATUSES = ["PUBLISHED", "SKIPPED", "FAILED", "UNCONFIRMED"];
 
 // Explicit camelCase -> column map. Unknown keys are rejected, never interpolated.
 const ITEM_PATCH_COLUMNS = {

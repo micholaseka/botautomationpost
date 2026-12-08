@@ -1,0 +1,802 @@
+[
+  {
+    "text": "Surabaya, East Java",
+    "target": {
+      "value": "Surabaya",
+      "city": "Surabaya",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Malang, East Java",
+    "target": {
+      "value": "Surabaya",
+      "city": "Surabaya",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Indonesia",
+    "target": {
+      "value": "Surabaya",
+      "city": "Surabaya",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Surabaya 60111",
+    "target": {
+      "value": "60111",
+      "city": "Surabaya",
+      "kind": "postal_code"
+    }
+  },
+  {
+    "text": "Jakarta, Indonesia",
+    "target": {
+      "value": "Jakarta",
+      "city": "Jakarta",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Bandung, West Java",
+    "target": {
+      "value": "Bandung",
+      "city": "Bandung",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Semarang, Central Java",
+    "target": {
+      "value": "Semarang",
+      "city": "Semarang",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Yogyakarta, Indonesia",
+    "target": {
+      "value": "Yogyakarta",
+      "city": "Yogyakarta",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Denpasar, Bali",
+    "target": {
+      "value": "Denpasar",
+      "city": "Denpasar",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Medan, North Sumatra",
+    "target": {
+      "value": "Medan",
+      "city": "Medan",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Makassar, South Sulawesi",
+    "target": {
+      "value": "Makassar",
+      "city": "Makassar",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Bogor, West Java",
+    "target": {
+      "value": "Bogor",
+      "city": "Bogor",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Depok, West Java",
+    "target": {
+      "value": "Depok",
+      "city": "Depok",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Tangerang, Banten",
+    "target": {
+      "value": "Tangerang",
+      "city": "Tangerang",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Bekasi, West Java",
+    "target": {
+      "value": "Bekasi",
+      "city": "Bekasi",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 16, Indonesia",
+    "target": {
+      "value": "Kota Uji 16",
+      "city": "Kota Uji 16",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 17, Indonesia",
+    "target": {
+      "value": "Kota Uji 17",
+      "city": "Kota Uji 17",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 18, Indonesia",
+    "target": {
+      "value": "Kota Uji 18",
+      "city": "Kota Uji 18",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 19, Indonesia",
+    "target": {
+      "value": "Kota Uji 19",
+      "city": "Kota Uji 19",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 20, Indonesia",
+    "target": {
+      "value": "Kota Uji 20",
+      "city": "Kota Uji 20",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 21, Indonesia",
+    "target": {
+      "value": "Kota Uji 21",
+      "city": "Kota Uji 21",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 22, Indonesia",
+    "target": {
+      "value": "Kota Uji 22",
+      "city": "Kota Uji 22",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 23, Indonesia",
+    "target": {
+      "value": "Kota Uji 23",
+      "city": "Kota Uji 23",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 24, Indonesia",
+    "target": {
+      "value": "Kota Uji 24",
+      "city": "Kota Uji 24",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 25, Indonesia",
+    "target": {
+      "value": "Kota Uji 25",
+      "city": "Kota Uji 25",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 26, Indonesia",
+    "target": {
+      "value": "Kota Uji 26",
+      "city": "Kota Uji 26",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 27, Indonesia",
+    "target": {
+      "value": "Kota Uji 27",
+      "city": "Kota Uji 27",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 28, Indonesia",
+    "target": {
+      "value": "Kota Uji 28",
+      "city": "Kota Uji 28",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 29, Indonesia",
+    "target": {
+      "value": "Kota Uji 29",
+      "city": "Kota Uji 29",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 30, Indonesia",
+    "target": {
+      "value": "Kota Uji 30",
+      "city": "Kota Uji 30",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 31, Indonesia",
+    "target": {
+      "value": "Kota Uji 31",
+      "city": "Kota Uji 31",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 32, Indonesia",
+    "target": {
+      "value": "Kota Uji 32",
+      "city": "Kota Uji 32",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 33, Indonesia",
+    "target": {
+      "value": "Kota Uji 33",
+      "city": "Kota Uji 33",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 34, Indonesia",
+    "target": {
+      "value": "Kota Uji 34",
+      "city": "Kota Uji 34",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 35, Indonesia",
+    "target": {
+      "value": "Kota Uji 35",
+      "city": "Kota Uji 35",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 36, Indonesia",
+    "target": {
+      "value": "Kota Uji 36",
+      "city": "Kota Uji 36",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 37, Indonesia",
+    "target": {
+      "value": "Kota Uji 37",
+      "city": "Kota Uji 37",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 38, Indonesia",
+    "target": {
+      "value": "Kota Uji 38",
+      "city": "Kota Uji 38",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 39, Indonesia",
+    "target": {
+      "value": "Kota Uji 39",
+      "city": "Kota Uji 39",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 40, Indonesia",
+    "target": {
+      "value": "Kota Uji 40",
+      "city": "Kota Uji 40",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 41, Indonesia",
+    "target": {
+      "value": "Kota Uji 41",
+      "city": "Kota Uji 41",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 42, Indonesia",
+    "target": {
+      "value": "Kota Uji 42",
+      "city": "Kota Uji 42",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 43, Indonesia",
+    "target": {
+      "value": "Kota Uji 43",
+      "city": "Kota Uji 43",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 44, Indonesia",
+    "target": {
+      "value": "Kota Uji 44",
+      "city": "Kota Uji 44",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 45, Indonesia",
+    "target": {
+      "value": "Kota Uji 45",
+      "city": "Kota Uji 45",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 46, Indonesia",
+    "target": {
+      "value": "Kota Uji 46",
+      "city": "Kota Uji 46",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 47, Indonesia",
+    "target": {
+      "value": "Kota Uji 47",
+      "city": "Kota Uji 47",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 48, Indonesia",
+    "target": {
+      "value": "Kota Uji 48",
+      "city": "Kota Uji 48",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 49, Indonesia",
+    "target": {
+      "value": "Kota Uji 49",
+      "city": "Kota Uji 49",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 50, Indonesia",
+    "target": {
+      "value": "Kota Uji 50",
+      "city": "Kota Uji 50",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 51, Indonesia",
+    "target": {
+      "value": "Kota Uji 51",
+      "city": "Kota Uji 51",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 52, Indonesia",
+    "target": {
+      "value": "Kota Uji 52",
+      "city": "Kota Uji 52",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 53, Indonesia",
+    "target": {
+      "value": "Kota Uji 53",
+      "city": "Kota Uji 53",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 54, Indonesia",
+    "target": {
+      "value": "Kota Uji 54",
+      "city": "Kota Uji 54",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 55, Indonesia",
+    "target": {
+      "value": "Kota Uji 55",
+      "city": "Kota Uji 55",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 56, Indonesia",
+    "target": {
+      "value": "Kota Uji 56",
+      "city": "Kota Uji 56",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 57, Indonesia",
+    "target": {
+      "value": "Kota Uji 57",
+      "city": "Kota Uji 57",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 58, Indonesia",
+    "target": {
+      "value": "Kota Uji 58",
+      "city": "Kota Uji 58",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 59, Indonesia",
+    "target": {
+      "value": "Kota Uji 59",
+      "city": "Kota Uji 59",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 60, Indonesia",
+    "target": {
+      "value": "Kota Uji 60",
+      "city": "Kota Uji 60",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 61, Indonesia",
+    "target": {
+      "value": "Kota Uji 61",
+      "city": "Kota Uji 61",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 62, Indonesia",
+    "target": {
+      "value": "Kota Uji 62",
+      "city": "Kota Uji 62",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 63, Indonesia",
+    "target": {
+      "value": "Kota Uji 63",
+      "city": "Kota Uji 63",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 64, Indonesia",
+    "target": {
+      "value": "Kota Uji 64",
+      "city": "Kota Uji 64",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 65, Indonesia",
+    "target": {
+      "value": "Kota Uji 65",
+      "city": "Kota Uji 65",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 66, Indonesia",
+    "target": {
+      "value": "Kota Uji 66",
+      "city": "Kota Uji 66",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 67, Indonesia",
+    "target": {
+      "value": "Kota Uji 67",
+      "city": "Kota Uji 67",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 68, Indonesia",
+    "target": {
+      "value": "Kota Uji 68",
+      "city": "Kota Uji 68",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 69, Indonesia",
+    "target": {
+      "value": "Kota Uji 69",
+      "city": "Kota Uji 69",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 70, Indonesia",
+    "target": {
+      "value": "Kota Uji 70",
+      "city": "Kota Uji 70",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 71, Indonesia",
+    "target": {
+      "value": "Kota Uji 71",
+      "city": "Kota Uji 71",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 72, Indonesia",
+    "target": {
+      "value": "Kota Uji 72",
+      "city": "Kota Uji 72",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 73, Indonesia",
+    "target": {
+      "value": "Kota Uji 73",
+      "city": "Kota Uji 73",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 74, Indonesia",
+    "target": {
+      "value": "Kota Uji 74",
+      "city": "Kota Uji 74",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 75, Indonesia",
+    "target": {
+      "value": "Kota Uji 75",
+      "city": "Kota Uji 75",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 76, Indonesia",
+    "target": {
+      "value": "Kota Uji 76",
+      "city": "Kota Uji 76",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 77, Indonesia",
+    "target": {
+      "value": "Kota Uji 77",
+      "city": "Kota Uji 77",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 78, Indonesia",
+    "target": {
+      "value": "Kota Uji 78",
+      "city": "Kota Uji 78",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 79, Indonesia",
+    "target": {
+      "value": "Kota Uji 79",
+      "city": "Kota Uji 79",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 80, Indonesia",
+    "target": {
+      "value": "Kota Uji 80",
+      "city": "Kota Uji 80",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 81, Indonesia",
+    "target": {
+      "value": "Kota Uji 81",
+      "city": "Kota Uji 81",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 82, Indonesia",
+    "target": {
+      "value": "Kota Uji 82",
+      "city": "Kota Uji 82",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 83, Indonesia",
+    "target": {
+      "value": "Kota Uji 83",
+      "city": "Kota Uji 83",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 84, Indonesia",
+    "target": {
+      "value": "Kota Uji 84",
+      "city": "Kota Uji 84",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 85, Indonesia",
+    "target": {
+      "value": "Kota Uji 85",
+      "city": "Kota Uji 85",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 86, Indonesia",
+    "target": {
+      "value": "Kota Uji 86",
+      "city": "Kota Uji 86",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 87, Indonesia",
+    "target": {
+      "value": "Kota Uji 87",
+      "city": "Kota Uji 87",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 88, Indonesia",
+    "target": {
+      "value": "Kota Uji 88",
+      "city": "Kota Uji 88",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 89, Indonesia",
+    "target": {
+      "value": "Kota Uji 89",
+      "city": "Kota Uji 89",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 90, Indonesia",
+    "target": {
+      "value": "Kota Uji 90",
+      "city": "Kota Uji 90",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 91, Indonesia",
+    "target": {
+      "value": "Kota Uji 91",
+      "city": "Kota Uji 91",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 92, Indonesia",
+    "target": {
+      "value": "Kota Uji 92",
+      "city": "Kota Uji 92",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 93, Indonesia",
+    "target": {
+      "value": "Kota Uji 93",
+      "city": "Kota Uji 93",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 94, Indonesia",
+    "target": {
+      "value": "Kota Uji 94",
+      "city": "Kota Uji 94",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 95, Indonesia",
+    "target": {
+      "value": "Kota Uji 95",
+      "city": "Kota Uji 95",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 96, Indonesia",
+    "target": {
+      "value": "Kota Uji 96",
+      "city": "Kota Uji 96",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 97, Indonesia",
+    "target": {
+      "value": "Kota Uji 97",
+      "city": "Kota Uji 97",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 98, Indonesia",
+    "target": {
+      "value": "Kota Uji 98",
+      "city": "Kota Uji 98",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 99, Indonesia",
+    "target": {
+      "value": "Kota Uji 99",
+      "city": "Kota Uji 99",
+      "kind": "location"
+    }
+  },
+  {
+    "text": "Kota Uji 100, Indonesia",
+    "target": {
+      "value": "Kota Uji 100",
+      "city": "Kota Uji 100",
+      "kind": "location"
+    }
+  }
+]

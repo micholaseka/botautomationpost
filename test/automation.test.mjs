@@ -14,12 +14,28 @@ function service(options = {}) {
   });
 }
 
+function tempPhoto(name, bytes) {
+  const file = path.join(os.tmpdir(), `automation-${process.pid}-${name}`);
+  fs.writeFileSync(file, bytes);
+  return file;
+}
+
 function publishButton() {
   return {
     click: async () => {},
     isVisible: async () => true,
   };
 }
+
+test("validatePayload rejects renamed non-image files", async () => {
+  const automation = service();
+  const file = tempPhoto("fake.jpg", Buffer.from("not an image"));
+  await assert.rejects(() => automation.validatePayload({
+    photos: [file], title: "Sepatu", price: "1000", locations: ["Surabaya"],
+    category: "vehicles", condition: "new", loops: 1,
+  }), /Isi file foto tidak cocok/);
+  fs.rmSync(file, { force: true });
+});
 
 test("typeLocation types the exact SQL value and selects the ranked suggestion", async () => {
   const automation = service();
@@ -98,6 +114,21 @@ test("autoPublish returns UNCONFIRMED instead of a false success", async () => {
 
   assert.equal(result.status, "UNCONFIRMED");
   assert.equal(automation.publishAttempted, true);
+});
+
+test("listing lookup classifies found, absent, and unknown pages", async () => {
+  const automation = service();
+  let body = "Your listings Surabaya Sepatu";
+  automation.page = {
+    url: () => "https://www.facebook.com/marketplace/create/item",
+    goto: async () => {},
+    locator: () => ({ innerText: async () => body }),
+  };
+  assert.equal(await automation.lookupListingOnAccount("Sepatu", "[1]"), "found");
+  body = "Your listings";
+  assert.equal(await automation.lookupListingOnAccount("Sepatu", "[1]"), "absent");
+  body = "Login required";
+  assert.equal(await automation.lookupListingOnAccount("Sepatu", "[1]"), "unknown");
 });
 
 test("autoPublish returns PUBLISHED only when the URL left create-item", async () => {
