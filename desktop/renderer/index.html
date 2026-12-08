@@ -180,9 +180,8 @@
                                 </div>
 
                                 <div class="manual-step" role="note">
-                                    <strong>Lokasi &amp; Terbitkan dilakukan manual</strong>
-                                    <p>Bot mengetik lokasi lalu berhenti. Pilih saran lokasi dan tekan Terbitkan pada tab Marketplace; setelah penerbitan terdeteksi, tab formulir berikutnya dibuka otomatis.</p>
-                                    <p class="manual-location-status" id="manualLocationStatus">Status lokasi: menunggu formulir dibuka.</p>
+                                    <strong>Mode full auto</strong>
+                                    <p>Setelah Mulai, bot mengisi form, memilih lokasi dari saran Facebook, dan menerbitkan listing tanpa klik manual. Lokasi tanpa saran yang memenuhi syarat akan dilewati dan dicatat.</p>
                                 </div>
 
                                 <div class="form-group">
@@ -199,14 +198,19 @@
                                             <input type="number" id="loops" value="1" min="1" max="150">
                                             <p class="help-text">Maksimal 150 putaran. Posting massal tetap dapat memicu pembatasan spam Facebook.</p>
                                         </div>
+                                        <div class="form-group">
+                                            <label for="maxPosts">Batas Maksimal Posting per Run</label>
+                                            <input type="number" id="maxPosts" value="100" min="1" max="1000">
+                                            <p class="help-text">Rencana di atas batas ini dipotong otomatis.</p>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <button class="btn btn-primary btn-block" id="btnPost" type="button" disabled>
                                     <span aria-hidden="true">▶</span> Mulai Posting Otomatis
                                 </button>
-                                <button class="btn btn-primary btn-block btn-continue" id="btnContinuePost" type="button" disabled>
-                                    Saya sudah pilih lokasi &amp; Terbitkan — buka formulir berikutnya
+                                <button class="btn btn-secondary btn-block" id="btnPausePost" type="button" disabled>
+                                    Jeda batch
                                 </button>
                                 <button class="btn btn-secondary btn-block btn-cancel" id="btnCancelPost" type="button" disabled>
                                     Batalkan batch
@@ -220,7 +224,15 @@
                     <div class="card log-card">
                         <div class="card-header">
                             <h2>&#x1F4CB; Log Aktivitas Bot</h2>
-                            <button class="btn-clear" id="btnClearLog" title="Bersihkan log">&#x2715;</button>
+                            <div class="log-tools">
+                                <select id="logLevelFilter" class="log-filter" title="Filter level log">
+                                    <option value="">Semua</option>
+                                    <option value="info">Info</option>
+                                    <option value="warn">Warn</option>
+                                    <option value="error">Error</option>
+                                </select>
+                                <button class="btn-clear" id="btnClearLog" title="Bersihkan log">&#x2715;</button>
+                            </div>
                         </div>
                         <div class="card-body">
                             <div class="log-container" id="logContainer">
@@ -238,8 +250,49 @@
                             <div class="progress-fill" id="progressFill"></div>
                         </div>
                         <div class="photo-pairing-info" id="photoPairingInfo">
-                            <strong>Info Pasangan Foto:</strong>
+                            <strong>Pratinjau run:</strong>
                             <span id="pairingDetail">Belum ada foto / lokasi.</span>
+                        </div>
+                    </div>
+
+                    <div class="action-card monitor-card">
+                        <div class="progress-heading">
+                            <span>Monitor run</span>
+                            <strong id="runIdLabel">Belum ada run</strong>
+                        </div>
+                        <div class="monitor-counters" id="runCounters">
+                            <div><strong id="countPublished">0</strong><span>Published</span></div>
+                            <div><strong id="countSkipped">0</strong><span>Skipped</span></div>
+                            <div><strong id="countFailed">0</strong><span>Failed</span></div>
+                            <div><strong id="countUnconfirmed">0</strong><span>Unconfirmed</span></div>
+                            <div><strong id="countQueued">0</strong><span>Antrean</span></div>
+                        </div>
+                        <div class="monitor-banner" id="monitorBanner" hidden></div>
+                        <div class="monitor-active" id="monitorActive">Belum ada item yang diproses.</div>
+                        <div class="run-table-wrap">
+                            <table class="run-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Lokasi</th>
+                                        <th>Status</th>
+                                        <th>Tier</th>
+                                        <th>Label</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="runTableBody">
+                                    <tr><td colspan="5">Riwayat run akan muncul di sini.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="monitor-actions">
+                            <button class="secondary-btn" id="btnExportCsv" type="button" disabled>Ekspor CSV</button>
+                            <button class="secondary-btn" id="btnExportJson" type="button" disabled>Ekspor JSON</button>
+                            <button class="secondary-btn" id="btnResumeRun" type="button" hidden>Lanjutkan run</button>
+                        </div>
+                        <div class="screenshot-box" id="screenshotBox" hidden>
+                            <span>Cuplikan layar terakhir</span>
+                            <img id="screenshotImage" alt="Cuplikan layar terakhir dari browser" />
                         </div>
                     </div>
                 </aside>

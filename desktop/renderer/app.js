@@ -3,10 +3,12 @@ const state = {
   locationChoices: [],
   isLoggedIn: false,
   isPosting: false,
-  awaitingManualAction: false,
-  requiresManualConfirmation: false,
-  detectedLocation: "",
   totalPosts: 0,
+  logFilter: "",
+  currentRun: null,
+  currentRunItems: [],
+  currentCounts: null,
+  resumableRun: null,
 };
 
 const els = {
@@ -15,8 +17,10 @@ const els = {
   citySelector: document.getElementById("citySelector"),
   locationChoices: document.getElementById("locationChoices"),
   btnPost: document.getElementById("btnPost"),
+  btnPausePost: document.getElementById("btnPausePost"),
   btnCancelPost: document.getElementById("btnCancelPost"),
   btnClearLog: document.getElementById("btnClearLog"),
+  logLevelFilter: document.getElementById("logLevelFilter"),
   uploadArea: document.getElementById("uploadArea"),
   photosInput: document.getElementById("photos"),
   previewGrid: document.getElementById("previewGrid"),
@@ -31,9 +35,9 @@ const els = {
   subcategory: document.getElementById("subcategory"),
   condition: document.getElementById("condition"),
   location: document.getElementById("location"),
-  manualLocationStatus: document.getElementById("manualLocationStatus"),
   description: document.getElementById("description"),
   loops: document.getElementById("loops"),
+  maxPosts: document.getElementById("maxPosts"),
   logContainer: document.getElementById("logContainer"),
   statusBadge: document.getElementById("statusBadge"),
   statusDot: document.getElementById("statusDot"),
@@ -47,7 +51,20 @@ const els = {
   progressBar: document.getElementById("progressBar"),
   progressFill: document.getElementById("progressFill"),
   progressLabel: document.getElementById("progressLabel"),
-  btnContinuePost: document.getElementById("btnContinuePost"),
+  runIdLabel: document.getElementById("runIdLabel"),
+  countPublished: document.getElementById("countPublished"),
+  countSkipped: document.getElementById("countSkipped"),
+  countFailed: document.getElementById("countFailed"),
+  countUnconfirmed: document.getElementById("countUnconfirmed"),
+  countQueued: document.getElementById("countQueued"),
+  monitorBanner: document.getElementById("monitorBanner"),
+  monitorActive: document.getElementById("monitorActive"),
+  runTableBody: document.getElementById("runTableBody"),
+  btnExportCsv: document.getElementById("btnExportCsv"),
+  btnExportJson: document.getElementById("btnExportJson"),
+  btnResumeRun: document.getElementById("btnResumeRun"),
+  screenshotBox: document.getElementById("screenshotBox"),
+  screenshotImage: document.getElementById("screenshotImage"),
 };
 
 const api = window.electronAPI;
@@ -168,13 +185,12 @@ function updateSubcategoryOptions() {
 
   for (const [value, label] of entries) {
     const option = document.createElement("option");
-
     option.value = value;
     option.textContent = label;
-
     els.subcategory.appendChild(option);
   }
 }
+
 els.category.addEventListener("change", () => {
   updateSubcategoryOptions();
 });
@@ -187,12 +203,24 @@ function getLocations() {
   return els.location.value.split("/").map((value) => value.trim()).filter(Boolean);
 }
 
+function getSelectedTargets() {
+  const selected = new Set(getLocations());
+  return state.locationChoices
+    .filter((item) => selected.has(item.value))
+    .map((item) => ({
+      value: item.value,
+      kind: item.kind === "postal_code" ? "postal_code" : "location",
+      city: item.city,
+    }));
+}
+
 function renderLocationChoices(errorMessage = "") {
   els.locationChoices.replaceChildren();
   const summary = document.createElement("p");
   summary.className = errorMessage ? "help-text error" : "help-text";
   summary.textContent = errorMessage || `${state.locationChoices.length} pilihan tersedia.`;
   els.locationChoices.appendChild(summary);
+
   if (!errorMessage && state.locationChoices.length) {
     const selectAll = document.createElement("button");
     selectAll.type = "button";
@@ -206,10 +234,12 @@ function renderLocationChoices(errorMessage = "") {
     });
     els.locationChoices.appendChild(selectAll);
   }
+
   const selected = new Set(getLocations());
   summary.textContent = errorMessage
     ? errorMessage
     : `${selected.size} dari ${state.locationChoices.length} lokasi dipilih.`;
+
   state.locationChoices.forEach((item) => {
     const label = document.createElement("label");
     label.className = "location-choice";
@@ -218,7 +248,10 @@ function renderLocationChoices(errorMessage = "") {
     checkbox.value = item.value;
     checkbox.checked = selected.has(item.value);
     checkbox.addEventListener("change", () => {
-      const values = Array.from(els.locationChoices.querySelectorAll("input:checked"), (input) => input.value);
+      const values = Array.from(
+        els.locationChoices.querySelectorAll("input:checked"),
+        (input) => input.value,
+      );
       els.location.value = values.join(" / ");
       renderLocationChoices();
       updatePairingInfo();
@@ -239,12 +272,6 @@ async function loadLocationChoices() {
   const kind = document.querySelector('input[name="locationMode"]:checked')?.value || "location";
   try {
     state.locationChoices = await api.listCityLocations(city, kind);
-    if (kind === "postal") {
-      state.locationChoices = state.locationChoices.map((item) => ({
-        ...item,
-        value: item.value,
-      }));
-    }
   } catch (error) {
     state.locationChoices = [];
     renderLocationChoices(error instanceof Error ? error.message : String(error));
@@ -259,12 +286,25 @@ async function loadLocationChoices() {
   updatePairingInfo();
 }
 
-function getTotalPosts() {
-  return Math.max(1, Number.parseInt(els.loops.value, 10) || 1);
+function getMaxPosts() {
+  return Math.max(1, Math.min(1000, Number.parseInt(els.maxPosts.value, 10) || 1));
+}
+
+function getPlannedPostings() {
+  return getLocations().length * Math.max(1, Number.parseInt(els.loops.value, 10) || 1);
+}
+
+function getEffectivePostings() {
+  return Math.min(getPlannedPostings(), getMaxPosts());
+}
+
+function estimateMinutes(total) {
+  if (!total) return 0;
+  return Math.max(1, Math.ceil((total * 45) / 60));
 }
 
 function updateMetrics() {
-  const total = getTotalPosts();
+  const total = getEffectivePostings();
   state.totalPosts = total;
   els.metricPhotos.textContent = state.photos.length;
   els.metricPosts.textContent = total;
@@ -316,24 +356,25 @@ function renderPreviews() {
 function updatePairingInfo() {
   const locations = getLocations();
   const loops = Math.max(1, Number.parseInt(els.loops.value, 10) || 1);
+  const planned = locations.length * loops;
+  const effective = Math.min(planned, getMaxPosts());
   updateMetrics();
 
   if (!state.photos.length) {
     els.pairingDetail.textContent =
-      "Belum ada foto. Upload foto untuk melihat skema pasangan.";
+      "Belum ada foto. Upload foto untuk melihat pratinjau run.";
     return;
   }
   if (!locations.length) {
-    els.pairingDetail.textContent = `${state.photos.length} foto siap. Tambahkan minimal satu lokasi target dengan pemisah /.`;
+    els.pairingDetail.textContent = `${state.photos.length} foto siap. Pilih minimal satu lokasi target.`;
     return;
   }
 
-  const total = loops * locations.length;
-  const samples = Array.from({ length: Math.min(4, total) }, (_, index) => {
-    const photoNumber = (index % state.photos.length) + 1;
-    return `#${index + 1}: Foto ${photoNumber} → ${locations[index % locations.length]}`;
-  });
-  els.pairingDetail.textContent = `${state.photos.length} foto × ${locations.length} lokasi × ${loops} putaran = ${total} formulir. Lokasi dan Terbitkan dipilih manual pada setiap formulir. ${samples.join(" · ")}${total > 4 ? ` · +${total - 4} lainnya` : ""}`;
+  const title = els.title.value.trim() || "(judul belum diisi)";
+  const price = els.price.value.trim() || "(harga belum diisi)";
+  const capped = planned > effective ? ` (dibatasi dari ${planned})` : "";
+  els.pairingDetail.textContent =
+    `${effective} posting${capped} · ${locations.length} lokasi × ${loops} putaran · estimasi ${estimateMinutes(effective)} menit · ${title} @ Rp${price}.`;
 }
 
 els.uploadArea.addEventListener("click", () => els.photosInput.click());
@@ -355,24 +396,43 @@ els.photosInput.addEventListener("change", () => {
 });
 els.location.addEventListener("input", updatePairingInfo);
 els.loops.addEventListener("input", updatePairingInfo);
+els.maxPosts.addEventListener("input", updatePairingInfo);
+els.title.addEventListener("input", updatePairingInfo);
+els.price.addEventListener("input", updatePairingInfo);
 
 function appendLog(message, type = "") {
   els.logContainer.querySelector(".log-placeholder")?.remove();
   const entry = document.createElement("div");
   entry.className = `log-entry ${type}`.trim();
+  entry.dataset.level = type || "info";
   const time = new Date().toLocaleTimeString("id-ID", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
   });
   entry.textContent = `[${time}] ${message}`;
+  if (state.logFilter && state.logFilter !== (type || "info")) {
+    entry.hidden = true;
+  }
   els.logContainer.appendChild(entry);
   els.logContainer.scrollTop = els.logContainer.scrollHeight;
 }
 
+function applyLogFilter() {
+  state.logFilter = els.logLevelFilter.value;
+  for (const entry of els.logContainer.querySelectorAll(".log-entry")) {
+    entry.hidden = Boolean(state.logFilter) && entry.dataset.level !== state.logFilter;
+  }
+}
+
+els.logLevelFilter.addEventListener("change", applyLogFilter);
+
 els.btnClearLog.addEventListener("click", () => {
-  els.logContainer.innerHTML =
-    '<div class="log-placeholder">Log dibersihkan.</div>';
+  els.logContainer.replaceChildren();
+  const placeholder = document.createElement("div");
+  placeholder.className = "log-placeholder";
+  placeholder.textContent = "Log dibersihkan.";
+  els.logContainer.appendChild(placeholder);
 });
 
 function setStatus(stateValue, text) {
@@ -392,22 +452,9 @@ function setProgress(current, total, label) {
 
 function setPostingState(isPosting) {
   state.isPosting = isPosting;
-  if (!isPosting) {
-    state.awaitingManualAction = false;
-    state.requiresManualConfirmation = false;
-    state.detectedLocation = "";
-    els.manualLocationStatus.textContent =
-      "Status lokasi: menunggu formulir dibuka.";
-    els.manualLocationStatus.className = "manual-location-status";
-  }
+  els.btnPausePost.disabled = !isPosting;
   els.btnCancelPost.classList.toggle("visible", isPosting);
   els.btnCancelPost.disabled = !isPosting;
-  els.btnContinuePost.classList.toggle(
-    "visible",
-    isPosting && state.awaitingManualAction && state.requiresManualConfirmation,
-  );
-  els.btnContinuePost.disabled =
-    !state.awaitingManualAction || !state.requiresManualConfirmation;
   els.btnPost.disabled = isPosting || !state.isLoggedIn;
   els.btnOpenBrowser.disabled = isPosting || state.isLoggedIn;
   els.btnCloseBrowser.disabled = !state.isLoggedIn;
@@ -453,6 +500,16 @@ function validateListing() {
     return "Jumlah posting harus antara 1 sampai 150.";
   }
 
+  const maxPosts = Number.parseInt(els.maxPosts.value, 10);
+  if (Number.isNaN(maxPosts) || maxPosts < 1 || maxPosts > 1000) {
+    return "Batas posting per run harus antara 1 sampai 1000.";
+  }
+
+  const effective = getEffectivePostings();
+  if (state.photos.length < effective) {
+    return `Butuh minimal ${effective} foto (1 foto per posting), baru ada ${state.photos.length}.`;
+  }
+
   return "";
 }
 
@@ -471,7 +528,9 @@ function buildListing() {
     condition: els.condition.value,
     description: els.description.value.trim(),
     locations: getLocations(),
+    locationTargets: getSelectedTargets(),
     loops: Number.parseInt(els.loops.value, 10) || 1,
+    maxPosts: getMaxPosts(),
   };
 }
 
@@ -493,6 +552,177 @@ async function loadCities() {
   }
 }
 
+const STATUS_LABELS = {
+  QUEUED: "Antre",
+  FILLING: "Mengisi form",
+  LOCATING: "Memilih lokasi",
+  PUBLISHING: "Menerbitkan",
+  PUBLISHED: "Published",
+  SKIPPED: "Skipped",
+  FAILED: "Failed",
+  UNCONFIRMED: "Unconfirmed",
+};
+
+function normalizeCounts(counts) {
+  const base = {
+    PUBLISHED: 0,
+    SKIPPED: 0,
+    FAILED: 0,
+    UNCONFIRMED: 0,
+    QUEUED: 0,
+    FILLING: 0,
+    LOCATING: 0,
+    PUBLISHING: 0,
+    total: 0,
+  };
+  return { ...base, ...(counts || {}) };
+}
+
+function updateCounters(counts) {
+  const safe = normalizeCounts(counts);
+  state.currentCounts = safe;
+  els.countPublished.textContent = safe.PUBLISHED;
+  els.countSkipped.textContent = safe.SKIPPED;
+  els.countFailed.textContent = safe.FAILED;
+  els.countUnconfirmed.textContent = safe.UNCONFIRMED;
+  els.countQueued.textContent =
+    safe.QUEUED + safe.FILLING + safe.LOCATING + safe.PUBLISHING;
+}
+
+function updateProgressFromCounts(counts) {
+  const safe = normalizeCounts(counts);
+  const done = safe.PUBLISHED + safe.SKIPPED + safe.FAILED + safe.UNCONFIRMED;
+  const total = safe.total || state.totalPosts || done;
+  if (total) {
+    setProgress(done, total, `${done}/${total} selesai`);
+  }
+}
+
+function statusCell(status) {
+  const cell = document.createElement("td");
+  const badge = document.createElement("span");
+  badge.className = `run-status ${String(status || "").toLowerCase()}`;
+  badge.textContent = STATUS_LABELS[status] || status || "-";
+  cell.appendChild(badge);
+  return cell;
+}
+
+function renderRunItems(items) {
+  state.currentRunItems = Array.isArray(items) ? items : [];
+  els.runTableBody.replaceChildren();
+  if (!state.currentRunItems.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.textContent = "Belum ada item pada run ini.";
+    row.appendChild(cell);
+    els.runTableBody.appendChild(row);
+    return;
+  }
+
+  for (const item of [...state.currentRunItems].sort((a, b) => a.position - b.position)) {
+    const row = document.createElement("tr");
+    const position = document.createElement("td");
+    position.textContent = item.position;
+    const target = document.createElement("td");
+    target.textContent = item.target_value || item.targetValue || "-";
+    const tier = document.createElement("td");
+    tier.textContent = item.selected_tier ?? item.selectedTier ?? "-";
+    const label = document.createElement("td");
+    label.className = "label-cell";
+    label.textContent = item.selected_label || item.selectedLabel || "-";
+    label.title = item.message || item.selected_label || "";
+    row.append(position, target, statusCell(item.status), tier, label);
+    els.runTableBody.appendChild(row);
+  }
+}
+
+function renderRunData(data) {
+  if (!data || data.error || !data.run) return;
+  state.currentRun = data.run;
+  els.runIdLabel.textContent = `Run #${data.run.id}`;
+  renderRunItems(data.items);
+  updateCounters(data.counts);
+  updateProgressFromCounts(data.counts);
+  els.btnExportCsv.disabled = false;
+  els.btnExportJson.disabled = false;
+}
+
+function upsertRunItem(item) {
+  if (!item) return;
+  const index = state.currentRunItems.findIndex(
+    (candidate) => candidate.position === item.position,
+  );
+  if (index === -1) {
+    state.currentRunItems.push(item);
+  } else {
+    state.currentRunItems[index] = item;
+  }
+  renderRunItems(state.currentRunItems);
+}
+
+function setMonitorActive(item) {
+  if (!item) {
+    els.monitorActive.textContent = "Belum ada item yang diproses.";
+    return;
+  }
+  const label = STATUS_LABELS[item.status] || item.status || "-";
+  const suffix = item.selected_label || item.selectedLabel
+    ? ` · ${item.selected_label || item.selectedLabel}`
+    : "";
+  els.monitorActive.textContent =
+    `#${item.position} ${item.target_value || item.targetValue || ""} · ${label}${suffix}`;
+}
+
+function showBanner(message, level = "warn") {
+  if (!message) {
+    els.monitorBanner.hidden = true;
+    els.monitorBanner.textContent = "";
+    return;
+  }
+  els.monitorBanner.hidden = false;
+  els.monitorBanner.className = `monitor-banner ${level}`;
+  els.monitorBanner.textContent = message;
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportCsv() {
+  const runId = state.currentRun?.id;
+  if (!runId || !api?.getRunCsv) return;
+  api
+    .getRunCsv(runId)
+    .then((csv) => {
+      if (!csv) throw new Error("CSV run tidak tersedia.");
+      downloadFile(`run-${runId}.csv`, csv, "text/csv;charset=utf-8");
+    })
+    .catch((error) => appendLog(`Gagal ekspor CSV: ${error.message}`, "error"));
+}
+
+function exportJson() {
+  if (!state.currentRun) return;
+  const payload = {
+    run: state.currentRun,
+    items: state.currentRunItems,
+    counts: normalizeCounts(state.currentCounts),
+  };
+  downloadFile(
+    `run-${state.currentRun.id}.json`,
+    JSON.stringify(payload, null, 2),
+    "application/json",
+  );
+}
+
 function bridgeIpc() {
   if (!api) {
     appendLog(
@@ -504,19 +734,100 @@ function bridgeIpc() {
   api.onLog((message, level) => appendLog(message, level));
   api.onStatus((status) => {
     setStatus(status.state, status.text);
-    const match = /(?:Posting|Formulir) (\d+)\/(\d+)/.exec(status.text);
+    const match = /(?:Posting|FILLING|LOCATING|PUBLISHING) (\d+)\/(\d+)/.exec(status.text);
     if (match) setProgress(Number(match[1]) - 1, Number(match[2]), status.text);
   });
   api.onLoginStatus((data) => setLoginState(data.isLoggedIn));
-  api.onComplete(() => {
-    setPostingState(false);
-    setProgress(state.totalPosts, state.totalPosts, "Batch selesai");
-    appendLog("Batch selesai diproses.", "success");
+  api.onRunStarted((data) => {
+    const sameRun = Boolean(data.resume) && state.currentRun?.id === data.runId;
+    state.currentRun = { ...(state.currentRun || {}), id: data.runId };
+    if (!sameRun) {
+      state.currentRunItems = [];
+      renderRunItems([]);
+      updateCounters(null);
+      updateProgressFromCounts(null);
+    }
+    els.runIdLabel.textContent = `Run #${data.runId}`;
+    els.btnExportCsv.disabled = false;
+    els.btnExportJson.disabled = false;
+    showBanner("");
+    appendLog(
+      `Run #${data.runId} dimulai: ${data.total} posting (batas ${data.limit}).`,
+      "info",
+    );
   });
-  api.onCancelled(() => {
+  api.onRunUpdate((data) => {
+    if (data.runId) state.currentRun = { ...(state.currentRun || {}), id: data.runId };
+    upsertRunItem(data.item);
+    updateCounters(data.counts);
+    updateProgressFromCounts(data.counts);
+    setMonitorActive(data.item);
+    if (data.item?.status === "UNCONFIRMED") {
+      showBanner(
+        "Ada posting yang belum terkonfirmasi. Periksa daftar listing akun sebelum mengulang.",
+        "warn",
+      );
+    }
+    if (data.item?.status === "PUBLISHED" && !data.counts?.UNCONFIRMED) {
+      showBanner("");
+    }
+  });
+  api.onBatchPaused(async (data) => {
+    setPostingState(false);
+    setStatus("error", "Batch dijeda");
+    showBanner(
+      data?.message || "Batch dijeda. Selesaikan login/verifikasi di browser lalu lanjutkan run.",
+      "error",
+    );
+    appendLog(
+      `Batch dijeda: ${data?.message || "perlu login/verifikasi"}. Item aktif dikembalikan ke antrean.`,
+      "warn",
+    );
+    if (data?.runId) {
+      els.runIdLabel.textContent = `Run #${data.runId} (dijeda)`;
+      try {
+        const resumable = await api.getResumableRun();
+        if (resumable?.run) {
+          state.resumableRun = resumable.run;
+          els.btnResumeRun.hidden = false;
+        }
+      } catch {
+        /* Resume data stays unavailable; the user can start a new run. */
+      }
+    }
+  });
+  api.onScreenshot((data) => {
+    if (!data?.dataUrl) return;
+    els.screenshotImage.src = data.dataUrl;
+    els.screenshotBox.hidden = false;
+  });
+  api.onComplete((data) => {
+    setPostingState(false);
+    if (data?.summary?.counts) updateCounters(data.summary.counts);
+    updateProgressFromCounts(data?.summary?.counts || state.currentCounts);
+    setProgress(
+      state.currentCounts?.total || state.totalPosts,
+      state.currentCounts?.total || state.totalPosts,
+      "Batch selesai",
+    );
+    appendLog("Batch selesai diproses.", "success");
+    if (data?.runId) {
+      els.runIdLabel.textContent = `Run #${data.runId}`;
+      els.btnExportCsv.disabled = false;
+      els.btnExportJson.disabled = false;
+    }
+    if (data?.summary?.counts?.UNCONFIRMED) {
+      showBanner(
+        `${data.summary.counts.UNCONFIRMED} listing UNCONFIRMED. Ekspor CSV dan periksa daftar listing akun.`,
+        "warn",
+      );
+    }
+  });
+  api.onCancelled((data) => {
     setPostingState(false);
     setProgress(0, state.totalPosts, "Batch dibatalkan");
     appendLog("Batch dihentikan oleh pengguna.", "warn");
+    if (data?.runId) els.runIdLabel.textContent = `Run #${data.runId} (dibatalkan)`;
   });
   api.onLocationDatabaseError?.((error) => {
     state.locationChoices = [];
@@ -527,39 +838,9 @@ function bridgeIpc() {
     setPostingState(false);
     appendLog(`Error: ${error}`, "error");
     setStatus("error", "Proses perlu diperiksa");
-  });
-  api.onManualActionRequired((data) => {
-    state.awaitingManualAction = data.waiting;
-    state.requiresManualConfirmation = Boolean(data.requiresConfirmation);
-    if (data.waiting) {
-      state.detectedLocation = "";
-      els.manualLocationStatus.textContent =
-        "Status lokasi: bot sudah mengetik lokasi; pilih saran lokasi dan Terbitkan di Marketplace.";
-      els.manualLocationStatus.className = "manual-location-status";
-    }
-    setPostingState(state.isPosting);
-    if (data.waiting) {
-      appendLog(
-        `${data.tag} menunggu Anda memilih lokasi dan menerbitkan listing di tab Marketplace. Tab berikutnya akan terbuka otomatis setelah terdeteksi.`,
-        "warn",
-      );
-    }
-  });
-  api.onManualLocationSelected((data) => {
-    state.detectedLocation = data.selectedLocation;
-    els.manualLocationStatus.textContent = data.matchesExpected
-      ? `Status lokasi: terdeteksi “${data.selectedLocation}”.`
-      : `Status lokasi: terdeteksi “${data.selectedLocation}” (berbeda dari target “${data.expectedLocation}”).`;
-    els.manualLocationStatus.className = `manual-location-status ${data.matchesExpected ? "detected" : "mismatch"}`;
-    appendLog(
-      `${data.tag} lokasi manual terdeteksi: ${data.selectedLocation}.`,
-      data.matchesExpected ? "success" : "warn",
-    );
+    showBanner(`Error: ${error}`, "error");
   });
 }
-
-bridgeIpc();
-loadCities().catch((error) => appendLog(`Gagal memuat database lokasi: ${error.message}`, "error"));
 
 els.btnOpenBrowser.addEventListener("click", async () => {
   if (!api) return;
@@ -594,20 +875,11 @@ els.btnCloseBrowser.addEventListener("click", async () => {
   }
 });
 
-els.btnPost.addEventListener("click", async () => {
-  if (!state.isLoggedIn || state.isPosting) return;
-  const validationMessage = validateListing();
-  if (validationMessage) {
-    appendLog(validationMessage, "error");
-    return;
-  }
-  if (!api) {
-    appendLog("electronAPI tidak tersedia.", "error");
-    return;
-  }
-
-  const listing = buildListing();
-  state.totalPosts = listing.locations.length * listing.loops;
+async function startListing(listing) {
+  state.totalPosts = Math.min(
+    (listing.locationTargets?.length || listing.locations.length || 1) * listing.loops,
+    listing.maxPosts || getMaxPosts(),
+  );
   setPostingState(true);
   setProgress(0, state.totalPosts, `Menyiapkan ${state.totalPosts} formulir`);
   setStatus("busy", "Memulai batch…");
@@ -619,9 +891,40 @@ els.btnPost.addEventListener("click", async () => {
     const result = await api.startPost(listing);
     if (!result.success && !result.cancelled)
       throw new Error(result.error || "Batch gagal dimulai.");
+    if (result.cancelled) {
+      setPostingState(false);
+      appendLog("Batch dibatalkan sebelum selesai.", "warn");
+    }
   } catch (error) {
     setPostingState(false);
     appendLog(`Gagal menjalankan batch: ${error.message}`, "error");
+  }
+}
+
+els.btnPost.addEventListener("click", async () => {
+  if (!state.isLoggedIn || state.isPosting) return;
+  const validationMessage = validateListing();
+  if (validationMessage) {
+    appendLog(validationMessage, "error");
+    return;
+  }
+  if (!api) {
+    appendLog("electronAPI tidak tersedia.", "error");
+    return;
+  }
+  await startListing(buildListing());
+});
+
+els.btnPausePost.addEventListener("click", async () => {
+  if (!api || !state.isPosting) return;
+  els.btnPausePost.disabled = true;
+  try {
+    const result = await api.pausePost();
+    if (!result.success) throw new Error(result.error || "Batch tidak dapat dijeda.");
+    appendLog("Permintaan jeda dikirim.", "warn");
+  } catch (error) {
+    appendLog(`Gagal menjeda batch: ${error.message}`, "error");
+    els.btnPausePost.disabled = false;
   }
 });
 
@@ -645,27 +948,62 @@ els.btnCancelPost.addEventListener("click", async () => {
   }
 });
 
-els.btnContinuePost.addEventListener("click", async () => {
-  if (!api || !state.awaitingManualAction) return;
-  els.btnContinuePost.disabled = true;
+els.btnExportCsv.addEventListener("click", exportCsv);
+els.btnExportJson.addEventListener("click", exportJson);
+
+els.btnResumeRun.addEventListener("click", async () => {
+  if (!state.resumableRun || state.isPosting || !api) return;
+  let summary;
   try {
-    const result = await api.continueAfterManualPublish();
-    if (!result.success || !result.continued) {
-      throw new Error(
-        result.error || "Tidak ada formulir yang menunggu konfirmasi.",
+    summary = JSON.parse(state.resumableRun.listing_summary || "{}");
+  } catch {
+    appendLog("Ringkasan run terakhir tidak bisa dibaca.", "error");
+    return;
+  }
+  if (!summary.photos?.length) {
+    appendLog("Run terakhir tidak menyimpan path foto; isi form lalu jalankan ulang.", "error");
+    return;
+  }
+  const resumeRunId = state.resumableRun.id;
+  state.resumableRun = null;
+  els.btnResumeRun.hidden = true;
+  appendLog(`Melanjutkan run #${resumeRunId}.`, "info");
+  await startListing({ ...summary, resumeRunId });
+});
+
+async function loadRunHistory() {
+  if (!api?.getLatestRun) return;
+  try {
+    const latest = await api.getLatestRun();
+    if (latest && !latest.error) {
+      renderRunData(latest);
+      setMonitorActive(
+        [...state.currentRunItems].reverse().find((item) => item.status !== "QUEUED") || null,
       );
     }
-    state.awaitingManualAction = false;
-    setPostingState(true);
-    appendLog(
-      "Penerbitan dikonfirmasi. Bot akan membuka formulir baru bila masih ada sisa batch.",
-      "success",
-    );
   } catch (error) {
-    appendLog(`Gagal melanjutkan formulir: ${error.message}`, "error");
-    els.btnContinuePost.disabled = false;
+    appendLog(`Gagal memuat riwayat run: ${error.message}`, "error");
   }
-});
+
+  if (!api.getResumableRun) return;
+  try {
+    const resumable = await api.getResumableRun();
+    if (resumable?.run) {
+      state.resumableRun = resumable.run;
+      els.btnResumeRun.hidden = false;
+      appendLog(
+        `Run #${resumable.run.id} belum selesai dan dapat dilanjutkan.`,
+        "warn",
+      );
+    }
+  } catch {
+    /* Resume is optional. */
+  }
+}
+
+bridgeIpc();
+loadCities().catch((error) => appendLog(`Gagal memuat database lokasi: ${error.message}`, "error"));
+loadRunHistory();
 
 (async () => {
   if (!api) return;
@@ -683,4 +1021,5 @@ els.btnContinuePost.addEventListener("click", async () => {
 window.addEventListener("beforeunload", () =>
   state.photos.forEach((photo) => URL.revokeObjectURL(photo.url)),
 );
+updateSubcategoryOptions();
 updatePairingInfo();

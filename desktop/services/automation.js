@@ -6,6 +6,20 @@ import { EventEmitter } from "events";
 import { fileURLToPath } from "url";
 import { createRequire } from "module";
 import { spawn } from "child_process";
+import {
+  DEFAULT_CONFIG_PATH,
+  loadLocationPriorities,
+  rankSuggestions,
+  verifySelectedLabel,
+} from "./location-selector.js";
+import { detectPublishEvidence } from "./publish-verifier.js";
+import {
+  buildPostingPlan,
+  clampMaxPosts,
+  DEFAULT_MAX_POSTS_PER_RUN,
+  parsePriceInput,
+} from "./listing-utils.js";
+import { ACCOUNT_LISTINGS_URL, SELECTORS, UI_TEXT } from "./selectors.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..", "..");
@@ -679,7 +693,13 @@ const MARKETPLACE_CONDITIONS = {
 };
 
 export class AutomationService extends EventEmitter {
-  constructor({ sessionDirectory, safeStorage = null } = {}) {
+  constructor({
+    sessionDirectory,
+    safeStorage = null,
+    ledger = null,
+    maxPostsPerRun = DEFAULT_MAX_POSTS_PER_RUN,
+    locationConfigPath = DEFAULT_CONFIG_PATH,
+  } = {}) {
     super();
     this.browser = null;
     this.context = null;
@@ -688,6 +708,12 @@ export class AutomationService extends EventEmitter {
     // formulir supaya Chromium tidak membuat tab baru di tengah batch.
     this.mainPage = null;
     this.safeStorage = safeStorage;
+    this.ledger = ledger;
+    this.maxPostsPerRun = clampMaxPosts(maxPostsPerRun);
+    this.locationPriorities = loadLocationPriorities(locationConfigPath);
+    this.publishAttempted = false;
+    this.currentRunItem = null;
+    this.pauseRequested = false;
     // Login cookies are personal data.  Keep them in Electron's per-user
     // data directory instead of the application bundle, which is read-only
     // after installation and may be copied to another computer.
@@ -699,7 +725,6 @@ export class AutomationService extends EventEmitter {
     this.isLoggedIn = false;
     this.running = false;
     this.stopRequested = false;
-    this.manualAction = null;
     this.detectionTimer = null;
     this.browserInstallPromise = null;
   }
@@ -1096,6 +1121,104 @@ export class AutomationService extends EventEmitter {
     }
   }
 
+  serializeRunItem(row) {
+    return {
+      id: row.id,
+      runId: row.run_id,
+      position: row.position,
+      targetValue: row.target_value,
+      targetKind: row.target_kind,
+      city: row.city,
+      status: row.status,
+      attempts: row.attempts,
+      selectedTier: row.selected_tier,
+      selectedLabel: row.selected_label,
+      errorCode: row.error_code,
+      message: row.message,
+      startedAt: row.started_at,
+      finishedAt: row.finished_at,
+    };
+  }
+
+  currentRunCounts() {
+    const runId = this.currentRunItem?.runId;
+    if (!runId || !this.ledger) return null;
+    return this.ledger.summary(runId)?.counts ?? null;
+  }
+
+  emitRunUpdate(status, extra = {}) {
+    const item = this.currentRunItem;
+    if (!item) return;
+    const row = item.itemId
+      ? this.ledger?.listItems(item.runId)?.find((candidate) => candidate.id === item.itemId)
+      : null;
+    this.emit("run_update", {
+      runId: item.runId,
+      total: item.total,
+      item: row
+        ? this.serializeRunItem(row)
+        : {
+            id: item.itemId,
+            runId: item.runId,
+            position: item.position,
+            targetValue: item.targetValue,
+            targetKind: item.targetKind,
+            city: item.city,
+            status,
+            attempts: item.attempts ?? 1,
+            ...extra,
+          },
+      counts: this.currentRunCounts(),
+    });
+  }
+
+  updateRunStage(status) {
+    const item = this.currentRunItem;
+    if (!item) return;
+    if (item.itemId) this.ledger?.updateItem(item.itemId, { status });
+    this.emitRunUpdate(status);
+    this.emit("status", {
+      state: "busy",
+      text: `${status} · ${item.position}/${item.total}`,
+    });
+  }
+
+  async captureFailureScreenshot(tag) {
+    if (!this.page || this.page.isClosed()) return null;
+    try {
+      const buffer = await this.page.screenshot({
+        type: "jpeg",
+        quality: 60,
+        fullPage: false,
+      });
+      const dataUrl = `data:image/jpeg;base64,${buffer.toString("base64")}`;
+      this.emit("screenshot", { tag, dataUrl });
+      return dataUrl;
+    } catch {
+      return null;
+    }
+  }
+
+  finalizeRunItem(outcome) {
+    const item = this.currentRunItem;
+    if (!item) return;
+    if (item.itemId) {
+      this.ledger?.finishItem(item.itemId, {
+        status: outcome.status,
+        selectedTier: outcome.tier ?? null,
+        selectedLabel: outcome.label ?? null,
+        errorCode: outcome.errorCode ?? null,
+        message: outcome.message ?? null,
+      });
+    }
+    this.emitRunUpdate(outcome.status, {
+      selectedTier: outcome.tier ?? null,
+      selectedLabel: outcome.label ?? null,
+      errorCode: outcome.errorCode ?? null,
+      message: outcome.message ?? null,
+    });
+  }
+
   async postBatch(payload) {
     if (this.running) {
       throw new Error(
@@ -1104,16 +1227,16 @@ export class AutomationService extends EventEmitter {
     }
 
     const listing = await this.validatePayload(payload);
-
     const isLoggedIn = await this.checkLoginStatus();
     if (!isLoggedIn) {
       throw new Error(
         "Belum terdeteksi login. Silakan login manual ke Facebook terlebih dahulu.",
       );
     }
+
     const {
       photoPaths,
-      locations,
+      locationTargets,
       title,
       price,
       sku,
@@ -1123,133 +1246,374 @@ export class AutomationService extends EventEmitter {
       subcategory,
       condition,
       description,
-      locationCity,
       loops,
+      maxPosts,
     } = listing;
+    const resumeRunId = Number.parseInt(payload?.resumeRunId, 10) || null;
 
-    const totalPostings = loops * locations.length;
+    let runId = resumeRunId;
+    let plan;
+    let planned;
+    let capped = false;
+    let limit = maxPosts;
 
-    if (photoPaths.length < totalPostings) {
-      throw new Error(
-        `Butuh minimal ${totalPostings} foto (1 foto per posting), baru ada ${photoPaths.length}. Tambah foto atau kurangi jumlah posting.`,
-      );
+    if (runId) {
+      if (!this.ledger) {
+        throw new Error("Ledger run tidak tersedia; run tidak dapat dilanjutkan.");
+      }
+      const resumeRun = this.ledger.getRun(runId);
+      if (!resumeRun) throw new Error("Run yang ingin dilanjutkan tidak ditemukan.");
+      if (resumeRun.status !== "RUNNING") {
+        throw new Error("Run tersebut sudah selesai dan tidak dapat dilanjutkan.");
+      }
+      // AC-R1: an item stuck in PUBLISHING may already have been published
+      // before the crash. Never re-run it; record UNCONFIRMED for a manual
+      // listing check instead.
+      const rows = this.ledger.listItems(runId);
+      for (const row of rows) {
+        if (row.status !== "PUBLISHING") continue;
+        this.ledger.finishItem(row.id, {
+          status: "UNCONFIRMED",
+          errorCode: "CRASH_DURING_PUBLISH",
+          message:
+            "Aplikasi berhenti saat menerbitkan. Periksa daftar listing akun sebelum mengulang.",
+        });
+        this.emit(
+          "log",
+          `Item #${row.position} ("${row.target_value}") ditandai UNCONFIRMED karena run terhenti saat publish.`,
+          "warn",
+        );
+      }
+      const pendingStatuses = new Set(["QUEUED", "FILLING", "LOCATING"]);
+      plan = rows
+        .filter((row) => pendingStatuses.has(row.status))
+        .map((row) => ({
+          value: row.target_value,
+          kind: row.target_kind,
+          city: row.city,
+          loop: 1,
+          itemId: row.id,
+          position: row.position,
+        }));
+      planned = plan.length;
+      limit = resumeRun.total_planned;
+      if (!plan.length) {
+        this.ledger.finishRun(runId, "COMPLETED");
+        const summary = this.ledger.summary(runId);
+        this.emit("log", "Tidak ada item tertunda pada run ini.", "info");
+        this.emit("complete", { runId, summary });
+        return { cancelled: false, runId, summary };
+      }
+      if (!photoPaths.length) {
+        throw new Error("Minimal sertakan 1 foto produk untuk melanjutkan run.");
+      }
+    } else {
+      const built = buildPostingPlan(locationTargets, loops, maxPosts);
+      plan = built.plan;
+      planned = built.planned;
+      capped = built.capped;
+      limit = built.limit;
+      if (!plan.length) throw new Error("Tidak ada posting yang dapat dijalankan.");
+      if (photoPaths.length < plan.length) {
+        throw new Error(
+          `Butuh minimal ${plan.length} foto (1 foto per posting), baru ada ${photoPaths.length}. Tambah foto atau kurangi jumlah posting.`,
+        );
+      }
     }
 
     this.running = true;
     this.stopRequested = false;
+    this.pauseRequested = false;
+
+    if (!runId && this.ledger) {
+      runId = this.ledger.createRun({
+        totalPlanned: plan.length,
+        listing: {
+          photos: photoPaths,
+          title,
+          price,
+          sku,
+          label,
+          brand,
+          category,
+          subcategory,
+          condition,
+          description,
+          loops,
+          maxPosts: limit,
+          locationTargets,
+          locations: locationTargets.map((target) => target.value),
+        },
+      });
+    }
+
+    const workItems = plan.map((target, index) => {
+      const position = target.position ?? index + 1;
+      const itemId =
+        target.itemId ??
+        (this.ledger && runId
+          ? this.ledger.addItem(runId, {
+              position,
+              targetValue: target.value,
+              targetKind: target.kind,
+              city: target.city,
+            })
+          : null);
+      return { ...target, position, itemId };
+    });
+    const totalPostings = workItems.length;
+    const runTotal = this.ledger && runId
+      ? this.ledger.getRun(runId)?.total_planned ?? totalPostings
+      : totalPostings;
 
     this.emit("log", "--- MEMULAI BATCH POSTING ---", "info");
-    this.emit(
-      "log",
-      `Foto: ${photoPaths.length} file, Lokasi: ${locations.length}, Total formulir: ${totalPostings}`,
-      "info",
-    );
-    this.emit(
-      "log",
-      "Lokasi dan Terbitkan akan dilakukan manual pada setiap formulir.",
-      "warn",
-    );
+    if (resumeRunId) {
+      this.emit("log", `Melanjutkan run #${runId}: ${totalPostings} item tertunda.`, "info");
+    } else {
+      this.emit(
+        "log",
+        `Foto: ${photoPaths.length} file, Lokasi: ${locationTargets.length}, Total formulir: ${totalPostings}`,
+        "info",
+      );
+      if (capped) {
+        this.emit(
+          "log",
+          `Rencana ${planned} posting dibatasi menjadi ${totalPostings} sesuai batas per run.`,
+          "warn",
+        );
+      }
+    }
+    this.emit("run_started", {
+      runId,
+      total: totalPostings,
+      planned,
+      capped,
+      limit,
+      resume: Boolean(resumeRunId),
+    });
 
     try {
-      let currentIndex = 0;
+      let consecutiveFailures = 0;
 
-      for (let loop = 1; loop <= loops; loop++) {
-        for (
-          let locationIndex = 0;
-          locationIndex < locations.length;
-          locationIndex++
-        ) {
-          this.throwIfCancelled();
-          const expectedLocation = locations[locationIndex];
-          const postingNumber = currentIndex + 1;
+      for (let index = 0; index < workItems.length; index++) {
+        this.throwIfCancelled();
+        if (index > 0 && !(await this.checkLoginStatus())) {
+          const error = new Error(
+            "Sesi login Facebook tidak aktif. Batch dijeda sebelum posting berikutnya.",
+          );
+          error.code = "AUTH_REQUIRED";
+          throw error;
+        }
+        const work = workItems[index];
+        const tag = `[Formulir ${index + 1}/${totalPostings} | Lokasi: "${work.value}"]`;
+        const photoIndex = (work.position - 1) % photoPaths.length;
+        const photoForThisPost = [photoPaths[photoIndex]];
 
-          const photoForThisPost = [photoPaths[currentIndex]];
+        const dynamicTitle = parseSpintax(title);
+        const dynamicDescription = parseSpintax(description);
+        const dynamicSku = sku ? parseSpintax(sku) : "";
+        const dynamicLabel = label ? parseSpintax(label) : "";
 
-          const dynamicTitle = parseSpintax(title);
-          const dynamicDescription = parseSpintax(description);
-          const dynamicSku = sku ? parseSpintax(sku) : "";
-          const dynamicLabel = label ? parseSpintax(label) : "";
+        this.emit(
+          "log",
+          `${tag} Menggunakan foto ke-${photoIndex + 1} dari ${photoPaths.length}.`,
+          "info",
+        );
+        if (dynamicTitle !== title) {
+          this.emit("log", `${tag} Variasi judul: "${dynamicTitle}"`, "info");
+        }
 
-          const tag = `[Formulir ${postingNumber}/${totalPostings} | Lokasi: "${expectedLocation}"]`;
+        this.currentRunItem = {
+          runId,
+          itemId: work.itemId,
+          position: work.position,
+          total: runTotal,
+          targetValue: work.value,
+          targetKind: work.kind,
+          city: work.city,
+          attempts: 0,
+        };
+        if (work.itemId) this.ledger?.startItem(work.itemId, { status: "FILLING" });
+        this.updateRunStage("FILLING");
+
+        const item = {
+          photos: photoForThisPost,
+          title: dynamicTitle,
+          price,
+          sku: dynamicSku,
+          label: dynamicLabel,
+          brand,
+          category,
+          subcategory,
+          condition,
+          description: dynamicDescription,
+          expectedLocation: work.value,
+          locationTarget: {
+            value: work.value,
+            kind: work.kind,
+            city: work.city,
+          },
+        };
+
+        let outcome = null;
+        let attempts = 0;
+        let listingCheckUsed = false;
+        while (!outcome) {
+          attempts++;
+          this.currentRunItem.attempts = attempts;
+          if (work.itemId) this.ledger?.updateItem(work.itemId, { attempts });
+          this.publishAttempted = false;
+          try {
+            outcome = await this.executeSinglePost(item, tag);
+          } catch (err) {
+            if (
+              err.code === "BATCH_CANCELLED" ||
+              err.code === "AUTH_REQUIRED" ||
+              this.stopRequested
+            ) {
+              throw err;
+            }
+            if (this.publishAttempted) {
+              // Publish was clicked. Never retry blindly; the evidence rule in
+              // PRD 7.2 requires checking the account listings first.
+              outcome = {
+                status: "UNCONFIRMED",
+                errorCode: "PUBLISH_UNCONFIRMED",
+                message: err.message,
+              };
+            } else if (attempts < 3) {
+              this.emit(
+                "log",
+                `${tag} Percobaan ${attempts} gagal: ${err.message}. Mencoba ulang...`,
+                "warn",
+              );
+              await this.waitWithCancellation(2000);
+              continue;
+            } else {
+              await this.captureFailureScreenshot(tag);
+              outcome = {
+                status: "FAILED",
+                errorCode: err.code || "FORM_ERROR",
+                message: err.message,
+              };
+            }
+          }
+
+          // PRD 7.2: an unconfirmed publish may only be retried after the
+          // account listings prove the item is absent. At most one retry.
+          if (outcome?.status === "UNCONFIRMED" && !listingCheckUsed) {
+            listingCheckUsed = true;
+            const check = await this.lookupListingOnAccount(item.title, tag);
+            if (check === "found") {
+              outcome = {
+                status: "PUBLISHED",
+                evidence: "listings",
+                message: "Listing ditemukan di halaman listing akun.",
+              };
+            } else if (check === "absent") {
+              this.emit(
+                "log",
+                `${tag} Listing tidak ditemukan di akun; mengulang posting sekali.`,
+                "warn",
+              );
+              await this.waitWithCancellation(3000);
+              outcome = null;
+            } else {
+              this.emit(
+                "log",
+                `${tag} Halaman listing tidak dapat dipastikan; item tidak diulang.`,
+                "warn",
+              );
+            }
+          }
+        }
+
+        this.throwIfCancelled();
+        this.finalizeRunItem(outcome);
+
+        if (outcome.status === "PUBLISHED") {
+          consecutiveFailures = 0;
+          this.emit("log", `${tag} Penerbitan berhasil terkonfirmasi.`, "success");
+        } else if (outcome.status === "SKIPPED") {
+          consecutiveFailures = 0;
           this.emit(
             "log",
-            `${tag} Menggunakan foto ke-${currentIndex + 1} dari ${photoPaths.length}.`,
+            `${tag} Dilewati (${outcome.errorCode}): ${outcome.message || "lokasi tidak memenuhi syarat."}`,
+            "warn",
+          );
+        } else if (outcome.status === "UNCONFIRMED") {
+          consecutiveFailures = 0;
+          this.emit(
+            "log",
+            `${tag} Penerbitan belum terkonfirmasi; item dicatat UNCONFIRMED. Periksa daftar listing sebelum mengulang.`,
+            "warn",
+          );
+          await this.captureFailureScreenshot(tag);
+        } else {
+          consecutiveFailures++;
+          this.emit(
+            "log",
+            `${tag} Gagal (${outcome.errorCode}): ${outcome.message}`,
+            "error",
+          );
+        }
+
+        if (this.pauseRequested) {
+          this.pauseRequested = false;
+          const pausedSummary = this.ledger?.summary(runId) ?? null;
+          this.emit(
+            "log",
+            "Batch dijeda oleh pengguna. Item berikutnya tetap di antrean; tekan Lanjutkan run untuk melanjutkan.",
+            "warn",
+          );
+          this.emit("status", {
+            state: "active",
+            text: "Sudah Login (Siap Posting)",
+          });
+          this.emit("batch_paused", {
+            runId,
+            reason: "USER_PAUSE",
+            message: "Batch dijeda oleh pengguna.",
+            summary: pausedSummary,
+          });
+          return { cancelled: false, paused: true, runId, summary: pausedSummary };
+        }
+
+        if (consecutiveFailures >= 3) {
+          const error = new Error(
+            "Terlalu banyak kegagalan beruntun. Kemungkinan UI Facebook berubah; batch dihentikan.",
+          );
+          error.code = "UI_CHANGED";
+          throw error;
+        }
+
+        if (index < workItems.length - 1) {
+          const cooldownSeconds = randomInt(15, 30);
+          this.emit(
+            "log",
+            `Menunggu ${cooldownSeconds} detik sebelum formulir berikutnya...`,
             "info",
           );
-          if (dynamicTitle !== title) {
-            this.emit(
-              "log",
-              `${tag} Variasi judul: "${dynamicTitle}"`,
-              "info",
-            );
-          }
-          this.emit("status", {
-            state: "busy",
-            text: `Posting ${postingNumber}/${totalPostings}...`,
-          });
-
-          let publishedAutomatically;
-          try {
-            publishedAutomatically = await this.executeSinglePost(
-              {
-                photos: photoForThisPost,
-                locationCity,
-                title: dynamicTitle,
-                price,
-                sku: dynamicSku,
-                label: dynamicLabel,
-                brand,
-                category,
-                subcategory,
-                condition,
-                description: dynamicDescription,
-                expectedLocation,
-              },
-              tag,
-            );
-          } finally {
-            if (this.page && !this.page.isClosed() && this.page !== this.mainPage) {
-              await this.page.close().catch(() => {});
-            }
-            this.restoreMainPage();
-          }
-
-          this.throwIfCancelled();
-
-          this.emit(
-            "log",
-            `${tag} Lokasi dan penerbitan telah dikonfirmasi ${publishedAutomatically ? "otomatis" : "manual"}.`,
-            "success",
-          );
-
-          currentIndex++;
-
-          // Cooldown 15-30 detik memberi waktu request selesai dan memudahkan audit.
-          if (currentIndex < totalPostings) {
-            const cooldownSeconds = randomInt(15, 30);
-            this.emit(
-              "log",
-              `Menunggu ${cooldownSeconds} detik sebelum formulir berikutnya...`,
-              "info",
-            );
-            await this.waitWithCancellation(cooldownSeconds * 1000);
-          }
+          await this.waitWithCancellation(cooldownSeconds * 1000);
         }
       }
 
+      this.ledger?.finishRun(runId, "COMPLETED");
+      const summary = runId && this.ledger ? this.ledger.summary(runId) : null;
       this.emit(
         "log",
-        `=== SEMUA ${totalPostings} FORMULIR SELESAI DIKONFIRMASI ===`,
+        `=== ${totalPostings} FORMULIR SELESAI DIPROSES ===`,
         "success",
       );
       this.emit("status", {
         state: "active",
         text: "Sudah Login (Siap Posting)",
       });
-      this.emit("complete");
-      return { cancelled: false };
+      this.emit("complete", { runId, summary });
+      return { cancelled: false, runId, summary };
     } catch (err) {
       if (err.code === "BATCH_CANCELLED" || this.stopRequested) {
+        this.ledger?.finishRun(runId, "CANCELLED");
         this.emit("log", "Batch posting dibatalkan oleh pengguna.", "warn");
         const browserStillOpen =
           this.context && this.page && !this.page.isClosed() && this.isLoggedIn;
@@ -1259,15 +1623,37 @@ export class AutomationService extends EventEmitter {
             ? { state: "active", text: "Sudah Login (Siap Posting)" }
             : { state: "", text: "Browser Ditutup" },
         );
-        this.emit("cancelled");
-        return { cancelled: true };
+        this.emit("cancelled", { runId });
+        return { cancelled: true, runId };
       }
+      if (err.code === "AUTH_REQUIRED") {
+        const item = this.currentRunItem;
+        if (item?.itemId) {
+          this.ledger?.updateItem(item.itemId, { status: "QUEUED" });
+          this.emitRunUpdate("QUEUED");
+        }
+        const summary = runId && this.ledger ? this.ledger.summary(runId) : null;
+        this.emit("log", `Batch dijeda: ${err.message}`, "warn");
+        this.emit("status", {
+          state: "error",
+          text: "Batch dijeda — perlu login/verifikasi",
+        });
+        this.emit("batch_paused", {
+          runId,
+          reason: "AUTH_REQUIRED",
+          message: err.message,
+          summary,
+        });
+        return { cancelled: false, paused: true, runId, summary };
+      }
+      this.ledger?.finishRun(runId, "FAILED");
       this.emit("log", `Error saat posting: ${err.message}`, "error");
       this.emit("status", { state: "error", text: "Error Posting" });
       this.emit("error", err.message);
       throw err;
     } finally {
       this.running = false;
+      this.currentRunItem = null;
       this.stopRequested = false;
     }
   }
@@ -1294,23 +1680,31 @@ export class AutomationService extends EventEmitter {
       );
 
     const title = String(payload.title || "").trim();
-    const price = String(payload.price || "").replace(/[^0-9]/g, "");
-    const locations = (
-      Array.isArray(payload.locations)
-        ? payload.locations
-        : String(payload.locations || "").split("/")
-    )
-      .map((location) => String(location || "").trim())
-      .filter(Boolean);
+    const price = parsePriceInput(payload.price);
+    const rawTargets =
+      Array.isArray(payload.locationTargets) && payload.locationTargets.length
+        ? payload.locationTargets
+        : (Array.isArray(payload.locations)
+            ? payload.locations
+            : String(payload.locations || "").split("/")
+          ).map((value) => ({ value, kind: "location" }));
+    const locationTargets = rawTargets
+      .map((target) => ({
+        value: String(target?.value ?? target ?? "").trim(),
+        kind: target?.kind === "postal_code" ? "postal_code" : "location",
+        city: String(target?.city ?? payload.locationCity ?? "").trim(),
+      }))
+      .filter((target) => target.value);
     const category = String(payload.category || "").trim();
     const subcategory = String(payload.subcategory || "").trim();
     const condition = String(payload.condition || "").trim();
     const loops = Number.parseInt(payload.loops, 10);
+    const maxPosts = clampMaxPosts(payload.maxPosts ?? this.maxPostsPerRun, this.maxPostsPerRun);
 
     if (!title) throw new Error("Judul produk wajib diisi.");
     if (!price || Number(price) <= 0)
       throw new Error("Harga produk wajib berupa angka lebih dari 0.");
-    if (!locations.length)
+    if (!locationTargets.length)
       throw new Error(
         "Masukkan minimal satu lokasi target. Pisahkan lokasi dengan tanda /.",
       );
@@ -1334,7 +1728,8 @@ export class AutomationService extends EventEmitter {
       throw new Error("Jumlah posting harus antara 1 sampai 150.");
     return {
       photoPaths,
-      locations,
+      locations: locationTargets.map((target) => target.value),
+      locationTargets,
       title,
       price,
       sku: String(payload.sku || "").trim(),
@@ -1346,24 +1741,25 @@ export class AutomationService extends EventEmitter {
       description: String(payload.description || "").trim(),
       locationCity: String(payload.locationCity || "").trim(),
       loops,
+      maxPosts,
     };
+  }
+
+  pauseBatch() {
+    if (!this.running) return false;
+    this.pauseRequested = true;
+    this.emit("log", "Permintaan jeda diterima. Berhenti aman setelah item aktif selesai.", "warn");
+    return true;
   }
 
   cancelBatch() {
     if (!this.running) return false;
     this.stopRequested = true;
-    this.manualAction?.resolve();
     this.emit(
       "log",
       "Permintaan pembatalan diterima. Menyelesaikan tahap aktif...",
       "warn",
     );
-    return true;
-  }
-
-  continueAfterManualPublish() {
-    if (!this.running || !this.manualAction) return false;
-    this.manualAction.resolve();
     return true;
   }
 
@@ -1385,8 +1781,59 @@ export class AutomationService extends EventEmitter {
     this.throwIfCancelled();
   }
 
+  async lookupListingOnAccount(title, tag) {
+    const originalUrl = this.page.url();
+    try {
+      await this.page.goto(ACCOUNT_LISTINGS_URL, {
+        waitUntil: "domcontentloaded",
+        timeout: 20000,
+      });
+      const body = await this.page.locator(SELECTORS.body).innerText().catch(() => "");
+      const markerFound = UI_TEXT.sellingPageMarkers.some((marker) =>
+        body.toLowerCase().includes(marker.toLowerCase()),
+      );
+      if (!markerFound) return "unknown";
+      const normalizedTitle = String(title || "").trim().toLowerCase();
+      return normalizedTitle && body.toLowerCase().includes(normalizedTitle)
+        ? "found"
+        : "absent";
+    } catch (error) {
+      this.emit("log", `${tag} Gagal memeriksa daftar listing: ${error.message}`, "warn");
+      return "unknown";
+    } finally {
+      if (originalUrl && this.page.url() !== originalUrl) {
+        await this.page.goto(originalUrl, {
+          waitUntil: "domcontentloaded",
+          timeout: 20000,
+        }).catch(() => {});
+      }
+    }
+  }
+
+  async detectAuthBlock(tag) {
+    const url = String(this.page.url?.() || "");
+    const bodyText = await this.page
+      .locator(SELECTORS.body)
+      .innerText()
+      .catch(() => "");
+    const blockedUrl = /\/login|\/checkpoint|\/recover|\/two_step/i.test(url);
+    const blockedText =
+      /(checkpoint|confirm your identity|suspicious activity|verifikasi identitas|captcha)/i.test(
+        bodyText,
+      );
+    if (blockedUrl || blockedText) {
+      const error = new Error(
+        "Facebook meminta login atau verifikasi. Selesaikan di browser, lalu lanjutkan run.",
+      );
+      error.code = "AUTH_REQUIRED";
+      this.emit("log", `${tag} ${error.message}`, "warn");
+      throw error;
+    }
+  }
+
   async executeSinglePost(item, tag) {
     this.throwIfCancelled();
+    this.publishAttempted = false;
     this.emit("log", `${tag} Membuka formulir Marketplace...`, "info");
     const postPage = await this.ensureWorkingPage();
     this.page = postPage;
@@ -1401,7 +1848,9 @@ export class AutomationService extends EventEmitter {
       waitUntil: "domcontentloaded",
       timeout: 60000,
     });
+    await this.detectAuthBlock(tag);
 
+    this.updateRunStage("FILLING");
     await this.uploadPhotos(item.photos, tag);
     await this.humanDelay(200, 400);
     await this.fillTitle(item.title, tag);
@@ -1427,18 +1876,36 @@ export class AutomationService extends EventEmitter {
     await this.fillDescription(item.description, tag);
     await this.waitForUploadsToSettle(tag);
     await this.recheckCoreFields(item, tag);
-    const selectedLocation = await this.typeLocation(item.expectedLocation, tag);
-    const publishedAutomatically = await this.autoPublish(
-      tag,
+
+    this.updateRunStage("LOCATING");
+    const locationResult = await this.typeLocation(
       item.expectedLocation,
-      selectedLocation,
+      tag,
+      item.locationTarget,
+    );
+    if (locationResult.status === "skipped") {
+      return {
+        status: "SKIPPED",
+        errorCode: locationResult.reason,
+        message: locationResult.message,
+        tier: locationResult.tier,
+        label: locationResult.label,
+      };
+    }
+
+    this.updateRunStage("PUBLISHING");
+    const publishResult = await this.autoPublish(
+      tag,
+      item.locationTarget,
+      locationResult,
     );
 
-    // Baris ini hanya tercapai kalau batch TIDAK dibatalkan (waitFor... memanggil
-    // throwIfCancelled di akhir). Jadi tab dengan form yang belum terbit tidak
-    // ikut tertutup saat pengguna menekan Batal.
-    await this.closePostedTab(postPage, tag);
-    return publishedAutomatically;
+    // Formulir yang sudah meninggalkan halaman create-item tidak perlu tab
+    // baru; tab yang sama dipakai ulang untuk posting berikutnya.
+    if (publishResult.status === "PUBLISHED") {
+      await this.closePostedTab(postPage, tag);
+    }
+    return publishResult;
   }
 
   async ensureWorkingPage() {
@@ -2206,29 +2673,38 @@ export class AutomationService extends EventEmitter {
     );
   }
 
-  async typeLocation(location, tag) {
-    if (!location) return;
+  async typeLocation(location, tag, target = null) {
+    const locationTarget = {
+      value: String(target?.value ?? location ?? "").trim(),
+      kind: target?.kind === "postal_code" ? "postal_code" : "location",
+      city: String(target?.city ?? "").trim(),
+    };
+    if (!locationTarget.value) {
+      return {
+        status: "skipped",
+        reason: "NO_TARGET",
+        message: "Lokasi target kosong.",
+        tier: null,
+        label: null,
+        candidateCount: 0,
+      };
+    }
+
+    // The text typed into Facebook is the exact SQL value. Priority words are
+    // only used to pick a suggestion and are never typed (PRD 5.1).
     this.emit(
       "log",
-      `${tag} Mengetik lokasi: "${location}" lalu mencari saran...`,
+      `${tag} Mengetik lokasi dari database: "${locationTarget.value}"`,
       "info",
     );
-    const selectors = [
-      'input[aria-label="Location"]',
-      'input[aria-label="Lokasi"]',
-      'input[placeholder="Location"]',
-      'input[placeholder="Lokasi"]',
-      'input[name*="location" i]',
-      'input[name*="lokasi" i]',
-      'label:has-text("Location") input',
-      'label:has-text("Lokasi") input',
-    ].join(", ");
-    let field = await this.findFirstVisible(this.page.locator(selectors));
+    let field = await this.findFirstVisible(
+      this.page.locator(SELECTORS.locationInput),
+    );
     if (!field) {
-      const control = await this.findMarketplaceFieldControl(selectors, [
-        "Location",
-        "Lokasi",
-      ]);
+      const control = await this.findMarketplaceFieldControl(
+        SELECTORS.locationInput,
+        UI_TEXT.locationFieldLabels,
+      );
       if (control) {
         const tagName = await control
           .evaluate((element) => element.tagName.toLowerCase())
@@ -2239,70 +2715,125 @@ export class AutomationService extends EventEmitter {
             : await this.findFirstVisible(control.locator("input"));
       }
     }
+    if (!field) {
+      const error = new Error("Kolom lokasi Marketplace tidak ditemukan.");
+      error.code = "LOCATION_FIELD_MISSING";
+      throw error;
+    }
 
-    if (!field) throw new Error("Kolom lokasi Marketplace tidak ditemukan.");
-    await this.setMarketplaceText(field, location);
-    const option = await this.pollUntil(
-      () => this.findLocationSuggestion(location),
-      { timeout: 15000, interval: 100 },
+    await this.setMarketplaceText(field, locationTarget.value);
+    let lastDecision = null;
+    const ranked = await this.pollUntil(
+      async () => {
+        const suggestions = await this.collectLocationSuggestions();
+        const decision = rankSuggestions(
+          suggestions.map((suggestion) => suggestion.text),
+          locationTarget,
+          this.locationPriorities,
+        );
+        if (decision.candidateCount > 0) {
+          lastDecision = { decision, suggestions };
+        }
+        // Keep waiting while suggestions are irrelevant; Facebook often
+        // streams the dropdown in several batches.
+        return decision.status === "selected"
+          ? { decision, suggestions }
+          : null;
+      },
+      { timeout: 12000, interval: 150 },
     );
-    if (option) {
-      const selectedText = (await option.innerText().catch(() => "")).trim();
-      await this.humanScrollTo(option);
-      await this.humanMouseMove(option);
-      await option.click();
-      await this.humanDelay(250, 500);
+    const picked = ranked || lastDecision;
+
+    if (!picked) {
+      this.emit("log", `${tag} Dropdown lokasi kosong; lokasi dilewati.`, "warn");
+      return {
+        status: "skipped",
+        reason: "NO_SUGGESTIONS",
+        message: "Dropdown lokasi tidak menampilkan saran.",
+        tier: null,
+        label: null,
+        candidateCount: 0,
+      };
+    }
+
+    const { decision, suggestions } = picked;
+    this.emit(
+      "log",
+      `${tag} ${decision.candidateCount} saran lokasi, ${decision.relevantCount} relevan, tier terpilih: ${decision.tier ?? "-"}.`,
+      "info",
+    );
+    if (decision.status !== "selected") {
+      return {
+        status: "skipped",
+        reason: decision.reason,
+        message:
+          decision.reason === "NO_QUALIFIED_SUGGESTION"
+            ? "Tidak ada saran yang lolos gerbang relevansi dan tier."
+            : "Tidak ada saran lokasi.",
+        tier: null,
+        label: null,
+        candidateCount: decision.candidateCount,
+      };
+    }
+
+    const option = suggestions[decision.index];
+    const selectedText = option.text || locationTarget.value;
+    await this.humanScrollTo(option.locator);
+    await this.humanMouseMove(option.locator);
+    await option.locator.click();
+    await this.humanDelay(250, 500);
+
+    // PRD 5.3 step 7: verify the chosen label still passes relevance + tier.
+    const verification = verifySelectedLabel(
+      selectedText,
+      locationTarget,
+      this.locationPriorities,
+    );
+    if (!verification.ok) {
       this.emit(
         "log",
-        `${tag} Saran lokasi dipilih: "${selectedText || location}".`,
-        "success",
+        `${tag} Verifikasi lokasi gagal untuk "${selectedText}"; lokasi dilewati.`,
+        "warn",
       );
-      return selectedText || location;
-    } else {
-      const visibleText = await this.page.locator("body").innerText().catch(() => "");
-      throw new Error(
-        `${tag} Saran lokasi tidak ditemukan: "${location}". Teks halaman: ${visibleText.slice(-500)}`,
-      );
+      return {
+        status: "skipped",
+        reason: "LOCATION_VERIFY_FAILED",
+        message: `Label lokasi "${selectedText}" tidak lolos verifikasi.`,
+        tier: null,
+        label: selectedText,
+        candidateCount: decision.candidateCount,
+      };
     }
+
+    this.emit(
+      "log",
+      `${tag} Saran lokasi dipilih (Tier ${decision.tier}): "${selectedText}".`,
+      "success",
+    );
+    return {
+      status: "selected",
+      label: selectedText,
+      shownLabel: selectedText,
+      tier: decision.tier,
+      candidateCount: decision.candidateCount,
+    };
   }
 
-  async findLocationSuggestion(target) {
-    const candidates = this.page.locator(
-      '[role="listbox"] [role="option"], [role="listbox"] li, [role="option"], [role="menu"] [role="menuitem"], [role="combobox"] + div [role="button"], [data-testid*="location" i] [role="option"], [data-testid*="location" i] li',
-    );
-    const normalized = (value) =>
-      value.normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleLowerCase();
-    const exactTarget = String(target).trim();
-    const normalizedTarget = normalized(exactTarget);
-    const matches = [];
-    const matchTexts = new Set();
+  async collectLocationSuggestions() {
+    const candidates = this.page.locator(SELECTORS.locationSuggestion);
     const count = await candidates.count();
-
+    const suggestions = [];
     for (let index = 0; index < count; index++) {
       const candidate = candidates.nth(index);
       if (!(await candidate.isVisible().catch(() => false))) continue;
-      const text = (await candidate.innerText().catch(() => "")).trim();
-      const firstLine = text.split("\n")[0].trim();
-      const candidateText = normalized(text || firstLine);
-      const postal = normalizedTarget.match(/\b\d{5}\b/)?.[0];
-      const exactMatch = candidateText === normalizedTarget || normalized(firstLine) === normalizedTarget;
-      const postalMatch = postal && candidateText.includes(postal);
-      if (exactMatch || postalMatch) {
-        const key = candidateText;
-        if (!matchTexts.has(key)) {
-          matchTexts.add(key);
-          matches.push(candidate);
-        }
-      }
+      const text = (await candidate.innerText().catch(() => ""))
+        .trim()
+        .split("\n")[0]
+        .trim();
+      if (!text) continue;
+      suggestions.push({ locator: candidate, text });
     }
-    if (matches.length === 1) return matches[0];
-    if (matches.length > 1) {
-      const preferred = matches.find((candidate) =>
-        candidate.evaluate((element) => element.matches('[role="option"], li')).catch(() => false),
-      );
-      return preferred || null;
-    }
-    return null;
+    return suggestions;
   }
 
   async selectDeliveryPreferences(tag) {
@@ -2366,22 +2897,27 @@ export class AutomationService extends EventEmitter {
     return null;
   }
 
-  async autoPublish(tag, expectedLocation, selectedLocation = "") {
-    const selected = selectedLocation || await this.pollUntil(
-      async () => {
-        const value = await this.detectSelectedMarketplaceLocation();
-        return value && this.locationMatches(value, expectedLocation) ? value : null;
-      },
-      { timeout: 5000, interval: 200 },
+  async autoPublish(tag, locationTarget, locationResult) {
+    const selected = String(locationResult?.label ?? "").trim();
+    const verification = verifySelectedLabel(
+      selected,
+      locationTarget,
+      this.locationPriorities,
     );
-    if (!selected) {
-      throw new Error(`${tag} Lokasi tidak cocok atau ambigu; bot dihentikan agar tidak salah memilih.`);
+    if (!verification.ok) {
+      return {
+        status: "SKIPPED",
+        errorCode: "LOCATION_VERIFY_FAILED",
+        message: `Label lokasi "${selected}" tidak lolos verifikasi.`,
+        tier: null,
+        label: selected,
+      };
     }
-    this.emit("log", `${tag} Lokasi terdeteksi: "${selected}".`, "info");
+    this.emit("log", `${tag} Lokasi terverifikasi: "${selected}".`, "info");
 
     await this.selectDeliveryPreferences(tag);
 
-    const nextButton = await this.findActionButton(/^(berikutnya|next)$/i);
+    const nextButton = await this.findActionButton(UI_TEXT.nextButton);
     if (nextButton) {
       await this.humanScrollTo(nextButton);
       await this.humanMouseMove(nextButton);
@@ -2391,183 +2927,84 @@ export class AutomationService extends EventEmitter {
     }
 
     const publishButton = await this.pollUntil(
-      () => this.findActionButton(/^(publish|terbitkan|jual)$/i),
+      () => this.findActionButton(UI_TEXT.publishButton),
       { timeout: 10000, interval: 250 },
     );
     if (!publishButton) {
-      throw new Error(`${tag} Tombol Terbitkan tidak ditemukan; bot dihentikan.`);
+      const error = new Error(
+        `${tag} Tombol Terbitkan tidak ditemukan; bot dihentikan.`,
+      );
+      error.code = "PUBLISH_BUTTON_MISSING";
+      throw error;
     }
 
     await this.humanScrollTo(publishButton);
     await this.humanMouseMove(publishButton);
+    this.publishAttempted = true;
     await publishButton.click();
-    this.emit("log", `${tag} Lokasi terverifikasi; tombol Terbitkan diklik.`, "success");
-    const confirmed = await this.pollUntil(async () => {
-      const currentUrl = this.page.url();
-      const body = await this.page.locator("body").innerText().catch(() => "");
-      const publishedMessage =
-        /(your listing (is|was) (now )?(published|live)|listing published|your item (is|was) (now )?published|iklan anda (sudah |telah )?diterbitkan|barang anda (sudah |telah )?diterbitkan|listing berhasil diterbitkan|berhasil menerbitkan|berhasil dipublikasikan)/i.test(body);
-      return !/\/marketplace\/create\/item/i.test(currentUrl) || publishedMessage;
-    }, { timeout: 15000, interval: 300 });
-    if (!confirmed) {
-      const body = await this.page.locator("body").innerText().catch(() => "");
-      if (/marketplace\/create\/item/i.test(this.page.url()) && !/\b(publish|terbitkan|jual|berhasil|published|live)\b/i.test(body)) {
-        throw new Error(`${tag} Penerbitan tidak terkonfirmasi; tab tetap dibuka.`);
-      }
-      this.emit("log", `${tag} Penerbitan kemungkinan berhasil, tetapi konfirmasi Facebook berubah.`, "warn");
-    }
-    this.emit("log", `${tag} Penerbitan berhasil terkonfirmasi.`, "success");
-    return true;
-  }
-
-  locationMatches(selected, expected) {
-    const normalize = (value) => String(value)
-      .normalize("NFKC")
-      .replace(/\b(jawa timur|east java)\b/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLocaleLowerCase();
-    const actual = normalize(selected);
-    const target = normalize(expected);
-    const actualPostal = actual.match(/\b\d{5}\b/)?.[0];
-    const targetPostal = target.match(/\b\d{5}\b/)?.[0];
-    if (actualPostal && targetPostal) return actualPostal === targetPostal;
-    return actual === target || actual.includes(target) || target.includes(actual);
-  }
-
-  async waitForManualLocationAndPublish(tag, expectedLocation) {
-    this.throwIfCancelled();
     this.emit(
       "log",
-      `${tag} Formulir siap. Pilih saran lokasi yang sudah diketik, lalu tekan Terbitkan secara manual.`,
-      "warn",
+      `${tag} Tombol Terbitkan diklik; menunggu bukti penerbitan.`,
+      "info",
     );
-    this.emit("status", {
-      state: "busy",
-      text: `${tag} Menunggu lokasi & Terbitkan manual`,
-    });
 
-    let lastDetectedLocation = "";
-    let manualActionInFlight = false;
-    const detectLocation = async () => {
-      const selectedLocation = await this.detectSelectedMarketplaceLocation();
-      if (!selectedLocation || selectedLocation === lastDetectedLocation)
-        return;
+    const evidence = await this.pollUntil(
+      async () => {
+        const url = this.page.url();
+        const bodyText = await this.page
+          .locator(SELECTORS.body)
+          .innerText()
+          .catch(() => "");
+        const decision = detectPublishEvidence({ url, bodyText });
+        return decision.status === "PUBLISHED" ? decision : null;
+      },
+      { timeout: 15000, interval: 300 },
+    );
 
-      lastDetectedLocation = selectedLocation;
-      const normalizedExpected = expectedLocation.toLocaleLowerCase();
-      const normalizedSelected = selectedLocation.toLocaleLowerCase();
-      const matchesExpected =
-        normalizedSelected.includes(normalizedExpected) ||
-        normalizedExpected.includes(normalizedSelected);
+    if (evidence) {
       this.emit(
         "log",
-        `${tag} Lokasi manual terdeteksi: "${selectedLocation}"${matchesExpected ? "" : ` (target: "${expectedLocation}")`}.`,
-        matchesExpected ? "success" : "warn",
+        `${tag} Penerbitan terkonfirmasi (${evidence.evidence}).`,
+        "success",
       );
-      this.emit("manual_location_selected", {
-        tag,
-        selectedLocation,
-        expectedLocation,
-        matchesExpected,
-      });
-    };
-
-    let action;
-    const isPublished = async () => {
-      const currentUrl = this.page.url();
-      if (!/\/marketplace\/create\/item/i.test(currentUrl)) return true;
-
-      const bodyText = await this.page
-        .locator("body")
-        .innerText()
-        .catch(() => "");
-      return /(your listing (is|was) (now )?published|listing published|your item (is|was) (now )?published|iklan anda (sudah |telah )?diterbitkan|barang anda (sudah |telah )?diterbitkan|listing berhasil diterbitkan|berhasil menerbitkan)/i.test(
-        bodyText,
-      );
-    };
-
-    const monitorManualActions = async () => {
-      if (manualActionInFlight) return;
-      manualActionInFlight = true;
-      try {
-        await detectLocation();
-        if (await isPublished()) {
-          this.emit(
-            "log",
-            `${tag} Penerbitan manual terdeteksi. Membuka formulir berikutnya...`,
-            "success",
-          );
-          this.manualAction?.resolve();
-        }
-      } finally {
-        manualActionInFlight = false;
-      }
-    };
-
-    let manualWatcher;
-    let actionPromise;
-    try {
-      actionPromise = new Promise((resolve) => {
-        action = { resolve };
-        this.manualAction = action;
-        this.emit("manual_action_required", {
-          waiting: true,
-          tag,
-          requiresConfirmation: false,
-        });
-      });
-      await monitorManualActions();
-      manualWatcher = setInterval(() => {
-        monitorManualActions().catch(() => {});
-      }, 300);
-      await actionPromise;
-    } finally {
-      if (manualWatcher) clearInterval(manualWatcher);
-      if (this.manualAction === action) this.manualAction = null;
-      this.emit("manual_action_required", { waiting: false });
+      return {
+        status: "PUBLISHED",
+        evidence: evidence.evidence,
+        tier: locationResult.tier,
+        label: selected,
+      };
     }
 
-    this.throwIfCancelled();
-  }
-
-  async detectSelectedMarketplaceLocation() {
-    const visibleSuggestion = await this.findFirstVisible(
-      this.page.locator(
-        '[role="listbox"] [role="option"], [role="listbox"] li, [role="option"], [role="menu"] [role="menuitem"]',
-      ),
-    );
-    if (visibleSuggestion) return "";
-
-    const locationControls = this.page.locator(
-      [
-        'input[aria-label="Location"]',
-        'input[aria-label="Lokasi"]',
-        'input[placeholder="Location"]',
-        'input[placeholder="Lokasi"]',
-        '[role="combobox"][aria-label="Location"]',
-        '[role="combobox"][aria-label="Lokasi"]',
-      ].join(", "),
-    );
-
-    const count = await locationControls.count();
-    for (let index = 0; index < count; index++) {
-      const control = locationControls.nth(index);
-      if (!(await control.isVisible().catch(() => false))) continue;
-      if (
-        (await control.getAttribute("aria-expanded").catch(() => null)) ===
-        "true"
-      )
-        continue;
-
-      const value = (
-        (await control.inputValue().catch(() => "")) ||
-        (await control.innerText().catch(() => "")) ||
-        (await control.locator("xpath=..").innerText().catch(() => ""))
-      ).trim();
-      if (value && !/^(location|lokasi)$/i.test(value)) return value;
+    const finalUrl = this.page.url();
+    const finalBody = await this.page
+      .locator(SELECTORS.body)
+      .innerText()
+      .catch(() => "");
+    const finalDecision = detectPublishEvidence({
+      url: finalUrl,
+      bodyText: finalBody,
+    });
+    if (finalDecision.status === "PUBLISHED") {
+      return {
+        status: "PUBLISHED",
+        evidence: finalDecision.evidence,
+        tier: locationResult.tier,
+        label: selected,
+      };
     }
-    return "";
+
+    this.emit(
+      "log",
+      `${tag} Penerbitan tidak terkonfirmasi; status UNCONFIRMED. Jangan ulangi sebelum memeriksa daftar listing.`,
+      "warn",
+    );
+    return {
+      status: "UNCONFIRMED",
+      errorCode: "PUBLISH_UNCONFIRMED",
+      message: "Tidak ada bukti URL berubah atau teks sukses.",
+      tier: locationResult.tier,
+      label: selected,
+    };
   }
 
   async close() {

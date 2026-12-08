@@ -2,16 +2,15 @@ name: Build Installers (Windows & Linux)
 
 on:
   push:
-    branches:
-      - "**"
     tags:
       - "v*"
+  pull_request:
   workflow_dispatch:
     inputs:
       publish_release:
         description: "Publikasikan ke GitHub Releases?"
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -21,9 +20,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-windows:
-    name: Build Windows Installer (.exe)
-    runs-on: windows-latest
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -42,6 +41,27 @@ jobs:
 
       - name: Run unit tests
         run: npm test
+
+  build-windows:
+    name: Build Windows Installer (.exe)
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
       - name: Build Windows Installer (.exe dengan Chromium dibundel)
         run: npm run dist:win
@@ -71,6 +91,8 @@ jobs:
 
   build-linux:
     name: Build Linux Installer (.deb/.rpm)
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
@@ -90,9 +112,6 @@ jobs:
         run: npm ci
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-
-      - name: Run unit tests
-        run: npm test
 
       - name: Build Linux Installer (.deb/.rpm dengan Chromium dibundel)
         run: npm run dist:linux
@@ -116,6 +135,7 @@ jobs:
   release:
     name: Publish GitHub Release
     needs:
+      - test
       - build-windows
       - build-linux
     runs-on: ubuntu-latest

@@ -5,12 +5,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
     openBrowser: () => ipcRenderer.invoke('open-browser'),
     closeBrowser: () => ipcRenderer.invoke('close-browser'),
     startPost: (listing) => ipcRenderer.invoke('start-post', listing),
+    pausePost: () => ipcRenderer.invoke('pause-post'),
     cancelPost: () => ipcRenderer.invoke('cancel-post'),
-    continueAfterManualPublish: () => ipcRenderer.invoke('continue-after-manual-publish'),
     checkSession: () => ipcRenderer.invoke('check-session'),
     listCities: () => ipcRenderer.invoke('locations:list-cities'),
     listCityLocations: (city, kind) => ipcRenderer.invoke('locations:by-city', city, kind),
     searchLocations: (query) => ipcRenderer.invoke('locations:search', query),
+    getLatestRun: () => ipcRenderer.invoke('runs:latest'),
+    getResumableRun: () => ipcRenderer.invoke('runs:resumable'),
+    getRunCsv: (runId) => ipcRenderer.invoke('runs:csv', runId),
     onLocationDatabaseError: (callback) => {
         const listener = (_event, error) => callback(error);
         ipcRenderer.on('locations:error', listener);
@@ -35,24 +38,34 @@ contextBridge.exposeInMainWorld('electronAPI', {
         return () => ipcRenderer.removeListener('bot-login-status', listener);
     },
     onComplete: (callback) => {
-        const listener = () => callback();
+        const listener = (_event, data) => callback(data);
         ipcRenderer.on('bot-complete', listener);
         return () => ipcRenderer.removeListener('bot-complete', listener);
     },
     onCancelled: (callback) => {
-        const listener = () => callback();
+        const listener = (_event, data) => callback(data);
         ipcRenderer.on('bot-cancelled', listener);
         return () => ipcRenderer.removeListener('bot-cancelled', listener);
     },
-    onManualActionRequired: (callback) => {
+    onRunStarted: (callback) => {
         const listener = (_event, data) => callback(data);
-        ipcRenderer.on('bot-manual-action-required', listener);
-        return () => ipcRenderer.removeListener('bot-manual-action-required', listener);
+        ipcRenderer.on('bot-run-started', listener);
+        return () => ipcRenderer.removeListener('bot-run-started', listener);
     },
-    onManualLocationSelected: (callback) => {
+    onRunUpdate: (callback) => {
         const listener = (_event, data) => callback(data);
-        ipcRenderer.on('bot-manual-location-selected', listener);
-        return () => ipcRenderer.removeListener('bot-manual-location-selected', listener);
+        ipcRenderer.on('bot-run-update', listener);
+        return () => ipcRenderer.removeListener('bot-run-update', listener);
+    },
+    onBatchPaused: (callback) => {
+        const listener = (_event, data) => callback(data);
+        ipcRenderer.on('bot-batch-paused', listener);
+        return () => ipcRenderer.removeListener('bot-batch-paused', listener);
+    },
+    onScreenshot: (callback) => {
+        const listener = (_event, data) => callback(data);
+        ipcRenderer.on('bot-screenshot', listener);
+        return () => ipcRenderer.removeListener('bot-screenshot', listener);
     },
     onError: (callback) => {
         const listener = (_event, err) => callback(err);

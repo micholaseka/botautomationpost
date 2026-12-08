@@ -1,22 +1,42 @@
-import { app, BrowserWindow, ipcMain, safeStorage } from 'electron';
+import { app, BrowserWindow, ipcMain, safeStorage, dialog } from 'electron';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { AutomationService } from './services/automation.js';
-import { LocationDatabase } from './services/location-db.js';
+import { openLocationDatabase } from './services/location-db.js';
+import { RunLedger } from './services/run-ledger.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 let mainWindow = null;
 // Each Windows account gets an independent login session. In a packaged app
 // this resolves to AppData\Roaming\<app name>, not the installed application.
+const userDataDirectory = app.getPath('userData');
+
+let ledger = null;
+let ledgerError = '';
+try {
+    ledger = new RunLedger(path.join(userDataDirectory, 'runs.sqlite'));
+} catch (err) {
+    ledgerError = err instanceof Error ? err.message : String(err);
+}
+
 const automation = new AutomationService({
-    sessionDirectory: app.getPath('userData'),
-    safeStorage
+    sessionDirectory: userDataDirectory,
+    safeStorage,
+    ledger
 });
+
 const locationDbPath = app.isPackaged
     ? path.join(process.resourcesPath, 'locations.sqlite')
     : path.join(__dirname, '..', 'data', 'locations.sqlite');
-const locations = new LocationDatabase(locationDbPath);
+
+let locations = null;
+let locationDbError = '';
+try {
+    locations = openLocationDatabase(locationDbPath);
+} catch (err) {
+    locationDbError = err instanceof Error ? err.message : String(err);
+}
 
 function createWindow() {
     mainWindow = new BrowserWindow({
@@ -32,6 +52,13 @@ function createWindow() {
         }
     });
 
+    // The renderer is a local file. Never let it open a new window or navigate
+    // away; all Facebook traffic belongs to Playwright's own browser.
+    mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    mainWindow.webContents.on('will-navigate', (event, url) => {
+        if (url !== mainWindow.webContents.getURL()) event.preventDefault();
+    });
+
     mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
     mainWindow.on('closed', () => {
@@ -39,53 +66,52 @@ function createWindow() {
     });
 }
 
-automation.on('log', (msg, level = '') => {
+function sendToRenderer(channel, ...args) {
     if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('bot-log', msg, level);
+        mainWindow.webContents.send(channel, ...args);
     }
-});
+}
 
-automation.on('status', (data) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('bot-status', data);
-    }
-});
-
-automation.on('login_status', (data) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('bot-login-status', data);
-    }
-});
-
-automation.on('complete', () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('bot-complete');
-    }
-});
-
-automation.on('cancelled', () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('bot-cancelled');
-    }
-});
-
-automation.on('manual_action_required', (data) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('bot-manual-action-required', data);
-    }
-});
-
-automation.on('manual_location_selected', (data) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('bot-manual-location-selected', data);
-    }
-});
-
+automation.on('log', (msg, level = '') => sendToRenderer('bot-log', msg, level));
+automation.on('status', (data) => sendToRenderer('bot-status', data));
+automation.on('login_status', (data) => sendToRenderer('bot-login-status', data));
+automation.on('complete', (data) => sendToRenderer('bot-complete', data));
+automation.on('cancelled', (data) => sendToRenderer('bot-cancelled', data));
+automation.on('run_started', (data) => sendToRenderer('bot-run-started', data));
+automation.on('run_update', (data) => sendToRenderer('bot-run-update', data));
+automation.on('batch_paused', (data) => sendToRenderer('bot-batch-paused', data));
+automation.on('screenshot', (data) => sendToRenderer('bot-screenshot', data));
 automation.on('error', (err) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('bot-error', typeof err === 'string' ? err : (err.message || 'Unknown error'));
-    }
+    sendToRenderer('bot-error', typeof err === 'string' ? err : (err.message || 'Unknown error'));
 });
+
+function ensureStartPayload(payload) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        throw new Error('Payload listing tidak valid.');
+    }
+    if (!Array.isArray(payload.photos) || payload.photos.length === 0) {
+        throw new Error('Minimal sertakan 1 foto produk.');
+    }
+    if (payload.photos.length > 200) {
+        throw new Error('Jumlah foto melebihi batas 200 file.');
+    }
+    if (payload.photos.some((photo) => typeof photo !== 'string' || !photo.trim())) {
+        throw new Error('Path foto tidak valid.');
+    }
+    if (typeof payload.title !== 'string' || payload.title.trim().length > 200) {
+        throw new Error('Judul produk tidak valid atau lebih dari 200 karakter.');
+    }
+    if (typeof payload.description !== 'string' || payload.description.length > 10000) {
+        throw new Error('Deskripsi produk lebih dari 10000 karakter.');
+    }
+    if (Array.isArray(payload.locationTargets) && payload.locationTargets.length > 500) {
+        throw new Error('Jumlah lokasi melebihi batas 500 item.');
+    }
+    if (payload.resumeRunId !== undefined && !Number.isInteger(Number(payload.resumeRunId))) {
+        throw new Error('ID run untuk dilanjutkan tidak valid.');
+    }
+    return payload;
+}
 
 ipcMain.handle('open-browser', async () => {
     try {
@@ -107,8 +133,17 @@ ipcMain.handle('close-browser', async () => {
 
 ipcMain.handle('start-post', async (_event, listing) => {
     try {
-        const result = await automation.postBatch(listing);
+        const payload = ensureStartPayload(listing);
+        const result = await automation.postBatch(payload);
         return { success: true, ...result };
+    } catch (err) {
+        return { success: false, error: err.message };
+    }
+});
+
+ipcMain.handle('pause-post', async () => {
+    try {
+        return { success: true, paused: automation.pauseBatch() };
     } catch (err) {
         return { success: false, error: err.message };
     }
@@ -123,25 +158,15 @@ ipcMain.handle('cancel-post', async () => {
     }
 });
 
-ipcMain.handle('continue-after-manual-publish', async () => {
-    try {
-        const continued = automation.continueAfterManualPublish();
-        return { success: true, continued };
-    } catch (err) {
-        return { success: false, error: err.message };
-    }
-});
-
 function locationDatabaseError(operation, err) {
     const message = err instanceof Error ? err.message : String(err);
     const error = `Gagal ${operation} database lokasi: ${message}`;
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('locations:error', error);
-    }
+    sendToRenderer('locations:error', error);
     throw new Error(error);
 }
 
 ipcMain.handle('locations:list-cities', () => {
+    if (!locations) return locationDatabaseError('memuat kota dari', locationDbError);
     try {
         return locations.listCities();
     } catch (err) {
@@ -149,6 +174,7 @@ ipcMain.handle('locations:list-cities', () => {
     }
 });
 ipcMain.handle('locations:by-city', (_event, city, kind = 'location') => {
+    if (!locations) return locationDatabaseError('memuat pilihan lokasi dari', locationDbError);
     try {
         const databaseKind = kind === 'postal' ? 'postal_code' : 'location';
         return locations.byCity(city, 1000).filter((item) => item.kind === databaseKind);
@@ -157,10 +183,38 @@ ipcMain.handle('locations:by-city', (_event, city, kind = 'location') => {
     }
 });
 ipcMain.handle('locations:search', (_event, query) => {
+    if (!locations) return locationDatabaseError('mencari di', locationDbError);
     try {
         return locations.search(query);
     } catch (err) {
         return locationDatabaseError('mencari di', err);
+    }
+});
+
+ipcMain.handle('runs:latest', () => {
+    if (!ledger) return { error: ledgerError || 'Ledger run tidak tersedia.' };
+    try {
+        return ledger.getLatestRun();
+    } catch (err) {
+        return { error: err.message };
+    }
+});
+
+ipcMain.handle('runs:resumable', () => {
+    if (!ledger) return null;
+    try {
+        return ledger.findResumableRun();
+    } catch {
+        return null;
+    }
+});
+
+ipcMain.handle('runs:csv', (_event, runId) => {
+    if (!ledger) return '';
+    try {
+        return ledger.toCsv(runId);
+    } catch {
+        return '';
     }
 });
 
@@ -175,6 +229,19 @@ ipcMain.handle('check-session', async () => {
 
 app.whenReady().then(() => {
     createWindow();
+
+    if (locationDbError) {
+        dialog.showErrorBox(
+            'Database lokasi tidak dapat dibuka',
+            `${locationDbError}\n\nJalankan "npm run import:locations" dari root project.`
+        );
+    }
+    if (ledgerError) {
+        dialog.showErrorBox(
+            'Ledger run tidak dapat dibuka',
+            `Riwayat run tidak akan tercatat: ${ledgerError}`
+        );
+    }
 
     app.on('activate', () => {
         if (BrowserWindow.getAllWindows().length === 0) {
@@ -192,4 +259,9 @@ app.on('window-all-closed', async () => {
 
 app.on('before-quit', async () => {
     await automation.close();
+    try {
+        ledger?.close();
+    } catch {
+        /* Ledger may already be closed. */
+    }
 });

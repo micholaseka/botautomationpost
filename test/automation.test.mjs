@@ -1,93 +1,236 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { AutomationService } from "../desktop/services/automation.js";
+import { RunLedger } from "../desktop/services/run-ledger.js";
+import { UI_TEXT } from "../desktop/services/selectors.js";
 
-function service() {
-  return new AutomationService({ sessionDirectory: "/tmp/automation-test" });
+function service(options = {}) {
+  return new AutomationService({
+    sessionDirectory: "/tmp/automation-test",
+    ...options,
+  });
 }
 
-test("locationMatches accepts normalized exact and containing location labels", () => {
-  const automation = service();
+function publishButton() {
+  return {
+    click: async () => {},
+    isVisible: async () => true,
+  };
+}
 
-  assert.equal(automation.locationMatches("  Surabaya  ", "surabaya"), true);
-  assert.equal(automation.locationMatches("Surabaya, Jawa Timur", "Surabaya"), true);
-  assert.equal(automation.locationMatches("Malang", "Surabaya"), false);
-  assert.equal(automation.locationMatches("Surabaya, East Java, 60111", "60111"), true);
-  assert.equal(automation.locationMatches("Surabaya, 60111", "Malang, 60111"), true);
-  assert.equal(automation.locationMatches("JOMBANG, Jawa Timur", "JOMBANG"), true);
-  assert.equal(automation.locationMatches("61411 JOMBANG", "61411"), true);
+test("typeLocation types the exact SQL value and selects the ranked suggestion", async () => {
+  const automation = service();
+  let typed = "";
+  let clicks = 0;
+  const option = { innerText: async () => "Surabaya, East Java" };
+  const field = { inputValue: async () => typed };
+
+  automation.page = { locator: () => ({}) };
+  automation.findFirstVisible = async () => field;
+  automation.setMarketplaceText = async (_field, value) => {
+    typed = value;
+  };
+  automation.humanScrollTo = async () => {};
+  automation.humanMouseMove = async () => {};
+  automation.humanDelay = async () => {};
+  automation.collectLocationSuggestions = async () => [
+    { locator: { click: async () => { clicks += 1; } }, text: "Surabaya, East Java" },
+    { locator: { click: async () => { clicks += 1; } }, text: "Surabaya, Indonesia" },
+  ];
+  automation.pollUntil = async (getter) => getter();
+
+  const result = await automation.typeLocation("60111", "[1]", {
+    value: "60111",
+    kind: "postal_code",
+    city: "Surabaya",
+  });
+
+  assert.equal(typed, "60111");
+  assert.equal(result.status, "selected");
+  assert.equal(result.tier, 1);
+  assert.equal(result.label, "Surabaya, East Java");
+  assert.equal(clicks, 1);
 });
 
-test("autoPublish throws when publish confirmation times out", async () => {
+test("typeLocation skips when no suggestion passes the relevance gate", async () => {
   const automation = service();
-  let pollCount = 0;
-  automation.pollUntil = async (getter) => {
-    pollCount += 1;
-    if (pollCount === 1) return "Surabaya";
-    return getter();
-  };
+  automation.page = { locator: () => ({}) };
+  automation.findFirstVisible = async () => ({ inputValue: async () => "" });
+  automation.setMarketplaceText = async () => {};
+  automation.humanDelay = async () => {};
+  automation.collectLocationSuggestions = async () => [
+    { locator: { click: async () => { throw new Error("must not click"); } }, text: "Malang, East Java" },
+  ];
+  automation.pollUntil = async (getter) => getter();
+
+  const result = await automation.typeLocation("60111", "[1]", {
+    value: "60111",
+    kind: "postal_code",
+    city: "Surabaya",
+  });
+
+  assert.equal(result.status, "skipped");
+  assert.equal(result.reason, "NO_QUALIFIED_SUGGESTION");
+});
+
+test("autoPublish returns UNCONFIRMED instead of a false success", async () => {
+  const automation = service();
   automation.page = {
-    url: () => "https://example.test/marketplace/create/item",
+    url: () => "https://www.facebook.com/marketplace/create/item",
     locator: () => ({ innerText: async () => "" }),
   };
   automation.selectDeliveryPreferences = async () => {};
-  automation.findActionButton = async () => ({
-    click: async () => {},
-    isVisible: async () => true,
-  });
   automation.humanScrollTo = async () => {};
   automation.humanMouseMove = async () => {};
+  automation.findActionButton = async (pattern) =>
+    pattern === UI_TEXT.publishButton ? publishButton() : null;
+  automation.pollUntil = async (getter, { timeout } = {}) =>
+    timeout === 10000 ? publishButton() : getter();
 
-  await assert.rejects(
-    automation.autoPublish("[1]", "Surabaya"),
-    /Penerbitan tidak terkonfirmasi; tab tetap dibuka\./,
+  const result = await automation.autoPublish(
+    "[1]",
+    { value: "60111", kind: "postal_code", city: "Surabaya" },
+    { status: "selected", label: "Surabaya, East Java", tier: 1 },
   );
+
+  assert.equal(result.status, "UNCONFIRMED");
+  assert.equal(automation.publishAttempted, true);
 });
 
-test("selectDeliveryPreferences verifies every checkbox after clicking unchecked controls", async () => {
+test("autoPublish returns PUBLISHED only when the URL left create-item", async () => {
   const automation = service();
-  const checkboxes = [0, 1, 2].map(() => ({
-    checked: false,
-    isChecked: async function () {
-      return this.checked;
-    },
-    getAttribute: async () => "",
-    count: async () => 1,
-    nth: function () { return this; },
-    isVisible: async () => true,
-    click: async function () {
-      this.checked = true;
-    },
-  }));
-  let calls = 0;
-  let index = 0;
-  automation.page = { getByText: () => ({}) };
-  automation.findFirstVisible = async (locator) => {
-    calls += 1;
-    if (calls % 2 === 1) {
-      const checkbox = checkboxes[index];
-      return { locator: () => ({ locator: () => checkbox }) };
-    }
-    return checkboxes[index++];
+  automation.page = {
+    url: () => "https://www.facebook.com/marketplace/item/123",
+    locator: () => ({ innerText: async () => "" }),
   };
+  automation.selectDeliveryPreferences = async () => {};
   automation.humanScrollTo = async () => {};
-  automation.humanDelay = async () => {};
+  automation.humanMouseMove = async () => {};
+  automation.findActionButton = async (pattern) =>
+    pattern === UI_TEXT.publishButton ? publishButton() : null;
+  automation.pollUntil = async (getter, { timeout } = {}) =>
+    timeout === 10000 ? publishButton() : getter();
 
-  await automation.selectDeliveryPreferences("[1]");
-  assert.deepEqual(checkboxes.map(({ checked }) => checked), [true, true, true]);
+  const result = await automation.autoPublish(
+    "[1]",
+    { value: "60111", kind: "postal_code", city: "Surabaya" },
+    { status: "selected", label: "Surabaya, East Java", tier: 1 },
+  );
+
+  assert.equal(result.status, "PUBLISHED");
+  assert.equal(result.evidence, "url");
 });
 
-test("cancelBatch resolves pending manual action and marks cancellation", () => {
+test("cancelBatch marks cancellation without a manual action channel", () => {
   const automation = service();
   automation.running = true;
-  let resolved = false;
-  automation.manualAction = { resolve: () => { resolved = true; } };
 
   assert.equal(automation.cancelBatch(), true);
   assert.equal(automation.stopRequested, true);
-  assert.equal(resolved, true);
   assert.throws(
     () => automation.throwIfCancelled(),
     (error) => error.code === "BATCH_CANCELLED",
   );
+});
+
+test("postBatch pauses and requeues the active item when Facebook asks for login", async () => {
+  const databasePath = path.join(
+    os.tmpdir(),
+    `automation-pause-test-${process.pid}-${Date.now()}.sqlite`,
+  );
+  fs.rmSync(databasePath, { force: true });
+  const ledger = new RunLedger(databasePath);
+  const automation = service({ ledger });
+
+  automation.validatePayload = async () => ({
+    photoPaths: ["/tmp/photo-1.jpg", "/tmp/photo-2.jpg"],
+    locations: ["60111", "JALAN A"],
+    locationTargets: [
+      { value: "60111", kind: "postal_code", city: "SURABAYA" },
+      { value: "JALAN A", kind: "location", city: "SURABAYA" },
+    ],
+    title: "Sepatu",
+    price: "150000",
+    sku: "",
+    label: "",
+    brand: "",
+    category: "hobbies",
+    subcategory: "bicycles",
+    condition: "new",
+    description: "",
+    loops: 1,
+    maxPosts: 2,
+    locationCity: "SURABAYA",
+  });
+  automation.checkLoginStatus = async () => true;
+  automation.waitWithCancellation = async () => {};
+  automation.executeSinglePost = async () => {
+    const error = new Error("Facebook meminta verifikasi.");
+    error.code = "AUTH_REQUIRED";
+    throw error;
+  };
+
+  const result = await automation.postBatch({});
+
+  assert.equal(result.paused, true);
+  assert.equal(result.cancelled, false);
+  const run = ledger.getRun(result.runId);
+  assert.equal(run.status, "RUNNING");
+  const items = ledger.listItems(result.runId);
+  assert.equal(items[0].status, "QUEUED");
+  assert.equal(items[1].status, "QUEUED");
+  ledger.close();
+  fs.rmSync(databasePath, { force: true });
+});
+
+test("postBatch caps the plan and records every item in the ledger", async () => {
+  const databasePath = path.join(
+    os.tmpdir(),
+    `automation-ledger-test-${process.pid}-${Date.now()}.sqlite`,
+  );
+  fs.rmSync(databasePath, { force: true });
+  const ledger = new RunLedger(databasePath);
+  const automation = service({ ledger });
+
+  automation.validatePayload = async () => ({
+    photoPaths: ["/tmp/photo-1.jpg", "/tmp/photo-2.jpg", "/tmp/photo-3.jpg", "/tmp/photo-4.jpg"],
+    locations: ["60111", "JALAN A"],
+    locationTargets: [
+      { value: "60111", kind: "postal_code", city: "SURABAYA" },
+      { value: "JALAN A", kind: "location", city: "SURABAYA" },
+    ],
+    title: "Sepatu",
+    price: "150000",
+    sku: "",
+    label: "",
+    brand: "",
+    category: "hobbies",
+    subcategory: "bicycles",
+    condition: "new",
+    description: "",
+    loops: 3,
+    maxPosts: 4,
+    locationCity: "SURABAYA",
+  });
+  automation.checkLoginStatus = async () => true;
+  automation.waitWithCancellation = async () => {};
+  automation.executeSinglePost = async () => ({ status: "PUBLISHED", evidence: "url" });
+
+  const result = await automation.postBatch({});
+
+  assert.equal(result.cancelled, false);
+  assert.ok(result.runId);
+  const items = ledger.listItems(result.runId);
+  assert.equal(items.length, 4);
+  assert.deepEqual(
+    items.map(({ status }) => status),
+    ["PUBLISHED", "PUBLISHED", "PUBLISHED", "PUBLISHED"],
+  );
+  assert.deepEqual(result.summary.counts.PUBLISHED, 4);
+  assert.equal(result.summary.counts.total, 4);
+  ledger.close();
+  fs.rmSync(databasePath, { force: true });
 });
