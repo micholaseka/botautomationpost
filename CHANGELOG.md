@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.1 — 2026-12-09
 
 - `automation.js` dipecah menjadi `browser-session.js`, `listing-form.js`, `publisher.js`, dan `run-controller.js`; `AutomationService` tetap menjadi facade yang kompatibel.
 - Selector dan teks Marketplace dipusatkan di `selectors.js`; data kategori/kondisi memakai loader `marketplace-fields.js`.

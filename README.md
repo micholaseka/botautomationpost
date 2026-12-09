@@ -1,6 +1,6 @@
 # Marketplace AutoPost Bot
 
-Aplikasi desktop (Electron) untuk membantu menyiapkan dan memposting listing di Facebook Marketplace. Versi saat ini adalah **v3.0.0**.
+Aplikasi desktop (Electron) untuk membantu menyiapkan dan memposting listing di Facebook Marketplace. Versi saat ini adalah **v3.0.1**.
 
 Aplikasi berjalan di desktop, membuka browser Chromium terpisah untuk sesi Facebook, dan menyediakan data lokasi Indonesia (kota, provinsi, kode pos) dari database SQLite lokal.
 

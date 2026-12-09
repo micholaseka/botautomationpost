@@ -1,6 +1,6 @@
 {
   "name": "marketplace-autopost-bot-3",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Aplikasi desktop untuk membantu membuat listing Facebook Marketplace.",
   "main": "desktop/main.js",
   "type": "module",
