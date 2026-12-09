@@ -34,12 +34,16 @@ try {
 
 const settingsPath = path.join(userDataDirectory, 'settings.json');
 const DEFAULT_MAX_POSTS = 100;
+const DEFAULT_SHOW_BROWSER = true;
 function readSettings() {
     try {
         const value = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-        return { maxPosts: Math.min(1000, Math.max(1, Number.parseInt(value.maxPosts, 10) || DEFAULT_MAX_POSTS)) };
+        return {
+            maxPosts: Math.min(1000, Math.max(1, Number.parseInt(value.maxPosts, 10) || DEFAULT_MAX_POSTS)),
+            showBrowser: value.showBrowser !== false
+        };
     } catch {
-        return { maxPosts: DEFAULT_MAX_POSTS };
+        return { maxPosts: DEFAULT_MAX_POSTS, showBrowser: DEFAULT_SHOW_BROWSER };
     }
 }
 function writeSettings(settings) {
@@ -52,7 +56,8 @@ const automation = new AutomationService({
     sessionDirectory: userDataDirectory,
     safeStorage,
     ledger,
-    maxPostsPerRun: settings.maxPosts
+    maxPostsPerRun: settings.maxPosts,
+    showBrowser: settings.showBrowser
 });
 
 automation.on('security_status', (data) => sendToRenderer('security-status', data));
@@ -114,6 +119,7 @@ automation.on('cancelled', (data) => sendToRenderer('bot-cancelled', data));
 automation.on('run_started', (data) => sendToRenderer('bot-run-started', data));
 automation.on('run_update', (data) => sendToRenderer('bot-run-update', data));
 automation.on('batch_paused', (data) => sendToRenderer('bot-batch-paused', data));
+automation.on('browser_status', (data) => sendToRenderer('bot-browser-status', data));
 automation.on('screenshot', (data) => sendToRenderer('bot-screenshot', data));
 automation.on('error', (err) => {
     sendToRenderer('bot-error', typeof err === 'string' ? err : (err.message || 'Unknown error'));
@@ -260,6 +266,13 @@ ipcMain.handle('settings:set-max-posts', (_event, value) => {
     automation.maxPostsPerRun = maxPosts;
     writeSettings(settings);
     return { maxPosts };
+});
+ipcMain.handle('settings:set-show-browser', (_event, value) => {
+    const showBrowser = Boolean(value);
+    settings.showBrowser = showBrowser;
+    automation.showBrowser = showBrowser;
+    writeSettings(settings);
+    return { showBrowser };
 });
 
 ipcMain.handle('security:status', () => ({

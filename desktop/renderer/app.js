@@ -38,6 +38,7 @@ const els = {
   description: document.getElementById("description"),
   loops: document.getElementById("loops"),
   maxPosts: document.getElementById("maxPosts"),
+  showBrowser: document.getElementById("showBrowser"),
   logContainer: document.getElementById("logContainer"),
   statusBadge: document.getElementById("statusBadge"),
   statusDot: document.getElementById("statusDot"),
@@ -71,6 +72,12 @@ const api = window.electronAPI;
 
 api?.getSettings?.().then((settings) => {
   if (settings?.maxPosts && els.maxPosts) els.maxPosts.value = settings.maxPosts;
+  if (els.showBrowser && typeof settings?.showBrowser === "boolean") {
+    els.showBrowser.checked = settings.showBrowser;
+  }
+});
+api?.onBrowserStatus?.((status) => {
+  if (status?.message) appendLog(status.message, "info");
 });
 api?.getSecurityStatus?.().then((status) => {
   if (!status?.available) appendLog("SafeStorage tidak tersedia. Sesi login tidak akan disimpan.", "warn");
@@ -79,6 +86,7 @@ api?.onSecurityStatus?.((status) => {
   if (!status?.available) appendLog("SafeStorage tidak tersedia. Sesi login tidak akan disimpan.", "warn");
 });
 els.maxPosts?.addEventListener("change", () => api?.setMaxPosts?.(getMaxPosts()));
+els.showBrowser?.addEventListener("change", () => api?.setShowBrowser?.(els.showBrowser.checked));
 
 let MARKETPLACE_CATEGORY_TREE = {};
 let marketplaceFieldsReady = false;

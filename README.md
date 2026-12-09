@@ -71,6 +71,14 @@ Hanya test lokasi:
 npm run test:locations
 ```
 
+Coverage gate:
+
+```bash
+npm run coverage
+```
+
+Gate mewajibkan minimal 90% line coverage untuk `location-selector.js` dan `run-ledger.js`. `run-controller.js` berisi orkestrasi Playwright; jalur keamanannya diuji oleh `test/run-lifecycle.test.mjs` tanpa browser nyata, sehingga line coverage-nya tidak digate 90% (pengecualian tertulis).
+
 ## Build
 
 ```bash
@@ -105,18 +113,25 @@ desktop/
     app.js                 Logika UI dan pemanggilan IPC
     styles.css             Gaya antarmuka
   services/
-    automation.js          Otomasi browser Playwright: sesi, login, alur posting
+    automation.js          Facade publik AutomationService (kompatibel dengan main.js)
+    browser-session.js     Browser, context, page, login, sesi, dan penutupan aman
+    listing-form.js        Foto, judul, harga, SKU, label, brand, kategori, kondisi, deskripsi
+    location-selector.js   Ranking dan verifikasi lokasi (murni, tanpa browser)
+    listing-utils.js       Parsing harga, spintax, batas posting, estimasi run
+    marketplace-fields.js  Loader bersama kategori dan kondisi Marketplace
+    publisher.js           Delivery, klik publish, bukti publish, cek listing
+    run-controller.js      Plan, retry, pause, stop, resume, ledger, summary
     location-db.js         Akses baca database lokasi (node:sqlite)
-    location-selector.js   Ranking saran lokasi (murni, tanpa browser)
-    listing-utils.js       Parsing harga, batas posting, estimasi run
     publish-verifier.js    Aturan bukti publish (PUBLISHED vs UNCONFIRMED)
     run-ledger.js          Ledger run di runs.sqlite (userData)
-    selectors.js           Registry selector UI Facebook
+    selectors.js           Registry selector dan teks UI Facebook
 scripts/
   import-locations.mjs     Import CSV lokasi ke SQLite
   prepare-chromium.mjs     Unduh/siapkan Chromium untuk dibundel
 test/
   automation.test.mjs      Test service automation
+  run-lifecycle.test.mjs   Test crash boundary, listing check, retry, summary
+  service-modules.test.mjs Test pemisahan modul dan kebijakan fokus Chromium
   location-db.test.mjs     Test database lokasi
   location-selector.test.mjs
   listing-utils.test.mjs
@@ -149,6 +164,25 @@ Mulai versi ini, alur posting berjalan penuh otomatis setelah tombol **Mulai Pos
 - Panel Monitor menampilkan hitungan status, tabel per lokasi, log, tangkapan layar terakhir, dan ekspor CSV/JSON.
 
 Daftar kata prioritas lokasi dapat diubah di `config/location-priority.json` tanpa mengubah kode. UI tidak menyediakan input untuk kata prioritas tersebut.
+
+## Chromium visible dan fokus jendela
+
+Chromium selalu berjalan dengan `headless: false` agar login manual, checkpoint, dan captcha tetap terlihat. Pengaturan **Tampilkan Chromium saat sesi dimulai** aktif secara default.
+
+- Saat sesi dimulai, Chromium boleh tampil dan mengambil fokus satu kali.
+- Setelah sesi berjalan, pengisian field, scroll, klik, navigasi, dan publish tidak memanggil `window.focus()`, `bringToFront`, atau `BrowserWindow.focus()`.
+- Tab formulir dipakai ulang. Bot tidak membuka tab baru di tengah batch karena tab baru dapat membawa Chromium ke depan.
+- Jika pengaturan dimatikan, Chromium tetap visible tetapi jendelanya dimulai minimized. Mode ini bukan headless.
+- Pengguna tetap dapat memilih jendela Chromium secara manual.
+- Menutup Chromium atau tab kerja menghentikan run dengan status `FAILED` dan kode `BROWSER_CLOSED`. Jika publish sudah diklik, item aktif dicatat `UNCONFIRMED` dengan `CRASH_DURING_PUBLISH`.
+
+Status item penting:
+
+- `PUBLISHED` — bukti publish standar atau listing ditemukan di halaman listing akun.
+- `SKIPPED` — lokasi tidak lolos gerbang relevansi/tier.
+- `FAILED` — form gagal sebelum publish atau browser ditutup sebelum publish.
+- `UNCONFIRMED` — publish sudah diklik tetapi belum ada bukti; jangan ulangi sebelum memeriksa daftar listing.
+- `UI_CHANGED` — tiga kegagalan form beruntun; batch dihentikan agar tidak melanjutkan secara tidak aman.
 
 ## Troubleshooting
 

@@ -56,7 +56,31 @@ export const SELECTORS = {
   checkbox: "input[type='checkbox'], [role='checkbox']",
   checkboxContainer:
     "xpath=ancestor::*[.//input[@type='checkbox'] or .//*[@role='checkbox']][1]",
+  exactOptionRoles: [
+    '[role="option"]',
+    '[role="menuitem"]',
+    '[role="button"]',
+    '[role="menuitemradio"]',
+    '[role="radio"]',
+  ].join(", "),
+  optionChoice: '[role="menuitem"], [role="button"]',
+  editableControl: 'input, textarea, [contenteditable="true"]',
+  dialogEditable:
+    '[role="dialog"] input, [role="listbox"] input, [role="dialog"] [contenteditable="true"]',
+  fieldContainer:
+    "xpath=ancestor::*[.//*[@role='button' or @role='combobox' or self::input]][1]",
+  fieldNestedControl: '[role="button"], [role="combobox"], input',
+  fieldParentControl:
+    "xpath=ancestor-or-self::*[@role='button' or @role='combobox'][1]",
+  fieldNearbyControl:
+    "xpath=following::*[@role='button' or @role='combobox'][1]",
 };
+
+// Marketplace labels are duplicated in Indonesian and English because the UI
+// language can change during a session. Keep them in one place.
+export function marketplaceLabelButton(label) {
+  return `[role="button"]:has-text("${label}"), [role="combobox"]:has-text("${label}")`;
+}
 
 export const UI_TEXT = {
   nextButton: /^(berikutnya|next)$/i,
@@ -67,6 +91,11 @@ export const UI_TEXT = {
     ["Pengantaran sampai rumah", "Door dropoff"],
   ],
   skipAiLabel: ["Jangan tampilkan label AI", "Don't show AI label"],
+  aiLabelTexts: ["Beri label AI", "Label AI", "AI label", "Add AI label"],
+  categoryFieldLabels: ["Category", "Kategori", "Pilih category", "Pilih kategori"],
+  conditionFieldLabels: ["Condition", "Kondisi", "Pilih condition", "Pilih kondisi"],
+  labelFieldLabels: ["Label", "Label produk", "Tag", "Tag produk"],
+  brandFieldLabels: ["Brand", "Merek", "Pilih Brand", "Pilih Merek"],
   locationFieldLabels: ["Location", "Lokasi"],
   // Markers that prove the account listings page actually rendered. They are
   // required before a missing title can be treated as "listing absent".

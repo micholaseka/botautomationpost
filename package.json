@@ -11,7 +11,7 @@
     "import:locations": "node scripts/import-locations.mjs",
     "test:locations": "node --test test/location-db.test.mjs",
     "coverage": "node --test --experimental-test-coverage test/ > coverage.txt && cat coverage.txt && node scripts/check-coverage.mjs",
-    "lint": "node --check desktop/main.js && node --check desktop/services/automation.js",
+    "lint": "node --check desktop/main.js && node --check desktop/preload.cjs && node --check desktop/renderer/app.js && node --check desktop/services/automation.js && node --check desktop/services/browser-session.js && node --check desktop/services/listing-form.js && node --check desktop/services/location-selector.js && node --check desktop/services/marketplace-fields.js && node --check desktop/services/publisher.js && node --check desktop/services/run-controller.js && node --check desktop/services/run-ledger.js && node --check desktop/services/selectors.js",
     "build": "npm run import:locations && electron-builder --publish never",
     "dist:win": "npm run prepare:chromium && npm run import:locations && electron-builder --win nsis --x64 --publish never",
     "dist:linux": "npm run prepare:chromium && npm run import:locations && electron-builder --linux deb rpm --x64 --publish never"

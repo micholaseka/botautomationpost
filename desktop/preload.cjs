@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getMarketplaceFields: () => ipcRenderer.invoke('marketplace-fields'),
     getSettings: () => ipcRenderer.invoke('settings:get'),
     setMaxPosts: (value) => ipcRenderer.invoke('settings:set-max-posts', value),
+    setShowBrowser: (value) => ipcRenderer.invoke('settings:set-show-browser', value),
     getSecurityStatus: () => ipcRenderer.invoke('security:status'),
     onLocationDatabaseError: (callback) => {
         const listener = (_event, error) => callback(error);
@@ -65,6 +66,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
         const listener = (_event, data) => callback(data);
         ipcRenderer.on('bot-batch-paused', listener);
         return () => ipcRenderer.removeListener('bot-batch-paused', listener);
+    },
+    onBrowserStatus: (callback) => {
+        const listener = (_event, data) => callback(data);
+        ipcRenderer.on('bot-browser-status', listener);
+        return () => ipcRenderer.removeListener('bot-browser-status', listener);
     },
     onScreenshot: (callback) => {
         const listener = (_event, data) => callback(data);

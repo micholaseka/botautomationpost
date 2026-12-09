@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `automation.js` dipecah menjadi `browser-session.js`, `listing-form.js`, `publisher.js`, dan `run-controller.js`; `AutomationService` tetap menjadi facade yang kompatibel.
+- Selector dan teks Marketplace dipusatkan di `selectors.js`; data kategori/kondisi memakai loader `marketplace-fields.js`.
+- Test lifecycle baru mencakup crash sebelum/sesudah publish, listing `found`/`absent`/`unknown`, retry maksimal satu kali, `UI_CHANGED`, dan invariant summary.
+- Chromium tetap visible tetapi tidak mengambil fokus setelah sesi dimulai. Pengaturan **Tampilkan Chromium saat sesi dimulai** aktif secara default; jika dimatikan, jendela dimulai minimized (bukan headless).
+- Menutup Chromium saat run berjalan menghasilkan status gagal yang jelas (`BROWSER_CLOSED`), dan item setelah klik publish dicatat `UNCONFIRMED` dengan `CRASH_DURING_PUBLISH`.
 - Validasi foto sekarang memeriksa path, ekstensi, ukuran, file kosong, dan akses baca.
 - Pengaturan batas posting tersimpan di direktori userData.
 - SafeStorage yang tidak tersedia memberi peringatan dan tidak menulis sesi plaintext.

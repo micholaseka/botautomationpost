@@ -83,6 +83,25 @@ export function parsePriceInput(value) {
   return String(negative ? -number : number);
 }
 
+export function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Resolve {opsi1|opsi2|opsi3} spintax by repeatedly choosing one branch.
+export function parseSpintax(text) {
+  if (!text) return "";
+  let result = String(text);
+  const regex = /\{([^{}]+)\}/;
+  let match;
+  while ((match = regex.exec(result)) !== null) {
+    const choices = match[1].split("|");
+    const chosen = choices[Math.floor(Math.random() * choices.length)];
+    result =
+      result.slice(0, match.index) + chosen + result.slice(match.index + match[0].length);
+  }
+  return result;
+}
+
 export function estimateRunMinutes(totalPostings) {
   const total = Math.max(0, Number.parseInt(totalPostings, 10) || 0);
   if (!total) return 0;
