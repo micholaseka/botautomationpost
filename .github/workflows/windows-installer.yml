@@ -1,0 +1,63 @@
+name: Windows Installer
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows Installer (.exe)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build Windows Installer with bundled Chromium
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Verify installer files
+        shell: pwsh
+        run: |
+          $installers = Get-ChildItem -Path dist/*.exe
+          if (-not $installers) {
+            Write-Error "Gagal: File installer .exe tidak ditemukan di folder dist/"
+            exit 1
+          }
+          $installers | ForEach-Object {
+            $sizeMB = [math]::Round($_.Length / 1MB, 2)
+            Write-Host "Installer siap: $($_.Name) ($sizeMB MB)"
+          }
+
+      - name: Upload Windows installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketplaceAutoPostBot-Windows-Installer
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
