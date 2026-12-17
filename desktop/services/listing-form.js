@@ -465,7 +465,12 @@ export class ListingForm extends EventEmitter {
         const labelledControl = await this.findFirstVisible(
           this.page.getByLabel(label, { exact: false }),
         );
-        if (labelledControl) return labelledControl;
+        if (
+          labelledControl &&
+          !(await this.isToggleControl(labelledControl))
+        ) {
+          return labelledControl;
+        }
 
         const labelNode = await this.findFirstVisible(
           this.page.getByText(label, { exact: true }),
@@ -478,7 +483,9 @@ export class ListingForm extends EventEmitter {
         const nestedControl = await this.findFirstVisible(
           fieldContainer.locator(SELECTORS.fieldNestedControl),
         );
-        if (nestedControl) return nestedControl;
+        if (nestedControl && !(await this.isToggleControl(nestedControl))) {
+          return nestedControl;
+        }
 
         const parentControl = await this.findFirstVisible(
           labelNode.locator(
@@ -556,28 +563,86 @@ export class ListingForm extends EventEmitter {
   }
 
   async skipAiLabel(tag) {
-    const labels = UI_TEXT.aiLabelTexts;
-    for (const text of labels) {
-      const node = await this.findFirstVisible(this.page.getByText(text, { exact: false }));
-      if (!node) continue;
-      const container = node.locator(SELECTORS.checkboxContainer);
-      const checkbox = await this.findFirstVisible(container.locator(SELECTORS.checkbox));
-      if (!checkbox) continue;
-      const checked = (await checkbox.isChecked().catch(() => false)) ||
-        (await checkbox.getAttribute("aria-checked").catch(() => "")) === "true";
-      if (!checked) return;
-      await checkbox.click().catch(async () => node.click());
-      const stillChecked = (await checkbox.isChecked().catch(() => false)) ||
-        (await checkbox.getAttribute("aria-checked").catch(() => "")) === "true";
-      if (stillChecked) {
-        await node.click().catch(() => {});
+    let node = null;
+    let checkbox = await this.findFirstVisible(
+      this.page.locator(SELECTORS.aiLabelSwitch),
+    );
+    if (!checkbox) {
+      for (const text of UI_TEXT.aiLabelTexts) {
+        node = await this.findFirstVisible(
+          this.page.getByText(text, { exact: false }),
+        );
+        if (!node) continue;
+        const container = node.locator(SELECTORS.checkboxContainer);
+        checkbox =
+          (await this.findFirstVisible(
+            container.locator(SELECTORS.checkbox),
+          )) ||
+          (await this.findFirstVisible(
+            container.locator(SELECTORS.aiLabelSwitch),
+          ));
+        if (checkbox) break;
       }
-      this.emit("log", `${tag} Opsi label AI dimatikan.`, "info");
-      return;
     }
+    if (!checkbox) return;
+
+    const readChecked = async () =>
+      (await (checkbox.isChecked
+        ? checkbox.isChecked().catch(() => false)
+        : false)) ||
+      (await (checkbox.getAttribute
+        ? checkbox.getAttribute("aria-checked").catch(() => "")
+        : "")) === "true";
+
+    // Jangan pernah mengeklik switch saat kondisinya sudah tidak aktif; klik
+    // hanya untuk mematikan kalau pengguna/Facebook sempat menyalakannya.
+    if (!(await readChecked())) return;
+
+    await checkbox
+      .click()
+      .catch(async () => (node?.click ? node.click().catch(() => {}) : null));
+    if (await readChecked()) {
+      await (node?.click ? node.click().catch(() => {}) : null);
+    }
+    this.emit("log", `${tag} Opsi label AI dimatikan.`, "info");
+  }
+
+  // Bagian SKU, label produk, dan merek baru dirender setelah tautan
+  // "Detail selengkapnya" dibuka. Jangan klik lagi kalau sudah terbuka.
+  async expandMoreDetails(tag) {
+    const labelField = await this.findFirstVisible(
+      this.page.locator(SELECTORS.label),
+    );
+    if (labelField) return true;
+
+    const toggle = await this.findFirstVisible(
+      this.page.locator(SELECTORS.moreDetailsButton),
+    );
+    if (!toggle) return false;
+
+    this.emit("log", `${tag} Membuka bagian Detail selengkapnya.`, "info");
+    await this.humanScrollTo(toggle);
+    await this.humanMouseMove(toggle);
+    await toggle.click();
+    const opened = await this.pollUntil(
+      async () =>
+        (await this.findFirstVisible(this.page.locator(SELECTORS.label)))
+          ? true
+          : null,
+      { timeout: 2500, interval: 50 },
+    );
+    if (!opened) {
+      this.emit(
+        "log",
+        `${tag} Bagian Detail selengkapnya belum menampilkan kolom label. Lanjutkan pemeriksaan formulir.`,
+        "warn",
+      );
+    }
+    return Boolean(opened);
   }
 
   async fillLabel(label, tag) {
+    await this.expandMoreDetails(tag);
     await this.skipAiLabel(tag);
     await this.fillMarketplaceTextField(label, tag, {
       fieldName: "label",
@@ -604,6 +669,14 @@ export class ListingForm extends EventEmitter {
     this.emit("log", `${tag} Mengisi ${fieldName}: "${value}"`, "info");
 
     let input = await this.findFirstVisible(this.page.locator(selectors));
+    if (input && (await this.isToggleControl(input))) {
+      this.emit(
+        "log",
+        `${tag} Kolom ${fieldName} menunjuk kontrol toggle, bukan kolom teks. Dilewati agar opsi lain tidak berubah.`,
+        "warn",
+      );
+      return;
+    }
     let openedControl = null;
     if (!input) {
       const control = await this.findMarketplaceFieldControl(
@@ -615,6 +688,14 @@ export class ListingForm extends EventEmitter {
         this.emit(
           "log",
           `${tag} Kolom ${fieldName} tidak tersedia pada kategori ini. Lewati isian dan lanjutkan ke formulir.`,
+          "warn",
+        );
+        return;
+      }
+      if (await this.isToggleControl(control)) {
+        this.emit(
+          "log",
+          `${tag} Kontrol ${fieldName} adalah toggle, bukan kolom teks. Dilewati agar opsi lain tidak berubah.`,
           "warn",
         );
         return;
@@ -644,6 +725,9 @@ export class ListingForm extends EventEmitter {
 
     try {
       if (input) {
+        if (await this.isToggleControl(input)) {
+          throw new Error("kontrol toggle bukan kolom teks");
+        }
         await this.setMarketplaceText(input, value);
       } else if (openedControl) {
         // Beberapa versi Marketplace membuka daftar pilihan tanpa input pencarian.
@@ -681,6 +765,26 @@ export class ListingForm extends EventEmitter {
         "warn",
       );
     }
+  }
+
+  async isToggleControl(locator) {
+    if (!locator) return false;
+    const tagName =
+      typeof locator.evaluate === "function"
+        ? await locator
+            .evaluate((element) => element.tagName.toLowerCase())
+            .catch(() => "")
+        : "";
+    const getAttribute = async (name) =>
+      typeof locator.getAttribute === "function"
+        ? await locator.getAttribute(name).catch(() => null)
+        : null;
+    const type = String((await getAttribute("type")) || "").toLowerCase();
+    const role = String((await getAttribute("role")) || "").toLowerCase();
+    return (
+      (tagName === "input" && ["checkbox", "radio"].includes(type)) ||
+      ["checkbox", "switch", "radio"].includes(role)
+    );
   }
 
   async setMarketplaceText(field, value) {

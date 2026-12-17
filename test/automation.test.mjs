@@ -78,6 +78,107 @@ test("fillLabel fills the label field and presses Enter to commit it", async () 
   assert.equal(optionLookupCalled, false);
 });
 
+test("fillLabel never clicks a toggle control such as the AI label switch", async () => {
+  const automation = service();
+  const logs = [];
+  const pressedKeys = [];
+  let clicks = 0;
+  const toggle = {
+    evaluate: async () => "input",
+    getAttribute: async (name) => {
+      if (name === "type") return "checkbox";
+      if (name === "role") return "switch";
+      if (name === "aria-checked") return "false";
+      return null;
+    },
+    isChecked: async () => false,
+    click: async () => {
+      clicks += 1;
+    },
+  };
+  automation.page = {
+    locator: () => ({}),
+    getByText: () => ({}),
+    keyboard: {
+      press: async (key) => pressedKeys.push(key),
+      type: async () => {},
+    },
+  };
+  automation.on("log", (message) => logs.push(message));
+  automation.findFirstVisible = async () => toggle;
+  automation.humanScrollTo = async () => {};
+  automation.humanMouseMove = async () => {};
+
+  await automation.fillLabel("Sepatu Ori", "[1]");
+
+  assert.equal(clicks, 0);
+  assert.deepEqual(pressedKeys, []);
+  assert.ok(logs.some((message) => message.includes("kontrol toggle")));
+});
+
+test("skipAiLabel leaves the AI label switch untouched when it is unchecked", async () => {
+  const automation = service();
+  let clicks = 0;
+  const toggle = {
+    isChecked: async () => false,
+    getAttribute: async () => "false",
+    click: async () => {
+      clicks += 1;
+    },
+  };
+  automation.page = { locator: () => ({}), getByText: () => ({}) };
+  automation.findFirstVisible = async () => toggle;
+
+  await automation.skipAiLabel("[1]");
+
+  assert.equal(clicks, 0);
+});
+
+test("skipAiLabel turns the AI label switch off when it is checked", async () => {
+  const automation = service();
+  let checked = true;
+  let clicks = 0;
+  const toggle = {
+    isChecked: async () => checked,
+    getAttribute: async () => String(checked),
+    click: async () => {
+      clicks += 1;
+      checked = false;
+    },
+  };
+  automation.page = { locator: () => ({}), getByText: () => ({}) };
+  automation.findFirstVisible = async () => toggle;
+
+  await automation.skipAiLabel("[1]");
+
+  assert.equal(clicks, 1);
+  assert.equal(checked, false);
+});
+
+test("expandMoreDetails opens Detail selengkapnya when the label field is hidden", async () => {
+  const automation = service();
+  const events = [];
+  const toggle = {
+    click: async () => events.push("click"),
+  };
+  const labelField = {};
+  let lookups = 0;
+  automation.page = { locator: () => ({}) };
+  automation.humanScrollTo = async () => {};
+  automation.humanMouseMove = async () => {};
+  automation.findFirstVisible = async () => {
+    lookups += 1;
+    if (lookups === 1) return null;
+    if (lookups === 2) return toggle;
+    return labelField;
+  };
+
+  const opened = await automation.expandMoreDetails("[1]");
+
+  assert.equal(opened, true);
+  assert.deepEqual(events, ["click"]);
+});
+
 test("typeLocation types the exact SQL value and selects the ranked suggestion", async () => {
   const automation = service();
   let typed = "";

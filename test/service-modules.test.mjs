@@ -62,9 +62,16 @@ test("selector registry covers every moved marketplace control", () => {
     "optionChoice",
     "exactOptionRoles",
     "checkbox",
+    "moreDetailsButton",
+    "aiLabelSwitch",
   ]) {
     assert.ok(SELECTORS[key], `missing selector: ${key}`);
   }
+  assert.match(SELECTORS.label, /label:has-text\("Label"\) textarea/);
+  assert.doesNotMatch(SELECTORS.label, /(?:^|,)\s*input\[aria-label\*="Label"/);
+  assert.match(SELECTORS.aiLabelSwitch, /role="switch"/);
+  assert.ok(UI_TEXT.aiLabelTexts.includes("Tambahkan label AI"));
+  assert.ok(UI_TEXT.moreDetailsLabels.includes("Detail selengkapnya"));
   assert.ok(UI_TEXT.categoryFieldLabels.includes("Kategori"));
   assert.ok(UI_TEXT.categoryFieldLabels.includes("Category"));
   assert.ok(UI_TEXT.deliveryLabels.length > 0);

@@ -1,7 +1,7 @@
 // Central selector registry. Update this file when Facebook changes its UI.
-// Last verified against the Facebook Marketplace create-item form: 2026-12-08.
+// Last verified against the Facebook Marketplace create-item form: 2026-12-17.
 
-export const SELECTOR_LAST_VERIFIED = "2026-12-08";
+export const SELECTOR_LAST_VERIFIED = "2026-12-17";
 
 export const SELECTORS = {
   photoInput: 'input[type="file"]',
@@ -20,12 +20,18 @@ export const SELECTORS = {
     '[role="dialog"] input, [role="listbox"] input, input[aria-label="Search"], input[aria-label="Cari"]',
   sku:
     'input[aria-label="SKU"], input[aria-label="Sku"], label:has-text("SKU") input, input[aria-label="Kode"]',
+  // Kolom Label produk adalah textarea di dalam <label>; switch AI juga punya
+  // aria-label mengandung "Label", jadi input toggle harus dikecualikan.
   label:
-    'input[aria-label*="Label" i], input[aria-label*="Tag" i], input[placeholder*="Label" i], input[placeholder*="Tag" i], input[name*="label" i], input[name*="tag" i], [role="combobox"][aria-label*="Label" i], [role="combobox"][aria-label*="Tag" i], label:has-text("Label") input, label:has-text("Tag") input, [contenteditable="true"][aria-label*="Label" i]',
+    'label:has-text("Label") textarea, label:has-text("Tag") textarea, textarea[aria-label*="Label" i], textarea[aria-label*="Tag" i], textarea[placeholder*="Label" i], textarea[placeholder*="Tag" i], input:not([type="checkbox"]):not([type="radio"]):not([role="switch"])[aria-label*="Label" i], input:not([type="checkbox"]):not([type="radio"]):not([role="switch"])[aria-label*="Tag" i], input:not([type="checkbox"]):not([type="radio"]):not([role="switch"])[placeholder*="Label" i], input:not([type="checkbox"]):not([type="radio"]):not([role="switch"])[placeholder*="Tag" i], input:not([type="checkbox"]):not([type="radio"]):not([role="switch"])[name*="label" i], input:not([type="checkbox"]):not([type="radio"]):not([role="switch"])[name*="tag" i], [role="combobox"][aria-label*="Label" i], [role="combobox"][aria-label*="Tag" i], label:has-text("Label") input:not([type="checkbox"]):not([type="radio"]):not([role="switch"]), label:has-text("Tag") input:not([type="checkbox"]):not([type="radio"]):not([role="switch"]), label:has-text("Label") [contenteditable="true"], [contenteditable="true"][aria-label*="Label" i], [contenteditable="true"][aria-label*="Tag" i]',
   brand:
     'input[aria-label*="Brand" i], input[aria-label*="Merek" i], input[placeholder*="Brand" i], input[placeholder*="Merek" i], input[name*="brand" i], input[name*="merek" i], [role="combobox"][aria-label*="Brand" i], [role="combobox"][aria-label*="Merek" i], label:has-text("Brand") input, label:has-text("Merek") input, [contenteditable="true"][aria-label*="Brand" i], [contenteditable="true"][aria-label*="Merek" i]',
   description:
-    'textarea[aria-label="Description"], textarea[aria-label="Deskripsi"], label:has-text("Description") textarea, label:has-text("Deskripsi") textarea, textarea',
+    'textarea[aria-label="Description"], textarea[aria-label="Deskripsi"], textarea[aria-label*="Keterangan" i], label:has-text("Keterangan") textarea, label:has-text("Description") textarea, label:has-text("Deskripsi") textarea, textarea',
+  moreDetailsButton:
+    '[role="button"][aria-expanded="false"]:has-text("Detail selengkapnya"), [role="button"][aria-expanded="false"]:has-text("More details")',
+  aiLabelSwitch:
+    '[role="switch"][aria-label*="Label AI" i], [role="switch"][aria-label*="AI label" i], input[type="checkbox"][aria-label*="Label AI" i], input[type="checkbox"][aria-label*="AI label" i]',
   locationInput: [
     'input[aria-label="Location"]',
     'input[aria-label="Lokasi"]',
@@ -91,7 +97,14 @@ export const UI_TEXT = {
     ["Pengantaran sampai rumah", "Door dropoff"],
   ],
   skipAiLabel: ["Jangan tampilkan label AI", "Don't show AI label"],
-  aiLabelTexts: ["Beri label AI", "Label AI", "AI label", "Add AI label"],
+  aiLabelTexts: [
+    "Tambahkan label AI",
+    "Beri label AI",
+    "Label AI",
+    "AI label",
+    "Add AI label",
+  ],
+  moreDetailsLabels: ["Detail selengkapnya", "More details"],
   categoryFieldLabels: ["Category", "Kategori", "Pilih category", "Pilih kategori"],
   conditionFieldLabels: ["Condition", "Kondisi", "Pilih condition", "Pilih kondisi"],
   labelFieldLabels: ["Label", "Label produk", "Tag", "Tag produk"],

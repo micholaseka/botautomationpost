@@ -7,6 +7,7 @@
 - Judul listing dibatasi maksimal 99 karakter.
 - Input harga menampilkan pemisah ribuan titik otomatis (misalnya `1.500.000`).
 - Kolom Label Marketplace diisi lalu dikonfirmasi dengan tombol Enter agar label tersimpan dan terdeteksi.
+- Bagian "Detail selengkapnya" dibuka otomatis; selector label mengarah ke textarea "Label produk" dan tidak lagi menyentuh switch label AI.
 - Tampilan aplikasi memakai panel samping: Listing, Edit DB, Monitor Run, dan Log.
 - Workflow release otomatis membuat GitHub Release dengan tag `v3.0.2` saat push ke `main`.
 

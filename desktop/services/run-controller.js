@@ -766,6 +766,8 @@ export class RunController extends BrowserSession {
     await this.humanDelay(150, 300);
     await this.selectCondition(item.condition, tag);
     await this.humanDelay(100, 250);
+    await this.expandMoreDetails(tag);
+    await this.humanDelay(100, 200);
     await this.fillSku(item.sku, tag);
     await this.humanDelay(100, 200);
     await this.fillLabel(item.label, tag);
