@@ -110,6 +110,50 @@ const els = {
   screenshotImage: document.getElementById("screenshotImage"),
 };
 
+const panelTabs = Array.from(document.querySelectorAll("[data-panel-tab]"));
+
+function activateWorkspacePanel(name, { focusTab = false } = {}) {
+  const tabs = document.querySelectorAll("[data-panel-tab]");
+  const panels = document.querySelectorAll("[data-panel-view]");
+  const exists = Array.from(tabs).some((tab) => tab.dataset.panelTab === name);
+  if (!exists) return;
+  for (const tab of tabs) {
+    const active = tab.dataset.panelTab === name;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    if (active && focusTab) tab.focus();
+  }
+  for (const panel of panels) {
+    const active = panel.dataset.panelView === name;
+    panel.classList.toggle("active", active);
+    panel.hidden = !active;
+  }
+  if (name === "log") {
+    els.logContainer.scrollTop = els.logContainer.scrollHeight;
+  }
+}
+
+panelTabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => {
+    activateWorkspacePanel(tab.dataset.panelTab);
+  });
+  tab.addEventListener("keydown", (event) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    let nextIndex = index;
+    if (event.key === "ArrowDown") nextIndex = (index + 1) % panelTabs.length;
+    if (event.key === "ArrowUp") {
+      nextIndex = (index - 1 + panelTabs.length) % panelTabs.length;
+    }
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = panelTabs.length - 1;
+    activateWorkspacePanel(panelTabs[nextIndex].dataset.panelTab, {
+      focusTab: true,
+    });
+  });
+});
+
 const api = window.electronAPI;
 const alarmAudio = new Audio();
 alarmAudio.loop = true;
@@ -1276,6 +1320,7 @@ function clearManualAlarm() {
 }
 
 function showManualAlarm(data) {
+  activateWorkspacePanel("listing");
   state.alarmEventActive = true;
   state.alarmMuted = false;
   const target = data?.target?.value || "-";

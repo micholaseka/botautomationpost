@@ -32,8 +32,43 @@
         </header>
 
         <main class="main-content">
-            <div class="content-grid">
-                <section class="form-section">
+            <div class="workspace">
+                <aside class="side-panel" aria-label="Navigasi panel">
+                    <div class="side-panel-heading">
+                        <span class="eyebrow">WORKSPACE</span>
+                        <strong>Menu utama</strong>
+                    </div>
+                    <nav class="side-nav" role="tablist" aria-orientation="vertical" aria-label="Panel kerja">
+                        <button class="side-nav-item active" id="tabListing" type="button" role="tab" aria-selected="true" aria-controls="panel-listing" data-panel-tab="listing">
+                            <span class="side-nav-icon" aria-hidden="true">&#x1F4DD;</span>
+                            <span class="side-nav-copy">
+                                <strong>Listing</strong>
+                                <small>Form &amp; login</small>
+                            </span>
+                        </button>
+                        <button class="side-nav-item" id="tabDatabase" type="button" role="tab" aria-selected="false" aria-controls="panel-database" data-panel-tab="database" tabindex="-1">
+                            <span class="side-nav-icon" aria-hidden="true">&#x1F5C4;&#xFE0F;</span>
+                            <span class="side-nav-copy">
+                                <strong>Edit DB</strong>
+                                <small>Kota &amp; lokasi</small>
+                            </span>
+                        </button>
+                        <button class="side-nav-item" id="tabLog" type="button" role="tab" aria-selected="false" aria-controls="panel-log" data-panel-tab="log" tabindex="-1">
+                            <span class="side-nav-icon" aria-hidden="true">&#x1F4CB;</span>
+                            <span class="side-nav-copy">
+                                <strong>Log</strong>
+                                <small>Aktivitas bot</small>
+                            </span>
+                        </button>
+                    </nav>
+                    <div class="side-panel-note">
+                        Pindah panel lewat menu ini agar formulir, database, dan log tidak menumpuk dalam satu halaman panjang.
+                    </div>
+                </aside>
+
+                <div class="workspace-panels">
+                    <section class="workspace-panel active" id="panel-listing" role="tabpanel" aria-labelledby="tabListing" data-panel-view="listing">
+                        <div class="listing-main">
                     <div class="hero-panel">
                         <div>
                             <span class="eyebrow">MARKETPLACE WORKSPACE</span>
@@ -48,7 +83,7 @@
                     <!-- Login Card -->
                     <div class="card">
                         <div class="card-header">
-                            <h2>1. Buka Browser & Login Manual</h2>
+                            <h2>Buka Browser &amp; Login Manual</h2>
                         </div>
                         <div class="card-body">
                             <p class="card-desc">
@@ -73,7 +108,7 @@
                     <!-- Product Form Card -->
                     <div class="card" id="formCard">
                         <div class="card-header">
-                            <h2>2. Formulir Produk &amp; Setting Posting</h2>
+                            <h2>Formulir Produk &amp; Setting Posting</h2>
                             <span class="badge badge-lock" id="formLockBadge">&#x1F512; Login Diperlukan</span>
                         </div>
                         <div class="card-body">
@@ -107,41 +142,36 @@
                                     </div>
                                 </div>
 
-                                <div class="form-group">
+                                <div class="form-row">
+                                    <div class="form-group">
                                         <label for="sku">SKU / Kode Produk</label>
                                         <input type="text" id="sku" placeholder="Contoh: SP-001">
-                                </div>
-
-                                <div class="form-group">
+                                    </div>
+                                    <div class="form-group">
                                         <label for="category">Kategori Utama <span class="required">*</span></label>
-
-                                            <select id="category">
-                                         <option value="">Pilih kategori utama</option>
-
-                                         <option value="home_garden">Rumah &amp; Taman</option>
-                                         <option value="entertainment">Hiburan</option>
-                                         <option value="clothing_accessories">Pakaian &amp; Aksesori</option>
-                                         <option value="family">Keluarga</option>
-                                         <option value="electronics">Elektronik</option>
-                                         <option value="hobbies">Hobi</option>
-                                         <option value="classifieds">Iklan Baris</option>
-                                         <option value="vehicles">Kendaraan</option>
-                                            </select>
+                                        <select id="category">
+                                            <option value="">Pilih kategori utama</option>
+                                            <option value="home_garden">Rumah &amp; Taman</option>
+                                            <option value="entertainment">Hiburan</option>
+                                            <option value="clothing_accessories">Pakaian &amp; Aksesori</option>
+                                            <option value="family">Keluarga</option>
+                                            <option value="electronics">Elektronik</option>
+                                            <option value="hobbies">Hobi</option>
+                                            <option value="classifieds">Iklan Baris</option>
+                                            <option value="vehicles">Kendaraan</option>
+                                        </select>
+                                    </div>
                                 </div>
 
-                                <div class="form-group">
-                                     <label for="subcategory">Subkategori <span class="required">*</span></label>
-
-                                       <select id="subcategory" disabled>
-                                     <option value="">Pilih kategori utama terlebih dahulu</option>
-                                       </select>
-
-                                     <p class="help-text">
-                                         Pilih kategori utama terlebih dahulu, lalu pilih subkategori yang sesuai dengan barang.
-                                    </p>
-                                </div>
-
-                                <div class="form-group">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="subcategory">Subkategori <span class="required">*</span></label>
+                                        <select id="subcategory" disabled>
+                                            <option value="">Pilih kategori utama terlebih dahulu</option>
+                                        </select>
+                                        <p class="help-text">Pilih kategori utama terlebih dahulu, lalu pilih subkategori yang sesuai.</p>
+                                    </div>
+                                    <div class="form-group">
                                         <label for="condition">Kondisi Barang</label>
                                         <select id="condition">
                                             <option value="">Pilih</option>
@@ -237,10 +267,78 @@
                         </div>
                     </div>
 
-                    <!-- Location Database Card -->
+                        </div>
+
+                        <aside class="listing-aside" aria-label="Progres dan monitor run">
+                            <div class="action-card">
+                                <div class="progress-heading">
+                                    <span>Progres batch</span>
+                                    <strong id="progressLabel">Menunggu data</strong>
+                                </div>
+                                <div class="progress-bar" id="progressBar" aria-hidden="true">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                                <div class="photo-pairing-info" id="photoPairingInfo">
+                                    <strong>Pratinjau run:</strong>
+                                    <span id="pairingDetail">Belum ada foto / lokasi.</span>
+                                </div>
+                            </div>
+
+                            <div class="action-card monitor-card">
+                                <div class="progress-heading">
+                                    <span>Monitor run</span>
+                                    <strong id="runIdLabel">Belum ada run</strong>
+                                </div>
+                                <div class="monitor-counters" id="runCounters">
+                                    <div><strong id="countPublished">0</strong><span>Published</span></div>
+                                    <div><strong id="countSkipped">0</strong><span>Skipped</span></div>
+                                    <div><strong id="countFailed">0</strong><span>Failed</span></div>
+                                    <div><strong id="countUnconfirmed">0</strong><span>Unconfirmed</span></div>
+                                    <div><strong id="countQueued">0</strong><span>Antrean</span></div>
+                                </div>
+                                <div class="monitor-banner" id="monitorBanner" hidden></div>
+                                <div class="alarm-status" id="alarmStatus" role="alert" hidden>
+                                    <strong>&#x26A0; ALARM LOKASI MANUAL</strong>
+                                    <p id="alarmMessage">Pilih lokasi yang benar di jendela Chromium.</p>
+                                    <button type="button" class="secondary-btn" id="btnDismissAlarm">Matikan Suara Alarm</button>
+                                </div>
+                                <div class="monitor-active" id="monitorActive">Belum ada item yang diproses.</div>
+                                <div class="run-table-wrap">
+                                    <table class="run-table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Lokasi</th>
+                                                <th>Status</th>
+                                                <th>Mulai</th>
+                                                <th>Selesai</th>
+                                                <th>Tier</th>
+                                                <th>Label / alasan</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="runTableBody">
+                                            <tr><td colspan="7">Riwayat run akan muncul di sini.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="monitor-actions">
+                                    <button class="secondary-btn" id="btnExportCsv" type="button" disabled>Ekspor CSV</button>
+                                    <button class="secondary-btn" id="btnExportJson" type="button" disabled>Ekspor JSON</button>
+                                    <button class="secondary-btn" id="btnResumeRun" type="button" hidden>Lanjutkan run</button>
+                                </div>
+                                <div class="screenshot-box" id="screenshotBox" hidden>
+                                    <span>Cuplikan layar terakhir</span>
+                                    <img id="screenshotImage" alt="Cuplikan layar terakhir dari browser" />
+                                </div>
+                            </div>
+                        </aside>
+                    </section>
+
+                    <!-- Location Database Panel -->
+                    <section class="workspace-panel" id="panel-database" role="tabpanel" aria-labelledby="tabDatabase" data-panel-view="database" hidden>
                     <div class="card" id="locationDatabaseCard">
                         <div class="card-header">
-                            <h2>3. Database Lokasi</h2>
+                            <h2>Database Lokasi</h2>
                             <span class="badge badge-db" id="locationDbCount">0 lokasi</span>
                         </div>
                         <div class="card-body">
@@ -248,6 +346,7 @@
                                 Edit data kota, lokasi, dan kode pos yang dipakai bot. Perubahan langsung disimpan ke database lokasi.
                             </p>
 
+                            <div class="location-db-layout">
                             <section class="location-db-panel" aria-labelledby="cityDbTitle">
                                 <h3 id="cityDbTitle">Kota</h3>
                                 <div class="db-form-row db-form-row-city">
@@ -351,93 +450,34 @@
                                     </table>
                                 </div>
                             </section>
-                        </div>
-                    </div>
-                </section>
-
-                <aside class="sidebar">
-                    <div class="card log-card">
-                        <div class="card-header">
-                            <h2>&#x1F4CB; Log Aktivitas Bot</h2>
-                            <div class="log-tools">
-                                <select id="logLevelFilter" class="log-filter" title="Filter level log">
-                                    <option value="">Semua</option>
-                                    <option value="info">Info</option>
-                                    <option value="warn">Warn</option>
-                                    <option value="error">Error</option>
-                                </select>
-                                <button class="btn-clear" id="btnClearLog" title="Bersihkan log">&#x2715;</button>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <div class="log-container" id="logContainer">
-                                <div class="log-placeholder">Siap. Log aktivitas bot akan muncul di sini secara real-time...</div>
                             </div>
                         </div>
                     </div>
+                    </section>
 
-                    <div class="action-card">
-                        <div class="progress-heading">
-                            <span>Progres batch</span>
-                            <strong id="progressLabel">Menunggu data</strong>
+                    <!-- Log Panel -->
+                    <section class="workspace-panel" id="panel-log" role="tabpanel" aria-labelledby="tabLog" data-panel-view="log" hidden>
+                        <div class="card log-card">
+                            <div class="card-header">
+                                <h2>&#x1F4CB; Log Aktivitas Bot</h2>
+                                <div class="log-tools">
+                                    <select id="logLevelFilter" class="log-filter" title="Filter level log">
+                                        <option value="">Semua</option>
+                                        <option value="info">Info</option>
+                                        <option value="warn">Warn</option>
+                                        <option value="error">Error</option>
+                                    </select>
+                                    <button class="btn-clear" id="btnClearLog" title="Bersihkan log">&#x2715;</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="log-container" id="logContainer">
+                                    <div class="log-placeholder">Siap. Log aktivitas bot akan muncul di sini secara real-time...</div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="progress-bar" id="progressBar" aria-hidden="true">
-                            <div class="progress-fill" id="progressFill"></div>
-                        </div>
-                        <div class="photo-pairing-info" id="photoPairingInfo">
-                            <strong>Pratinjau run:</strong>
-                            <span id="pairingDetail">Belum ada foto / lokasi.</span>
-                        </div>
-                    </div>
-
-                    <div class="action-card monitor-card">
-                        <div class="progress-heading">
-                            <span>Monitor run</span>
-                            <strong id="runIdLabel">Belum ada run</strong>
-                        </div>
-                        <div class="monitor-counters" id="runCounters">
-                            <div><strong id="countPublished">0</strong><span>Published</span></div>
-                            <div><strong id="countSkipped">0</strong><span>Skipped</span></div>
-                            <div><strong id="countFailed">0</strong><span>Failed</span></div>
-                            <div><strong id="countUnconfirmed">0</strong><span>Unconfirmed</span></div>
-                            <div><strong id="countQueued">0</strong><span>Antrean</span></div>
-                        </div>
-                        <div class="monitor-banner" id="monitorBanner" hidden></div>
-                        <div class="alarm-status" id="alarmStatus" role="alert" hidden>
-                            <strong>&#x26A0; ALARM LOKASI MANUAL</strong>
-                            <p id="alarmMessage">Pilih lokasi yang benar di jendela Chromium.</p>
-                            <button type="button" class="secondary-btn" id="btnDismissAlarm">Matikan Suara Alarm</button>
-                        </div>
-                        <div class="monitor-active" id="monitorActive">Belum ada item yang diproses.</div>
-                        <div class="run-table-wrap">
-                            <table class="run-table">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Lokasi</th>
-                                        <th>Status</th>
-                                        <th>Mulai</th>
-                                        <th>Selesai</th>
-                                        <th>Tier</th>
-                                        <th>Label / alasan</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="runTableBody">
-                                    <tr><td colspan="7">Riwayat run akan muncul di sini.</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="monitor-actions">
-                            <button class="secondary-btn" id="btnExportCsv" type="button" disabled>Ekspor CSV</button>
-                            <button class="secondary-btn" id="btnExportJson" type="button" disabled>Ekspor JSON</button>
-                            <button class="secondary-btn" id="btnResumeRun" type="button" hidden>Lanjutkan run</button>
-                        </div>
-                        <div class="screenshot-box" id="screenshotBox" hidden>
-                            <span>Cuplikan layar terakhir</span>
-                            <img id="screenshotImage" alt="Cuplikan layar terakhir dari browser" />
-                        </div>
-                    </div>
-                </aside>
+                    </section>
+                </div>
             </div>
         </main>
     </div>
