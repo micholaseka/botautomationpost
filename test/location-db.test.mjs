@@ -182,6 +182,56 @@ test("database edits persist after reopening the file", () => {
   db.close();
 });
 
+test("remembered manual verification is stored, listed, updated, and cleared", () => {
+  const databasePath = makeDatabase();
+  let db = openLocationDatabase(databasePath);
+  const target = { city: "surabaya", value: "60111", kind: "postal_code" };
+
+  assert.equal(db.getVerifiedLabel(target), "");
+  const saved = db.rememberVerifiedLabel(target, "Surabaya, East Java");
+  assert.equal(saved.verifiedLabel, "Surabaya, East Java");
+  assert.equal(db.getVerifiedLabel(target), "Surabaya, East Java");
+  assert.equal(
+    db.listLocations({ query: "60111" }).find((row) => row.city === "SURABAYA")
+      .verifiedLabel,
+    "Surabaya, East Java",
+  );
+
+  // The database remembers the exact city/value/kind combination only.
+  assert.equal(
+    db.getVerifiedLabel({ city: "MALANG", value: "60111", kind: "postal_code" }),
+    "",
+  );
+
+  db.updateLocation(1, {
+    city: "SURABAYA",
+    value: "60111",
+    kind: "postal_code",
+    verifiedLabel: "Surabaya, Jawa Timur",
+  });
+  assert.equal(db.getVerifiedLabel(target), "Surabaya, Jawa Timur");
+  db.updateLocation(1, {
+    city: "SURABAYA",
+    value: "60111",
+    kind: "postal_code",
+    verifiedLabel: "",
+  });
+  assert.equal(db.getVerifiedLabel(target), "");
+  db.close();
+
+  db = openLocationDatabase(databasePath);
+  assert.equal(db.getVerifiedLabel(target), "");
+  assert.throws(
+    () => db.rememberVerifiedLabel({ city: "SURABAYA", value: "TIDAK ADA", kind: "location" }, "X"),
+    /tidak ditemukan/i,
+  );
+  assert.throws(
+    () => db.rememberVerifiedLabel(target, ""),
+    /wajib diisi/i,
+  );
+  db.close();
+});
+
 test("city helpers add, rename, and remove cities with their locations", () => {
   const db = openLocationDatabase(makeDatabase());
   const city = db.addCity({ name: "Gresik", province: "Jawa Timur" });

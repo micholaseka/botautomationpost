@@ -73,6 +73,7 @@ const els = {
   locationDbProvince: document.getElementById("locationDbProvince"),
   locationDbKind: document.getElementById("locationDbKind"),
   locationDbValue: document.getElementById("locationDbValue"),
+  locationDbVerifiedLabel: document.getElementById("locationDbVerifiedLabel"),
   cityDbList: document.getElementById("cityDbList"),
   locationDbSearch: document.getElementById("locationDbSearch"),
   locationDbCityFilter: document.getElementById("locationDbCityFilter"),
@@ -731,7 +732,7 @@ function renderLocationDbRows() {
   if (!rows.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 5;
+    cell.colSpan = 6;
     cell.textContent = "Tidak ada data lokasi yang cocok.";
     row.appendChild(cell);
     els.locationDbTableBody.appendChild(row);
@@ -740,7 +741,8 @@ function renderLocationDbRows() {
   for (const item of rows) {
     const row = document.createElement("tr");
     const kindLabel = item.kind === "postal_code" ? "Kode pos" : "Lokasi";
-    for (const value of [item.city, item.province, item.value, kindLabel]) {
+    const verifiedLabel = item.verifiedLabel || "-";
+    for (const value of [item.city, item.province, item.value, kindLabel, verifiedLabel]) {
       const cell = document.createElement("td");
       cell.textContent = value;
       row.appendChild(cell);
@@ -772,6 +774,7 @@ function resetLocationForm() {
   if (els.locationDbProvince) els.locationDbProvince.value = "";
   if (els.locationDbKind) els.locationDbKind.value = "location";
   if (els.locationDbValue) els.locationDbValue.value = "";
+  if (els.locationDbVerifiedLabel) els.locationDbVerifiedLabel.value = "";
   if (els.btnSaveLocationDb) els.btnSaveLocationDb.textContent = "Tambah Lokasi";
   if (els.btnCancelLocationEdit) els.btnCancelLocationEdit.hidden = true;
 }
@@ -796,6 +799,9 @@ function startEditLocation(item) {
     els.locationDbKind.value = item.kind === "postal_code" ? "postal_code" : "location";
   }
   if (els.locationDbValue) els.locationDbValue.value = item.value;
+  if (els.locationDbVerifiedLabel) {
+    els.locationDbVerifiedLabel.value = item.verifiedLabel || "";
+  }
   if (els.btnSaveLocationDb) els.btnSaveLocationDb.textContent = "Simpan Perubahan";
   if (els.btnCancelLocationEdit) els.btnCancelLocationEdit.hidden = false;
   setLocationDbStatus(
@@ -919,6 +925,7 @@ async function saveLocationRow() {
     province: els.locationDbProvince?.value.trim() || "",
     value: els.locationDbValue?.value.trim() || "",
     kind: els.locationDbKind?.value || "location",
+    verifiedLabel: els.locationDbVerifiedLabel?.value.trim() || "",
   };
   if (!payload.city) {
     setLocationDbStatus(els.locationDbStatus, "Nama kota wajib diisi.", "error");
@@ -1473,6 +1480,9 @@ function bridgeIpc() {
     const wasActive = state.alarmEventActive;
     clearManualAlarm();
     if (wasActive) showBanner("");
+    // The bot saves the verified label into the location database. Refresh
+    // the editor so the remembered choice is visible immediately.
+    loadLocationDatabaseRows();
   });
   api.onComplete((data) => {
     clearManualAlarm();

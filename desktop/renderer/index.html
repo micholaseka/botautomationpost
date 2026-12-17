@@ -385,6 +385,10 @@
                                         <label for="locationDbValue">Nilai Lokasi / Kode Pos</label>
                                         <input type="text" id="locationDbValue" placeholder="Contoh: JALAN A atau 60111">
                                     </div>
+                                    <div class="form-group db-verified-field">
+                                        <label for="locationDbVerifiedLabel">Label Verifikasi (otomatis)</label>
+                                        <input type="text" id="locationDbVerifiedLabel" placeholder="Terisi saat Anda memilih lokasi manual di Chromium">
+                                    </div>
                                 </div>
                                 <div class="db-actions">
                                     <button type="button" class="secondary-btn" id="btnSaveLocationDb">Tambah Lokasi</button>
@@ -400,11 +404,12 @@
                                                 <th>Provinsi</th>
                                                 <th>Nilai</th>
                                                 <th>Jenis</th>
+                                                <th>Verifikasi</th>
                                                 <th>Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody id="locationDbTableBody">
-                                            <tr><td colspan="5">Memuat data lokasi...</td></tr>
+                                            <tr><td colspan="6">Memuat data lokasi...</td></tr>
                                         </tbody>
                                     </table>
                                 </div>

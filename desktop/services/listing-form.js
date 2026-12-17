@@ -716,6 +716,35 @@ export class ListingForm extends EventEmitter {
     );
   }
 
+  getRememberedLocationLabel(target) {
+    try {
+      return this.locations?.getVerifiedLabel?.(target) || "";
+    } catch {
+      return "";
+    }
+  }
+
+  rememberLocationVerification(target, label, tag = "") {
+    if (!this.locations?.rememberVerifiedLabel) return null;
+    const prefix = tag ? `${tag} ` : "";
+    try {
+      const saved = this.locations.rememberVerifiedLabel(target, label);
+      this.emit(
+        "log",
+        `${prefix}Verifikasi lokasi disimpan ke database: "${target.value}" → "${saved.verifiedLabel}".`,
+        "success",
+      );
+      return saved;
+    } catch (error) {
+      this.emit(
+        "log",
+        `${prefix}Verifikasi lokasi tidak dapat disimpan ke database: ${error.message}`,
+        "warn",
+      );
+      return null;
+    }
+  }
+
   async typeLocation(location, tag, target = null) {
     const locationTarget = {
       value: String(target?.value ?? location ?? "").trim(),
@@ -765,6 +794,16 @@ export class ListingForm extends EventEmitter {
     }
 
     await this.setMarketplaceText(field, locationTarget.value);
+    const rememberedLabel = this.getRememberedLocationLabel(locationTarget);
+    const normalizedRemembered = normalizeLocationText(rememberedLabel);
+    if (rememberedLabel) {
+      this.emit(
+        "log",
+        `${tag} Verifikasi tersimpan untuk lokasi ini: "${rememberedLabel}".`,
+        "info",
+      );
+    }
+
     let lastDecision = null;
     const ranked = await this.pollUntil(
       async () => {
@@ -777,6 +816,31 @@ export class ListingForm extends EventEmitter {
         if (decision.candidateCount > 0) {
           lastDecision = { decision, suggestions };
         }
+
+        if (normalizedRemembered) {
+          const rememberedIndex = suggestions.findIndex(
+            (suggestion) =>
+              normalizeLocationText(suggestion.text) === normalizedRemembered,
+          );
+          if (rememberedIndex !== -1) {
+            return {
+              decision: {
+                ...decision,
+                status: "selected",
+                index: rememberedIndex,
+                text: suggestions[rememberedIndex].text,
+                reason: null,
+                remembered: true,
+              },
+              suggestions,
+              remembered: true,
+            };
+          }
+          // Wait for the verified label before falling back to automatic
+          // ranking. A stale verification falls back after the timeout.
+          return null;
+        }
+
         // Keep waiting while suggestions are irrelevant; Facebook often
         // streams the dropdown in several batches.
         return decision.status === "selected"
@@ -804,9 +868,16 @@ export class ListingForm extends EventEmitter {
     }
 
     const { decision, suggestions } = picked;
+    if (decision.remembered) {
+      this.emit(
+        "log",
+        `${tag} Memakai verifikasi lokasi tersimpan: "${decision.text}".`,
+        "info",
+      );
+    }
     this.emit(
       "log",
-      `${tag} ${decision.candidateCount} saran lokasi, ${decision.relevantCount} relevan, tier terpilih: ${decision.tier ?? "-"}.`,
+      `${tag} ${decision.candidateCount} saran lokasi, ${decision.relevantCount ?? 0} relevan, tier terpilih: ${decision.tier ?? "-"}.`,
       "info",
     );
     if (decision.status !== "selected") {
@@ -862,7 +933,7 @@ export class ListingForm extends EventEmitter {
       locationTarget,
       this.locationPriorities,
     );
-    if (!verification.ok) {
+    if (!verification.ok && !decision.remembered) {
       this.emit(
         "log",
         `${tag} Verifikasi lokasi gagal untuk "${selectedText}"; lokasi dilewati.`,
@@ -880,15 +951,18 @@ export class ListingForm extends EventEmitter {
 
     this.emit(
       "log",
-      `${tag} Saran lokasi dipilih (Tier ${decision.tier}): "${selectedText}".`,
+      decision.remembered
+        ? `${tag} Verifikasi lokasi dipakai ulang: "${selectedText}".`
+        : `${tag} Saran lokasi dipilih (Tier ${decision.tier}): "${selectedText}".`,
       "success",
     );
     return {
       status: "selected",
       label: selectedText,
       shownLabel: selectedText,
-      tier: decision.tier,
+      tier: verification.tier ?? decision.tier ?? null,
       candidateCount: decision.candidateCount,
+      remembered: Boolean(decision.remembered),
     };
   }
 
@@ -971,6 +1045,9 @@ export class ListingForm extends EventEmitter {
             candidateCount,
             manual: true,
           };
+          // Remember what the user verified so the same target can be
+          // selected automatically on the next run.
+          this.rememberLocationVerification(target, shown, tag);
           this.emit("location_manual_resolved", {
             ...context,
             label: shown,

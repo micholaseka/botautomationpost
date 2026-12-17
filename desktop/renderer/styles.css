@@ -237,6 +237,7 @@ select { cursor: pointer; color-scheme: dark; }
 .location-db-filters { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .8fr); }
 .db-form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
 .db-form-row-city { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) auto; align-items: end; }
+.db-form-row .db-verified-field { grid-column: 1 / -1; }
 .location-db-panel .form-group { margin-bottom: 0; }
 .db-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
 .db-form-row .db-actions { margin-bottom: 0; }

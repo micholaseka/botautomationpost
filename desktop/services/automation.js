@@ -23,9 +23,13 @@ export class AutomationService extends RunController {
     maxPostsPerRun = DEFAULT_MAX_POSTS_PER_RUN,
     locationConfigPath = DEFAULT_CONFIG_PATH,
     showBrowser = true,
+    locations = null,
   } = {}) {
     super();
     this.browser = null;
+    // Shared read-write location database. Manual verifications are remembered
+    // here so the same target does not trigger the alarm on every run.
+    this.locations = locations;
     this.context = null;
     this.page = null;
     // Tab utama (halaman login). Tab ini juga dipakai ulang untuk semua

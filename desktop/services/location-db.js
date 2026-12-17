@@ -23,12 +23,13 @@ function normalizeLocationInput(input = {}) {
   const province = String(input?.province ?? "").trim();
   const value = String(input?.value ?? "").trim();
   const kind = String(input?.kind ?? "location").trim();
+  const verifiedLabel = String(input?.verifiedLabel ?? "").trim();
   if (!city) throw new Error("Nama kota wajib diisi.");
   if (!value) throw new Error("Nilai lokasi wajib diisi.");
   if (kind !== "postal_code" && kind !== "location") {
     throw new Error("Jenis lokasi harus location atau postal_code.");
   }
-  return { city, province, value, kind };
+  return { city, province, value, kind, verifiedLabel };
 }
 
 export class LocationDatabase {
@@ -37,6 +38,14 @@ export class LocationDatabase {
     // The database is user-editable through the UI, so it must be opened
     // read-write.
     this.db = new DatabaseSync(databasePath);
+    this.ensureVerifiedLabelColumn();
+  }
+
+  ensureVerifiedLabelColumn() {
+    const columns = this.db.prepare("PRAGMA table_info(location_values)").all();
+    if (!columns.some((column) => column.name === "verified_label")) {
+      this.db.exec("ALTER TABLE location_values ADD COLUMN verified_label TEXT");
+    }
   }
 
   withTransaction(callback) {
@@ -116,7 +125,8 @@ export class LocationDatabase {
     const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
     return this.db.prepare(`
       SELECT v.id AS id, c.id AS cityId, c.name AS city,
-             c.province AS province, v.value AS value, v.kind AS kind
+             c.province AS province, v.value AS value, v.kind AS kind,
+             v.verified_label AS verifiedLabel
       FROM location_values v
       JOIN cities c ON c.id = v.city_id
       ${where}
@@ -141,9 +151,9 @@ export class LocationDatabase {
       const city = this.ensureCity(data.city, data.province);
       const result = this.db
         .prepare(
-          "INSERT INTO location_values(city_id, value, kind) VALUES (?, ?, ?)",
+          "INSERT INTO location_values(city_id, value, kind, verified_label) VALUES (?, ?, ?, ?)",
         )
-        .run(city.id, data.value, data.kind);
+        .run(city.id, data.value, data.kind, data.verifiedLabel || null);
       return {
         id: Number(result.lastInsertRowid),
         cityId: city.id,
@@ -151,6 +161,7 @@ export class LocationDatabase {
         province: city.province,
         value: data.value,
         kind: data.kind,
+        verifiedLabel: data.verifiedLabel,
       };
     });
   }
@@ -158,14 +169,20 @@ export class LocationDatabase {
   updateLocation(id, input = {}) {
     const locationId = normalizeLocationId(id);
     const current = this.db.prepare(`
-      SELECT v.id, v.value, v.kind, c.id AS cityId,
-             c.name AS city, c.province AS province
+      SELECT v.id, v.value, v.kind, v.verified_label AS verifiedLabel,
+             c.id AS cityId, c.name AS city, c.province AS province
       FROM location_values v JOIN cities c ON c.id = v.city_id
       WHERE v.id = ?
     `).get(locationId);
     if (!current) throw new Error("Data lokasi tidak ditemukan.");
 
     const data = normalizeLocationInput(input);
+    const verifiedLabel = Object.prototype.hasOwnProperty.call(
+      input,
+      "verifiedLabel",
+    )
+      ? data.verifiedLabel
+      : current.verifiedLabel || "";
     const duplicate = this.db.prepare(`
       SELECT v.id
       FROM location_values v JOIN cities c ON c.id = v.city_id
@@ -178,9 +195,9 @@ export class LocationDatabase {
       const city = this.ensureCity(data.city, data.province);
       this.db
         .prepare(
-          "UPDATE location_values SET city_id = ?, value = ?, kind = ? WHERE id = ?",
+          "UPDATE location_values SET city_id = ?, value = ?, kind = ?, verified_label = ? WHERE id = ?",
         )
-        .run(city.id, data.value, data.kind, locationId);
+        .run(city.id, data.value, data.kind, verifiedLabel || null, locationId);
       return {
         id: locationId,
         cityId: city.id,
@@ -188,6 +205,7 @@ export class LocationDatabase {
         province: city.province,
         value: data.value,
         kind: data.kind,
+        verifiedLabel,
       };
     });
   }
@@ -269,7 +287,8 @@ export class LocationDatabase {
   byCity(city, limit = 100) {
     const safeLimit = Math.min(1000, Math.max(1, Number(limit) || 100));
     return this.db.prepare(`
-      SELECT c.name AS city, c.province, v.value, v.kind
+      SELECT c.name AS city, c.province, v.value, v.kind,
+             v.verified_label AS verifiedLabel
       FROM location_values v JOIN cities c ON c.id = v.city_id
       WHERE c.name = ? COLLATE NOCASE
       ORDER BY CASE WHEN v.kind = 'postal_code' THEN 0 ELSE 1 END, v.value LIMIT ?
@@ -282,7 +301,8 @@ export class LocationDatabase {
     const value = String(postal).trim();
     if (!/^\d{5}$/.test(value)) return [];
     return this.db.prepare(`
-      SELECT c.name AS city, c.province, v.value, v.kind
+      SELECT c.name AS city, c.province, v.value, v.kind,
+             v.verified_label AS verifiedLabel
       FROM location_values v JOIN cities c ON c.id = v.city_id
       WHERE v.value = ? AND v.kind = 'postal_code'
       ORDER BY c.name LIMIT ?
@@ -295,13 +315,47 @@ export class LocationDatabase {
     if (!value) return [];
     const pattern = `%${escapeLike(value)}%`;
     return this.db.prepare(`
-      SELECT c.name AS city, c.province, v.value, v.kind
+      SELECT c.name AS city, c.province, v.value, v.kind,
+             v.verified_label AS verifiedLabel
       FROM location_values v
       JOIN cities c ON c.id = v.city_id
       WHERE c.name LIKE ? ESCAPE '\\' OR v.value LIKE ? ESCAPE '\\'
       ORDER BY c.name, v.kind, v.value
       LIMIT ?
     `).all(pattern, pattern, safeLimit);
+  }
+
+  getVerifiedLabel(target = {}) {
+    const city = normalizeCityName(target?.city);
+    const value = String(target?.value ?? "").trim();
+    const kind = target?.kind === "postal_code" ? "postal_code" : "location";
+    if (!city || !value) return "";
+    const row = this.db.prepare(`
+      SELECT v.verified_label AS verifiedLabel
+      FROM location_values v JOIN cities c ON c.id = v.city_id
+      WHERE c.name = ? COLLATE NOCASE AND v.value = ? COLLATE NOCASE AND v.kind = ?
+    `).get(city, value, kind);
+    return String(row?.verifiedLabel ?? "").trim();
+  }
+
+  rememberVerifiedLabel(target = {}, label) {
+    const city = normalizeCityName(target?.city);
+    const value = String(target?.value ?? "").trim();
+    const kind = target?.kind === "postal_code" ? "postal_code" : "location";
+    const verifiedLabel = String(label ?? "").trim();
+    if (!city) throw new Error("Kota target wajib diisi untuk menyimpan verifikasi.");
+    if (!value) throw new Error("Nilai lokasi target wajib diisi untuk menyimpan verifikasi.");
+    if (!verifiedLabel) throw new Error("Label verifikasi lokasi wajib diisi.");
+    const row = this.db.prepare(`
+      SELECT v.id
+      FROM location_values v JOIN cities c ON c.id = v.city_id
+      WHERE c.name = ? COLLATE NOCASE AND v.value = ? COLLATE NOCASE AND v.kind = ?
+    `).get(city, value, kind);
+    if (!row) throw new Error("Data lokasi target tidak ditemukan di database.");
+    this.db
+      .prepare("UPDATE location_values SET verified_label = ? WHERE id = ?")
+      .run(verifiedLabel, row.id);
+    return { id: row.id, city, value, kind, verifiedLabel };
   }
 
   close() {

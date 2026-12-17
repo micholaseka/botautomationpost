@@ -26,6 +26,8 @@ Gunakan `npm install` bila `package-lock.json` sedang diubah.
 
 Database lokasi dibaca dari `data/locations.sqlite`. File ini sudah ada di repository dan dapat diedit langsung dari aplikasi melalui kartu **Database Lokasi** (tambah, edit, hapus kota dan lokasi/kode pos). Pada aplikasi terpaket, database disalin ke folder data pengguna saat pertama kali dijalankan agar perubahan pengguna tersimpan.
 
+Saat bot ragu memilih lokasi lalu Anda memilih lokasinya secara manual di jendela Chromium, label yang Anda pilih disimpan otomatis ke kolom `verified_label` pada baris lokasi tersebut. Pada posting berikutnya bot memakai label terverifikasi itu lebih dulu sehingga tidak mengulang alarm verifikasi untuk lokasi yang sama. Label verifikasi juga terlihat dan bisa diedit atau dihapus di kartu **Database Lokasi**.
+
 Database juga bisa dibuat ulang dari CSV (perintah ini menimpa perubahan manual pada database).
 
 CSV default: `AKUN BARU STRATEGI BARU(kota).csv`.

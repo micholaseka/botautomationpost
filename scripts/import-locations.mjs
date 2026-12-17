@@ -64,6 +64,7 @@ db.exec(`
     city_id INTEGER NOT NULL REFERENCES cities(id),
     value TEXT NOT NULL,
     kind TEXT NOT NULL CHECK(kind IN ('postal_code', 'location')),
+    verified_label TEXT,
     UNIQUE(city_id, value, kind)
   );
   CREATE INDEX location_values_city_idx ON location_values(city_id);

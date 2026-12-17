@@ -58,6 +58,7 @@ test("renderer interface contains the editable location database card", () => {
     "locationDbProvince",
     "locationDbKind",
     "locationDbValue",
+    "locationDbVerifiedLabel",
     "btnSaveLocationDb",
     "btnReloadLocationDb",
     "locationDbTableBody",

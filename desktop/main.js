@@ -89,19 +89,6 @@ function publicSettings() {
 }
 const settings = readSettings();
 
-const automation = new AutomationService({
-    sessionDirectory: userDataDirectory,
-    safeStorage,
-    ledger,
-    maxPostsPerRun: settings.maxPosts,
-    showBrowser: settings.showBrowser
-});
-
-automation.on('security_status', (data) => sendToRenderer('security-status', data));
-if (marketplaceFieldsError) {
-    setImmediate(() => sendToRenderer('marketplace-fields-error', 'Data kategori Marketplace gagal dimuat.'));
-}
-
 const bundledLocationDbPath = app.isPackaged
     ? path.join(process.resourcesPath, 'locations.sqlite')
     : path.join(__dirname, '..', 'data', 'locations.sqlite');
@@ -119,6 +106,20 @@ try {
     locations = openLocationDatabase(editableLocationDbPath);
 } catch (err) {
     locationDbError = err instanceof Error ? err.message : String(err);
+}
+
+const automation = new AutomationService({
+    sessionDirectory: userDataDirectory,
+    safeStorage,
+    ledger,
+    maxPostsPerRun: settings.maxPosts,
+    showBrowser: settings.showBrowser,
+    locations
+});
+
+automation.on('security_status', (data) => sendToRenderer('security-status', data));
+if (marketplaceFieldsError) {
+    setImmediate(() => sendToRenderer('marketplace-fields-error', 'Data kategori Marketplace gagal dimuat.'));
 }
 
 function createWindow() {
