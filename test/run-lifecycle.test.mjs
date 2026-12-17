@@ -372,6 +372,33 @@ test("closing Chromium after publish click keeps the item UNCONFIRMED", async (t
   assertSummaryInvariant(ledger.summary(runId));
 });
 
+test("two-item run paused after first item resumes without duplicate posting", async (t) => {
+  const ledger = withLedger(t);
+  const { runId } = seedRun(ledger, ["QUEUED", "QUEUED"]);
+  const automation = lifecycleService(t, ledger);
+  const executed = [];
+  automation.executeSinglePost = async (item) => {
+    executed.push(item.expectedLocation);
+    if (executed.length === 1) automation.pauseRequested = true;
+    return { status: "PUBLISHED", evidence: "message" };
+  };
+
+  const first = await resume(automation, runId);
+
+  assert.equal(first.paused, true);
+  assert.deepEqual(executed, ["LOC-1"]);
+  assert.deepEqual(statuses(ledger, runId), ["PUBLISHED", "QUEUED"]);
+  assert.equal(ledger.getRun(runId).status, "PAUSED");
+  assert.equal(ledger.findResumableRun()?.run.id, runId);
+
+  const second = await resume(automation, runId);
+
+  assert.deepEqual(executed, ["LOC-1", "LOC-2"]);
+  assert.deepEqual(statuses(ledger, runId), ["PUBLISHED", "PUBLISHED"]);
+  assert.equal(ledger.getRun(runId).status, "COMPLETED");
+  assertSummaryInvariant(second.summary);
+});
+
 test("summary invariant holds for mixed final statuses", async (t) => {
   const ledger = withLedger(t);
   const { runId } = seedRun(ledger, [
