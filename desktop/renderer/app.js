@@ -18,6 +18,9 @@ const state = {
   alarmEventActive: false,
   alarmMuted: false,
   alarmPreviewTimer: null,
+  locationDbRows: [],
+  locationDbCities: [],
+  locationDbSearchTimer: null,
 };
 
 const els = {
@@ -56,6 +59,28 @@ const els = {
   alarmStatus: document.getElementById("alarmStatus"),
   alarmMessage: document.getElementById("alarmMessage"),
   btnDismissAlarm: document.getElementById("btnDismissAlarm"),
+  locationDbCount: document.getElementById("locationDbCount"),
+  cityDbId: document.getElementById("cityDbId"),
+  cityDbName: document.getElementById("cityDbName"),
+  cityDbProvince: document.getElementById("cityDbProvince"),
+  btnSaveCityDb: document.getElementById("btnSaveCityDb"),
+  btnCancelCityEdit: document.getElementById("btnCancelCityEdit"),
+  cityDbStatus: document.getElementById("cityDbStatus"),
+  cityDbTableBody: document.getElementById("cityDbTableBody"),
+  locationDbId: document.getElementById("locationDbId"),
+  locationDbCity: document.getElementById("locationDbCity"),
+  locationDbProvince: document.getElementById("locationDbProvince"),
+  locationDbKind: document.getElementById("locationDbKind"),
+  locationDbValue: document.getElementById("locationDbValue"),
+  cityDbList: document.getElementById("cityDbList"),
+  locationDbSearch: document.getElementById("locationDbSearch"),
+  locationDbCityFilter: document.getElementById("locationDbCityFilter"),
+  locationDbKindFilter: document.getElementById("locationDbKindFilter"),
+  btnSaveLocationDb: document.getElementById("btnSaveLocationDb"),
+  btnCancelLocationEdit: document.getElementById("btnCancelLocationEdit"),
+  btnReloadLocationDb: document.getElementById("btnReloadLocationDb"),
+  locationDbStatus: document.getElementById("locationDbStatus"),
+  locationDbTableBody: document.getElementById("locationDbTableBody"),
   logContainer: document.getElementById("logContainer"),
   statusBadge: document.getElementById("statusBadge"),
   statusDot: document.getElementById("statusDot"),
@@ -190,68 +215,22 @@ document.querySelectorAll('input[name="locationMode"]').forEach((input) =>
   input.addEventListener("change", loadLocationChoices),
 );
 
-function parseLocationEntries(text) {
-  const seen = new Set();
-  const entries = [];
-  for (const raw of String(text || "").split(/[\/\n]+/)) {
-    const value = raw.trim();
-    if (!value) continue;
-    const key = value.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    entries.push(value);
-  }
-  return entries;
-}
-
 function getLocations() {
-  return parseLocationEntries(els.location.value);
-}
-
-function getChoiceValues() {
-  return new Set(
-    state.locationChoices.map((item) => String(item.value).trim().toLowerCase()),
-  );
-}
-
-function getCustomLocationValues() {
-  const choices = getChoiceValues();
-  return getLocations().filter((value) => !choices.has(value.toLowerCase()));
+  return els.location.value
+    .split("/")
+    .map((value) => value.trim())
+    .filter(Boolean);
 }
 
 function getSelectedTargets() {
-  const choiceByValue = new Map(
-    state.locationChoices.map((item) => [
-      String(item.value).trim().toLowerCase(),
-      item,
-    ]),
-  );
-  const selectedCity = els.citySelector?.value || "";
-  return getLocations().map((value) => {
-    const choice = choiceByValue.get(value.toLowerCase());
-    if (choice) {
-      return {
-        value: choice.value,
-        kind: choice.kind === "postal_code" ? "postal_code" : "location",
-        city: choice.city,
-      };
-    }
-    const looksPostal = /^\d{5}$/.test(value);
-    return {
-      value,
-      kind: looksPostal ? "postal_code" : "location",
-      city: selectedCity,
-    };
-  });
-}
-
-function updateChoiceCheckboxes() {
-  const selected = new Set(getLocations().map((value) => value.toLowerCase()));
-  for (const checkbox of els.locationChoices.querySelectorAll(
-    'input[type="checkbox"]',
-  )) {
-    checkbox.checked = selected.has(checkbox.value.trim().toLowerCase());
-  }
+  const selected = new Set(getLocations());
+  return state.locationChoices
+    .filter((item) => selected.has(item.value))
+    .map((item) => ({
+      value: item.value,
+      kind: item.kind === "postal_code" ? "postal_code" : "location",
+      city: item.city,
+    }));
 }
 
 function renderLocationChoices(errorMessage = "") {
@@ -268,21 +247,17 @@ function renderLocationChoices(errorMessage = "") {
     selectAll.textContent = "Centang semua";
     selectAll.addEventListener("click", () => {
       const values = state.locationChoices.map((item) => item.value);
-      const custom = getCustomLocationValues();
-      els.location.value = [...values, ...custom].join(" / ");
+      els.location.value = values.join(" / ");
       renderLocationChoices();
       updatePairingInfo();
     });
     els.locationChoices.appendChild(selectAll);
   }
 
-  const selected = new Set(getLocations().map((value) => value.toLowerCase()));
-  const selectedChoices = state.locationChoices.filter((item) =>
-    selected.has(String(item.value).trim().toLowerCase()),
-  ).length;
+  const selected = new Set(getLocations());
   summary.textContent = errorMessage
     ? errorMessage
-    : `${selectedChoices} dari ${state.locationChoices.length} lokasi dipilih.`;
+    : `${selected.size} dari ${state.locationChoices.length} lokasi dipilih.`;
 
   state.locationChoices.forEach((item) => {
     const label = document.createElement("label");
@@ -290,14 +265,13 @@ function renderLocationChoices(errorMessage = "") {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.value = item.value;
-    checkbox.checked = selected.has(String(item.value).trim().toLowerCase());
+    checkbox.checked = selected.has(item.value);
     checkbox.addEventListener("change", () => {
       const values = Array.from(
         els.locationChoices.querySelectorAll("input:checked"),
         (input) => input.value,
       );
-      const custom = getCustomLocationValues();
-      els.location.value = [...values, ...custom].join(" / ");
+      els.location.value = values.join(" / ");
       renderLocationChoices();
       updatePairingInfo();
     });
@@ -307,7 +281,8 @@ function renderLocationChoices(errorMessage = "") {
   els.locationChoices.dataset.count = String(state.locationChoices.length);
 }
 
-async function loadLocationChoices() {
+async function loadLocationChoices(options = {}) {
+  const preserveText = Boolean(options?.preserveText);
   const city = els.citySelector.value;
   if (!city || !api?.listCityLocations) {
     state.locationChoices = [];
@@ -326,7 +301,14 @@ async function loadLocationChoices() {
   if (!state.locationChoices.length && kind === "postal") {
     appendLog(`Tidak ada kode pos untuk ${city}.`, "warn");
   }
-  els.location.value = "";
+  if (preserveText) {
+    const available = new Set(state.locationChoices.map((item) => item.value));
+    els.location.value = getLocations()
+      .filter((value) => available.has(value))
+      .join(" / ");
+  } else {
+    els.location.value = "";
+  }
   renderLocationChoices();
   updatePairingInfo();
 }
@@ -439,10 +421,7 @@ els.photosInput.addEventListener("change", () => {
   addPhotos(Array.from(els.photosInput.files));
   els.photosInput.value = "";
 });
-els.location.addEventListener("input", () => {
-  updateChoiceCheckboxes();
-  updatePairingInfo();
-});
+els.location.addEventListener("input", updatePairingInfo);
 els.loops.addEventListener("input", updatePairingInfo);
 els.maxPosts.addEventListener("input", updatePairingInfo);
 els.title.addEventListener("input", updatePairingInfo);
@@ -647,22 +626,407 @@ function buildListing() {
   };
 }
 
+function setLocationDbStatus(element, message = "", level = "") {
+  if (!element) return;
+  element.textContent = message;
+  element.className = level ? `help-text db-status ${level}` : "help-text db-status";
+}
+
+function makeDbActionButton(label, className, handler) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = label;
+  button.addEventListener("click", handler);
+  return button;
+}
+
+function renderCityDbTable() {
+  if (!els.cityDbTableBody) return;
+  els.cityDbTableBody.replaceChildren();
+  if (!state.locationDbCities.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.textContent = "Belum ada kota di database.";
+    row.appendChild(cell);
+    els.cityDbTableBody.appendChild(row);
+    return;
+  }
+  for (const city of state.locationDbCities) {
+    const row = document.createElement("tr");
+    for (const value of [city.name, city.province, String(city.valueCount ?? 0)]) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    }
+    const actionCell = document.createElement("td");
+    const actions = document.createElement("div");
+    actions.className = "db-table-actions";
+    actions.append(
+      makeDbActionButton("Edit", "secondary-btn", () => startEditCity(city)),
+      makeDbActionButton("Hapus", "secondary-btn db-danger", () => deleteCityRow(city)),
+    );
+    actionCell.appendChild(actions);
+    row.appendChild(actionCell);
+    els.cityDbTableBody.appendChild(row);
+  }
+}
+
+function renderLocationDbRows() {
+  if (!els.locationDbTableBody) return;
+  els.locationDbTableBody.replaceChildren();
+  const rows = state.locationDbRows;
+  if (els.locationDbCount) {
+    els.locationDbCount.textContent = `${rows.length} lokasi`;
+  }
+  if (!rows.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.textContent = "Tidak ada data lokasi yang cocok.";
+    row.appendChild(cell);
+    els.locationDbTableBody.appendChild(row);
+    return;
+  }
+  for (const item of rows) {
+    const row = document.createElement("tr");
+    const kindLabel = item.kind === "postal_code" ? "Kode pos" : "Lokasi";
+    for (const value of [item.city, item.province, item.value, kindLabel]) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    }
+    const actionCell = document.createElement("td");
+    const actions = document.createElement("div");
+    actions.className = "db-table-actions";
+    actions.append(
+      makeDbActionButton("Edit", "secondary-btn", () => startEditLocation(item)),
+      makeDbActionButton("Hapus", "secondary-btn db-danger", () => deleteLocationRow(item)),
+    );
+    actionCell.appendChild(actions);
+    row.appendChild(actionCell);
+    els.locationDbTableBody.appendChild(row);
+  }
+}
+
+function resetCityForm() {
+  if (els.cityDbId) els.cityDbId.value = "";
+  if (els.cityDbName) els.cityDbName.value = "";
+  if (els.cityDbProvince) els.cityDbProvince.value = "";
+  if (els.btnSaveCityDb) els.btnSaveCityDb.textContent = "Tambah Kota";
+  if (els.btnCancelCityEdit) els.btnCancelCityEdit.hidden = true;
+}
+
+function resetLocationForm() {
+  if (els.locationDbId) els.locationDbId.value = "";
+  if (els.locationDbCity) els.locationDbCity.value = "";
+  if (els.locationDbProvince) els.locationDbProvince.value = "";
+  if (els.locationDbKind) els.locationDbKind.value = "location";
+  if (els.locationDbValue) els.locationDbValue.value = "";
+  if (els.btnSaveLocationDb) els.btnSaveLocationDb.textContent = "Tambah Lokasi";
+  if (els.btnCancelLocationEdit) els.btnCancelLocationEdit.hidden = true;
+}
+
+function startEditCity(city) {
+  if (els.cityDbId) els.cityDbId.value = String(city.id);
+  if (els.cityDbName) els.cityDbName.value = city.name;
+  if (els.cityDbProvince) els.cityDbProvince.value = city.province;
+  if (els.btnSaveCityDb) els.btnSaveCityDb.textContent = "Simpan Perubahan";
+  if (els.btnCancelCityEdit) els.btnCancelCityEdit.hidden = false;
+  setLocationDbStatus(
+    els.cityDbStatus,
+    `Mengedit kota ${city.name}. Ubah data lalu klik Simpan Perubahan.`,
+  );
+}
+
+function startEditLocation(item) {
+  if (els.locationDbId) els.locationDbId.value = String(item.id);
+  if (els.locationDbCity) els.locationDbCity.value = item.city;
+  if (els.locationDbProvince) els.locationDbProvince.value = item.province;
+  if (els.locationDbKind) {
+    els.locationDbKind.value = item.kind === "postal_code" ? "postal_code" : "location";
+  }
+  if (els.locationDbValue) els.locationDbValue.value = item.value;
+  if (els.btnSaveLocationDb) els.btnSaveLocationDb.textContent = "Simpan Perubahan";
+  if (els.btnCancelLocationEdit) els.btnCancelLocationEdit.hidden = false;
+  setLocationDbStatus(
+    els.locationDbStatus,
+    `Mengedit ${item.value} (${item.city}). Ubah data lalu klik Simpan Perubahan.`,
+  );
+}
+
+async function loadLocationDatabaseRows() {
+  if (!api?.listLocations || !els.locationDbTableBody) return;
+  const filters = {
+    query: els.locationDbSearch?.value.trim() || "",
+    city: els.locationDbCityFilter?.value || "",
+    kind: els.locationDbKindFilter?.value || "",
+    limit: 5000,
+  };
+  try {
+    const rows = await api.listLocations(filters);
+    state.locationDbRows = Array.isArray(rows) ? rows : [];
+    renderLocationDbRows();
+  } catch (error) {
+    state.locationDbRows = [];
+    renderLocationDbRows();
+    const message = error instanceof Error ? error.message : String(error);
+    setLocationDbStatus(els.locationDbStatus, message, "error");
+    appendLog(`Gagal memuat daftar lokasi: ${message}`, "error");
+  }
+}
+
+async function refreshLocationDatabaseData({ preserveText = true } = {}) {
+  const loaded = await loadCities();
+  if (loaded) await loadLocationDatabaseRows();
+  if (!els.citySelector) return;
+  if (els.citySelector.value) {
+    await loadLocationChoices({ preserveText });
+  } else {
+    state.locationChoices = [];
+    els.location.value = "";
+    renderLocationChoices();
+    updatePairingInfo();
+  }
+}
+
+async function saveCityRow() {
+  if (!api) return;
+  const id = Number.parseInt(els.cityDbId?.value || "", 10);
+  const isEdit = Number.isInteger(id) && id > 0;
+  const payload = {
+    name: els.cityDbName?.value.trim() || "",
+    province: els.cityDbProvince?.value.trim() || "",
+  };
+  if (!payload.name) {
+    setLocationDbStatus(els.cityDbStatus, "Nama kota wajib diisi.", "error");
+    return;
+  }
+  if (!payload.province) {
+    setLocationDbStatus(els.cityDbStatus, "Provinsi wajib diisi.", "error");
+    return;
+  }
+  try {
+    const result = isEdit
+      ? await api.updateCity(id, payload)
+      : await api.addCity(payload);
+    if (!result?.success) {
+      throw new Error(result?.error || "Kota gagal disimpan.");
+    }
+    resetCityForm();
+    setLocationDbStatus(
+      els.cityDbStatus,
+      isEdit ? "Kota berhasil diperbarui." : "Kota berhasil ditambahkan.",
+      "success",
+    );
+    appendLog(
+      `Database lokasi: kota ${payload.name} ${isEdit ? "diperbarui" : "ditambahkan"}.`,
+      "success",
+    );
+    await refreshLocationDatabaseData();
+  } catch (error) {
+    setLocationDbStatus(
+      els.cityDbStatus,
+      error instanceof Error ? error.message : String(error),
+      "error",
+    );
+  }
+}
+
+async function deleteCityRow(city) {
+  if (!api?.deleteCity) return;
+  const count = Number(city.valueCount) || 0;
+  if (!window.confirm(`Hapus kota ${city.name} beserta ${count} lokasi di dalamnya?`)) {
+    return;
+  }
+  try {
+    const result = await api.deleteCity(city.id);
+    if (!result?.success) {
+      throw new Error(result?.error || "Kota gagal dihapus.");
+    }
+    if (els.cityDbId?.value === String(city.id)) resetCityForm();
+    setLocationDbStatus(
+      els.cityDbStatus,
+      `Kota ${city.name} dihapus (${result.data?.deletedLocations ?? count} lokasi).`,
+      "success",
+    );
+    appendLog(`Database lokasi: kota ${city.name} dihapus.`, "warn");
+    await refreshLocationDatabaseData();
+  } catch (error) {
+    setLocationDbStatus(
+      els.cityDbStatus,
+      error instanceof Error ? error.message : String(error),
+      "error",
+    );
+  }
+}
+
+async function saveLocationRow() {
+  if (!api) return;
+  const id = Number.parseInt(els.locationDbId?.value || "", 10);
+  const isEdit = Number.isInteger(id) && id > 0;
+  const payload = {
+    city: els.locationDbCity?.value.trim() || "",
+    province: els.locationDbProvince?.value.trim() || "",
+    value: els.locationDbValue?.value.trim() || "",
+    kind: els.locationDbKind?.value || "location",
+  };
+  if (!payload.city) {
+    setLocationDbStatus(els.locationDbStatus, "Nama kota wajib diisi.", "error");
+    return;
+  }
+  if (!payload.value) {
+    setLocationDbStatus(els.locationDbStatus, "Nilai lokasi atau kode pos wajib diisi.", "error");
+    return;
+  }
+  try {
+    const result = isEdit
+      ? await api.updateLocation(id, payload)
+      : await api.addLocation(payload);
+    if (!result?.success) {
+      throw new Error(result?.error || "Lokasi gagal disimpan.");
+    }
+    resetLocationForm();
+    setLocationDbStatus(
+      els.locationDbStatus,
+      isEdit ? "Lokasi berhasil diperbarui." : "Lokasi berhasil ditambahkan.",
+      "success",
+    );
+    appendLog(
+      `Database lokasi: ${payload.kind === "postal_code" ? "kode pos" : "lokasi"} ${payload.value} (${payload.city}) ${isEdit ? "diperbarui" : "ditambahkan"}.`,
+      "success",
+    );
+    await refreshLocationDatabaseData();
+  } catch (error) {
+    setLocationDbStatus(
+      els.locationDbStatus,
+      error instanceof Error ? error.message : String(error),
+      "error",
+    );
+  }
+}
+
+async function deleteLocationRow(item) {
+  if (!api?.deleteLocation) return;
+  const kindLabel = item.kind === "postal_code" ? "kode pos" : "lokasi";
+  if (!window.confirm(`Hapus ${kindLabel} "${item.value}" di ${item.city}?`)) return;
+  try {
+    const result = await api.deleteLocation(item.id);
+    if (!result?.success) {
+      throw new Error(result?.error || "Lokasi gagal dihapus.");
+    }
+    if (els.locationDbId?.value === String(item.id)) resetLocationForm();
+    setLocationDbStatus(
+      els.locationDbStatus,
+      `${item.kind === "postal_code" ? "Kode pos" : "Lokasi"} ${item.value} dihapus.`,
+      "success",
+    );
+    appendLog(
+      `Database lokasi: ${kindLabel} ${item.value} (${item.city}) dihapus.`,
+      "warn",
+    );
+    await refreshLocationDatabaseData();
+  } catch (error) {
+    setLocationDbStatus(
+      els.locationDbStatus,
+      error instanceof Error ? error.message : String(error),
+      "error",
+    );
+  }
+}
+
+function scheduleLocationDbSearch() {
+  if (state.locationDbSearchTimer) clearTimeout(state.locationDbSearchTimer);
+  state.locationDbSearchTimer = setTimeout(() => {
+    state.locationDbSearchTimer = null;
+    loadLocationDatabaseRows();
+  }, 250);
+}
+
+els.btnSaveCityDb?.addEventListener("click", saveCityRow);
+els.btnCancelCityEdit?.addEventListener("click", resetCityForm);
+els.btnSaveLocationDb?.addEventListener("click", saveLocationRow);
+els.btnCancelLocationEdit?.addEventListener("click", resetLocationForm);
+els.btnReloadLocationDb?.addEventListener("click", () => loadLocationDatabaseRows());
+els.locationDbSearch?.addEventListener("input", scheduleLocationDbSearch);
+els.locationDbCityFilter?.addEventListener("change", () => loadLocationDatabaseRows());
+els.locationDbKindFilter?.addEventListener("change", () => loadLocationDatabaseRows());
+els.locationDbCity?.addEventListener("change", () => {
+  const cityName = els.locationDbCity.value.trim().toLowerCase();
+  const match = state.locationDbCities.find(
+    (city) => String(city.name).toLowerCase() === cityName,
+  );
+  if (match && els.locationDbProvince && !els.locationDbProvince.value.trim()) {
+    els.locationDbProvince.value = match.province;
+  }
+});
+
 async function loadCities() {
-  if (!api?.listCities || !els.citySelector) return;
+  if (!api?.listCities) return false;
   let cities;
   try {
     cities = await api.listCities();
   } catch (error) {
     renderLocationChoices(error instanceof Error ? error.message : String(error));
     appendLog(`Gagal memuat database lokasi: ${error.message || error}`, "error");
-    return;
+    return false;
   }
-  for (const city of cities) {
-    const option = document.createElement("option");
-    option.value = city.name;
-    option.textContent = `${city.name} — ${city.province}`;
-    els.citySelector.appendChild(option);
+  state.locationDbCities = Array.isArray(cities) ? cities : [];
+
+  if (els.citySelector) {
+    const selectedCity = els.citySelector.value;
+    els.citySelector.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Pilih kota...";
+    els.citySelector.appendChild(placeholder);
+    for (const city of state.locationDbCities) {
+      const option = document.createElement("option");
+      option.value = city.name;
+      option.textContent = `${city.name} — ${city.province}`;
+      els.citySelector.appendChild(option);
+    }
+    if (
+      selectedCity &&
+      state.locationDbCities.some((city) => city.name === selectedCity)
+    ) {
+      els.citySelector.value = selectedCity;
+    }
   }
+
+  if (els.locationDbCityFilter) {
+    const selectedFilter = els.locationDbCityFilter.value;
+    els.locationDbCityFilter.replaceChildren();
+    const all = document.createElement("option");
+    all.value = "";
+    all.textContent = "Semua kota";
+    els.locationDbCityFilter.appendChild(all);
+    for (const city of state.locationDbCities) {
+      const option = document.createElement("option");
+      option.value = city.name;
+      option.textContent = `${city.name} (${city.valueCount ?? 0})`;
+      els.locationDbCityFilter.appendChild(option);
+    }
+    if (
+      selectedFilter &&
+      state.locationDbCities.some((city) => city.name === selectedFilter)
+    ) {
+      els.locationDbCityFilter.value = selectedFilter;
+    }
+  }
+
+  if (els.cityDbList) {
+    els.cityDbList.replaceChildren();
+    for (const city of state.locationDbCities) {
+      const option = document.createElement("option");
+      option.value = city.name;
+      els.cityDbList.appendChild(option);
+    }
+  }
+
+  renderCityDbTable();
+  return true;
 }
 
 const STATUS_LABELS = {
@@ -1266,7 +1630,12 @@ async function loadRunHistory() {
 
 bridgeIpc();
 loadAlarmSong();
-loadCities().catch((error) => appendLog(`Gagal memuat database lokasi: ${error.message}`, "error"));
+loadCities()
+  .then((loaded) => {
+    if (loaded) return loadLocationDatabaseRows();
+    return undefined;
+  })
+  .catch((error) => appendLog(`Gagal memuat database lokasi: ${error.message}`, "error"));
 loadRunHistory();
 
 (async () => {

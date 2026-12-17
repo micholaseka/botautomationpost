@@ -47,10 +47,10 @@ test("renderer plays looping alarm audio and supports changing the song", () => 
   assert.match(app, /api\.getAlarmSong/);
 });
 
-test("location textarea is editable and alarm controls are present", () => {
+test("location textarea stays database-driven and alarm controls are present", () => {
   const html = read("desktop/renderer/index.html");
   assert.match(html, /media-src[^"]*blob:/);
-  assert.match(html, /<textarea id="location"(?![^>]*readonly)[^>]*>/);
+  assert.match(html, /<textarea id="location"[^>]*readonly[^>]*>/);
   for (const id of [
     "alarmSongFile",
     "alarmSongName",

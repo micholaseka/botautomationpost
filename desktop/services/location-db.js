@@ -6,21 +6,264 @@ function escapeLike(value) {
   return value.replace(/[\\%_]/g, "\\$&");
 }
 
+function normalizeLocationId(value) {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Error("ID lokasi tidak valid.");
+  }
+  return id;
+}
+
+function normalizeCityName(value) {
+  return String(value ?? "").trim().toUpperCase();
+}
+
+function normalizeLocationInput(input = {}) {
+  const city = normalizeCityName(input?.city);
+  const province = String(input?.province ?? "").trim();
+  const value = String(input?.value ?? "").trim();
+  const kind = String(input?.kind ?? "location").trim();
+  if (!city) throw new Error("Nama kota wajib diisi.");
+  if (!value) throw new Error("Nilai lokasi wajib diisi.");
+  if (kind !== "postal_code" && kind !== "location") {
+    throw new Error("Jenis lokasi harus location atau postal_code.");
+  }
+  return { city, province, value, kind };
+}
+
 export class LocationDatabase {
   constructor(databasePath) {
     this.databasePath = databasePath;
-    this.db = new DatabaseSync(databasePath, { readOnly: true });
+    // The database is user-editable through the UI, so it must be opened
+    // read-write.
+    this.db = new DatabaseSync(databasePath);
+  }
+
+  withTransaction(callback) {
+    this.db.exec("BEGIN");
+    try {
+      const result = callback();
+      this.db.exec("COMMIT");
+      return result;
+    } catch (err) {
+      try {
+        this.db.exec("ROLLBACK");
+      } catch {
+        /* Transaction may already be aborted. */
+      }
+      throw err;
+    }
+  }
+
+  findCity(name) {
+    return this.db
+      .prepare("SELECT id, name, province FROM cities WHERE name = ? COLLATE NOCASE")
+      .get(String(name ?? "").trim());
+  }
+
+  ensureCity(city, province) {
+    const existing = this.findCity(city);
+    if (existing) {
+      return { id: existing.id, name: existing.name, province: existing.province };
+    }
+    if (!province) {
+      throw new Error("Provinsi wajib diisi untuk kota baru.");
+    }
+    const result = this.db
+      .prepare("INSERT INTO cities(name, province) VALUES (?, ?)")
+      .run(city, province);
+    return { id: Number(result.lastInsertRowid), name: city, province };
   }
 
   listCities() {
     return this.db.prepare(`
-      SELECT name, province
-      FROM cities
+      SELECT c.id, c.name, c.province, COUNT(v.id) AS valueCount
+      FROM cities c
+      LEFT JOIN location_values v ON v.city_id = c.id
+      GROUP BY c.id, c.name, c.province
       ORDER BY CASE
-        WHEN lower(province) IN ('jawa timur', 'east java') THEN 0
+        WHEN lower(c.province) IN ('jawa timur', 'east java') THEN 0
         ELSE 1
-      END, name
+      END, c.name
     `).all();
+  }
+
+  listLocations({ city = "", query = "", kind = "", limit = 500 } = {}) {
+    const safeLimit = Math.min(5000, Math.max(1, Number(limit) || 500));
+    const clauses = [];
+    const params = [];
+    const cityValue = String(city ?? "").trim();
+    if (cityValue) {
+      clauses.push("c.name = ? COLLATE NOCASE");
+      params.push(cityValue);
+    }
+    const kindValue = String(kind ?? "").trim();
+    if (kindValue) {
+      if (kindValue !== "postal_code" && kindValue !== "location") {
+        throw new Error("Jenis lokasi harus location atau postal_code.");
+      }
+      clauses.push("v.kind = ?");
+      params.push(kindValue);
+    }
+    const queryValue = String(query ?? "").trim();
+    if (queryValue) {
+      const pattern = `%${escapeLike(queryValue)}%`;
+      clauses.push(
+        "(v.value LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR c.province LIKE ? ESCAPE '\\')",
+      );
+      params.push(pattern, pattern, pattern);
+    }
+    const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+    return this.db.prepare(`
+      SELECT v.id AS id, c.id AS cityId, c.name AS city,
+             c.province AS province, v.value AS value, v.kind AS kind
+      FROM location_values v
+      JOIN cities c ON c.id = v.city_id
+      ${where}
+      ORDER BY c.name COLLATE NOCASE,
+        CASE WHEN v.kind = 'postal_code' THEN 0 ELSE 1 END,
+        v.value COLLATE NOCASE
+      LIMIT ?
+    `).all(...params, safeLimit);
+  }
+
+  addLocation(input = {}) {
+    const data = normalizeLocationInput(input);
+    const duplicate = this.db.prepare(`
+      SELECT v.id
+      FROM location_values v JOIN cities c ON c.id = v.city_id
+      WHERE c.name = ? COLLATE NOCASE AND v.value = ? AND v.kind = ?
+    `).get(data.city, data.value, data.kind);
+    if (duplicate) {
+      throw new Error(`Lokasi "${data.value}" sudah ada untuk kota ${data.city}.`);
+    }
+    return this.withTransaction(() => {
+      const city = this.ensureCity(data.city, data.province);
+      const result = this.db
+        .prepare(
+          "INSERT INTO location_values(city_id, value, kind) VALUES (?, ?, ?)",
+        )
+        .run(city.id, data.value, data.kind);
+      return {
+        id: Number(result.lastInsertRowid),
+        cityId: city.id,
+        city: city.name,
+        province: city.province,
+        value: data.value,
+        kind: data.kind,
+      };
+    });
+  }
+
+  updateLocation(id, input = {}) {
+    const locationId = normalizeLocationId(id);
+    const current = this.db.prepare(`
+      SELECT v.id, v.value, v.kind, c.id AS cityId,
+             c.name AS city, c.province AS province
+      FROM location_values v JOIN cities c ON c.id = v.city_id
+      WHERE v.id = ?
+    `).get(locationId);
+    if (!current) throw new Error("Data lokasi tidak ditemukan.");
+
+    const data = normalizeLocationInput(input);
+    const duplicate = this.db.prepare(`
+      SELECT v.id
+      FROM location_values v JOIN cities c ON c.id = v.city_id
+      WHERE c.name = ? COLLATE NOCASE AND v.value = ? AND v.kind = ? AND v.id <> ?
+    `).get(data.city, data.value, data.kind, locationId);
+    if (duplicate) {
+      throw new Error(`Lokasi "${data.value}" sudah ada untuk kota ${data.city}.`);
+    }
+    return this.withTransaction(() => {
+      const city = this.ensureCity(data.city, data.province);
+      this.db
+        .prepare(
+          "UPDATE location_values SET city_id = ?, value = ?, kind = ? WHERE id = ?",
+        )
+        .run(city.id, data.value, data.kind, locationId);
+      return {
+        id: locationId,
+        cityId: city.id,
+        city: city.name,
+        province: city.province,
+        value: data.value,
+        kind: data.kind,
+      };
+    });
+  }
+
+  deleteLocation(id) {
+    const locationId = normalizeLocationId(id);
+    const result = this.db
+      .prepare("DELETE FROM location_values WHERE id = ?")
+      .run(locationId);
+    if (Number(result.changes) === 0) {
+      throw new Error("Data lokasi tidak ditemukan.");
+    }
+    return { id: locationId, deleted: true };
+  }
+
+  addCity(input = {}) {
+    const name = normalizeCityName(input?.name);
+    const province = String(input?.province ?? "").trim();
+    if (!name) throw new Error("Nama kota wajib diisi.");
+    if (!province) throw new Error("Provinsi wajib diisi.");
+    if (this.findCity(name)) {
+      throw new Error("Kota tersebut sudah ada di database.");
+    }
+    const result = this.db
+      .prepare("INSERT INTO cities(name, province) VALUES (?, ?)")
+      .run(name, province);
+    return {
+      id: Number(result.lastInsertRowid),
+      name,
+      province,
+      valueCount: 0,
+    };
+  }
+
+  updateCity(id, input = {}) {
+    const cityId = normalizeLocationId(id);
+    const current = this.db
+      .prepare("SELECT id, name, province FROM cities WHERE id = ?")
+      .get(cityId);
+    if (!current) throw new Error("Kota tidak ditemukan.");
+    const name = normalizeCityName(input?.name ?? current.name);
+    const province = String(input?.province ?? current.province).trim();
+    if (!name) throw new Error("Nama kota wajib diisi.");
+    if (!province) throw new Error("Provinsi wajib diisi.");
+    const duplicate = this.db
+      .prepare(
+        "SELECT id FROM cities WHERE name = ? COLLATE NOCASE AND id <> ?",
+      )
+      .get(name, cityId);
+    if (duplicate) throw new Error("Kota tersebut sudah ada di database.");
+    this.db
+      .prepare("UPDATE cities SET name = ?, province = ? WHERE id = ?")
+      .run(name, province, cityId);
+    const valueCount = this.db
+      .prepare("SELECT COUNT(*) AS count FROM location_values WHERE city_id = ?")
+      .get(cityId).count;
+    return { id: cityId, name, province, valueCount };
+  }
+
+  deleteCity(id) {
+    const cityId = normalizeLocationId(id);
+    const current = this.db
+      .prepare("SELECT id FROM cities WHERE id = ?")
+      .get(cityId);
+    if (!current) throw new Error("Kota tidak ditemukan.");
+    return this.withTransaction(() => {
+      const valuesResult = this.db
+        .prepare("DELETE FROM location_values WHERE city_id = ?")
+        .run(cityId);
+      this.db.prepare("DELETE FROM cities WHERE id = ?").run(cityId);
+      return {
+        id: cityId,
+        deleted: true,
+        deletedLocations: Number(valuesResult.changes),
+      };
+    });
   }
 
   byCity(city, limit = 100) {

@@ -175,8 +175,8 @@
                                         <label><input type="radio" name="locationMode" value="postal"> Kode pos saja</label>
                                     </div>
                                     <div id="locationChoices" class="location-choices" aria-live="polite"></div>
-                                    <textarea id="location" class="location-input" rows="3" placeholder="Lokasi terpilih muncul di sini; bisa diedit manual, pisahkan dengan /"></textarea>
-                                    <p class="help-text">Pilih kota, lalu centang lokasi/kode pos. Data lokasi di kotak teks bisa diedit manual: pisahkan tiap lokasi dengan <code>/</code> atau baris baru. Lokasi tambahan memakai kota yang sedang dipilih.</p>
+                                    <textarea id="location" class="location-input" rows="3" placeholder="Lokasi terpilih akan muncul di sini" readonly></textarea>
+                                    <p class="help-text">Pilih kota, lalu centang lokasi/kode pos yang masuk daftar posting. Untuk menambah atau mengubah data lokasi, gunakan kartu Database Lokasi di bawah.</p>
                                 </div>
 
                                 <div class="manual-step" role="note">
@@ -234,6 +234,123 @@
                                     Batalkan batch
                                 </button>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Location Database Card -->
+                    <div class="card" id="locationDatabaseCard">
+                        <div class="card-header">
+                            <h2>3. Database Lokasi</h2>
+                            <span class="badge badge-db" id="locationDbCount">0 lokasi</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-desc">
+                                Edit data kota, lokasi, dan kode pos yang dipakai bot. Perubahan langsung disimpan ke database lokasi.
+                            </p>
+
+                            <section class="location-db-panel" aria-labelledby="cityDbTitle">
+                                <h3 id="cityDbTitle">Kota</h3>
+                                <div class="db-form-row db-form-row-city">
+                                    <input type="hidden" id="cityDbId">
+                                    <div class="form-group">
+                                        <label for="cityDbName">Nama Kota</label>
+                                        <input type="text" id="cityDbName" placeholder="Contoh: SURABAYA">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cityDbProvince">Provinsi</label>
+                                        <input type="text" id="cityDbProvince" placeholder="Contoh: Jawa Timur">
+                                    </div>
+                                    <div class="db-actions">
+                                        <button type="button" class="secondary-btn" id="btnSaveCityDb">Tambah Kota</button>
+                                        <button type="button" class="secondary-btn" id="btnCancelCityEdit" hidden>Batal</button>
+                                    </div>
+                                </div>
+                                <p class="help-text db-status" id="cityDbStatus" role="status" aria-live="polite"></p>
+                                <div class="run-table-wrap location-db-table-wrap">
+                                    <table class="run-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Kota</th>
+                                                <th>Provinsi</th>
+                                                <th>Lokasi</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="cityDbTableBody">
+                                            <tr><td colspan="4">Memuat data kota...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+
+                            <section class="location-db-panel" aria-labelledby="locationDbTitle">
+                                <h3 id="locationDbTitle">Lokasi &amp; Kode Pos</h3>
+                                <div class="location-db-filters">
+                                    <div class="form-group">
+                                        <label for="locationDbSearch">Cari</label>
+                                        <input type="text" id="locationDbSearch" placeholder="Cari kota, lokasi, atau kode pos">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="locationDbCityFilter">Filter Kota</label>
+                                        <select id="locationDbCityFilter">
+                                            <option value="">Semua kota</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="locationDbKindFilter">Jenis</label>
+                                        <select id="locationDbKindFilter">
+                                            <option value="">Semua jenis</option>
+                                            <option value="location">Lokasi</option>
+                                            <option value="postal_code">Kode pos</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="db-form-row">
+                                    <input type="hidden" id="locationDbId">
+                                    <div class="form-group">
+                                        <label for="locationDbCity">Kota</label>
+                                        <input type="text" id="locationDbCity" list="cityDbList" placeholder="Nama kota">
+                                        <datalist id="cityDbList"></datalist>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="locationDbProvince">Provinsi (kota baru)</label>
+                                        <input type="text" id="locationDbProvince" placeholder="Contoh: Jawa Timur">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="locationDbKind">Jenis</label>
+                                        <select id="locationDbKind">
+                                            <option value="location">Lokasi</option>
+                                            <option value="postal_code">Kode pos</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="locationDbValue">Nilai Lokasi / Kode Pos</label>
+                                        <input type="text" id="locationDbValue" placeholder="Contoh: JALAN A atau 60111">
+                                    </div>
+                                </div>
+                                <div class="db-actions">
+                                    <button type="button" class="secondary-btn" id="btnSaveLocationDb">Tambah Lokasi</button>
+                                    <button type="button" class="secondary-btn" id="btnCancelLocationEdit" hidden>Batal</button>
+                                    <button type="button" class="secondary-btn" id="btnReloadLocationDb">Muat Ulang</button>
+                                </div>
+                                <p class="help-text db-status" id="locationDbStatus" role="status" aria-live="polite"></p>
+                                <div class="run-table-wrap location-db-table-wrap">
+                                    <table class="run-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Kota</th>
+                                                <th>Provinsi</th>
+                                                <th>Nilai</th>
+                                                <th>Jenis</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="locationDbTableBody">
+                                            <tr><td colspan="5">Memuat data lokasi...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
                         </div>
                     </div>
                 </section>

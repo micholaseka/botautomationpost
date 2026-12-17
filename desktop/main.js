@@ -102,14 +102,21 @@ if (marketplaceFieldsError) {
     setImmediate(() => sendToRenderer('marketplace-fields-error', 'Data kategori Marketplace gagal dimuat.'));
 }
 
-const locationDbPath = app.isPackaged
+const bundledLocationDbPath = app.isPackaged
     ? path.join(process.resourcesPath, 'locations.sqlite')
     : path.join(__dirname, '..', 'data', 'locations.sqlite');
+const editableLocationDbPath = app.isPackaged
+    ? path.join(userDataDirectory, 'locations.sqlite')
+    : bundledLocationDbPath;
 
 let locations = null;
 let locationDbError = '';
 try {
-    locations = openLocationDatabase(locationDbPath);
+    if (app.isPackaged && !fs.existsSync(editableLocationDbPath) && fs.existsSync(bundledLocationDbPath)) {
+        fs.mkdirSync(userDataDirectory, { recursive: true });
+        fs.copyFileSync(bundledLocationDbPath, editableLocationDbPath);
+    }
+    locations = openLocationDatabase(editableLocationDbPath);
 } catch (err) {
     locationDbError = err instanceof Error ? err.message : String(err);
 }
@@ -237,11 +244,29 @@ ipcMain.handle('cancel-post', async () => {
     }
 });
 
-function locationDatabaseError(operation, err) {
+function locationDatabaseErrorMessage(operation, err) {
     const message = err instanceof Error ? err.message : String(err);
-    const error = `Gagal ${operation} database lokasi: ${message}`;
+    return `Gagal ${operation} database lokasi: ${message}`;
+}
+
+function locationDatabaseError(operation, err) {
+    const error = locationDatabaseErrorMessage(operation, err);
     sendToRenderer('locations:error', error);
     throw new Error(error);
+}
+
+function runLocationMutation(operation, callback) {
+    if (!locations) {
+        return {
+            success: false,
+            error: locationDatabaseErrorMessage(operation, locationDbError)
+        };
+    }
+    try {
+        return { success: true, data: callback(locations) };
+    } catch (err) {
+        return { success: false, error: locationDatabaseErrorMessage(operation, err) };
+    }
 }
 
 ipcMain.handle('locations:list-cities', () => {
@@ -269,6 +294,32 @@ ipcMain.handle('locations:search', (_event, query) => {
         return locationDatabaseError('mencari di', err);
     }
 });
+ipcMain.handle('locations:list', (_event, filters = {}) => {
+    if (!locations) return locationDatabaseError('memuat daftar lokasi dari', locationDbError);
+    try {
+        return locations.listLocations(filters || {});
+    } catch (err) {
+        return locationDatabaseError('memuat daftar lokasi dari', err);
+    }
+});
+ipcMain.handle('locations:add', (_event, input) =>
+    runLocationMutation('menambah lokasi ke', (database) => database.addLocation(input))
+);
+ipcMain.handle('locations:update', (_event, id, input) =>
+    runLocationMutation('mengubah lokasi di', (database) => database.updateLocation(id, input))
+);
+ipcMain.handle('locations:delete', (_event, id) =>
+    runLocationMutation('menghapus lokasi dari', (database) => database.deleteLocation(id))
+);
+ipcMain.handle('locations:add-city', (_event, input) =>
+    runLocationMutation('menambah kota ke', (database) => database.addCity(input))
+);
+ipcMain.handle('locations:update-city', (_event, id, input) =>
+    runLocationMutation('mengubah kota di', (database) => database.updateCity(id, input))
+);
+ipcMain.handle('locations:delete-city', (_event, id) =>
+    runLocationMutation('menghapus kota dari', (database) => database.deleteCity(id))
+);
 
 ipcMain.handle('runs:latest', () => {
     if (!ledger) return { error: ledgerError || 'Ledger run tidak tersedia.' };
@@ -413,6 +464,11 @@ app.on('window-all-closed', async () => {
 
 app.on('before-quit', async () => {
     await automation.close();
+    try {
+        locations?.close();
+    } catch {
+        /* Location database may already be closed. */
+    }
     try {
         ledger?.close();
     } catch {

@@ -24,7 +24,9 @@ Gunakan `npm install` bila `package-lock.json` sedang diubah.
 
 ## Data lokasi
 
-Database lokasi dibaca dari `data/locations.sqlite`. File ini sudah ada di repository, tetapi bisa dibuat ulang dari CSV.
+Database lokasi dibaca dari `data/locations.sqlite`. File ini sudah ada di repository dan dapat diedit langsung dari aplikasi melalui kartu **Database Lokasi** (tambah, edit, hapus kota dan lokasi/kode pos). Pada aplikasi terpaket, database disalin ke folder data pengguna saat pertama kali dijalankan agar perubahan pengguna tersimpan.
+
+Database juga bisa dibuat ulang dari CSV (perintah ini menimpa perubahan manual pada database).
 
 CSV default: `AKUN BARU STRATEGI BARU(kota).csv`.
 

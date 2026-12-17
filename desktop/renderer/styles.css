@@ -149,6 +149,23 @@ select { cursor: pointer; color-scheme: dark; }
 .alarm-status { padding: 10px; border: 1px solid rgba(255,104,104,.45); border-radius: 8px; background: rgba(255,104,104,.1); color: #ffd0d0; font-size: 11px; line-height: 1.45; }
 .alarm-status strong { display: block; color: var(--red); font-size: 11px; letter-spacing: .04em; }
 .alarm-status p { margin: 4px 0 8px; }
+.badge-db { color: var(--yellow-bright); background: var(--yellow-dim); }
+.location-db-panel + .location-db-panel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.location-db-panel h3 { margin: 0 0 12px; color: #e7e2d3; font-size: 12px; }
+.location-db-filters, .db-form-row { display: grid; gap: 10px; margin-bottom: 10px; }
+.location-db-filters { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .8fr); }
+.db-form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+.db-form-row-city { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) auto; align-items: end; }
+.location-db-panel .form-group { margin-bottom: 0; }
+.db-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.db-form-row .db-actions { margin-bottom: 0; }
+.db-status { min-height: 16px; margin: 0 0 8px; }
+.db-status.success { color: var(--green); }
+.db-status.error { color: var(--red); }
+.location-db-table-wrap { max-height: 260px; }
+.db-table-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.db-table-actions .secondary-btn { padding: 4px 7px; font-size: 10px; }
+.db-danger { color: #ffb3b3; border-color: rgba(255,104,104,.32); }
 .form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 14px; border: 1px solid transparent; border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; font-weight: 800; transition: transform var(--ease), background var(--ease), border-color var(--ease), color var(--ease); }
 .btn:hover:not(:disabled) { transform: translateY(-1px); }
@@ -241,7 +258,7 @@ select { cursor: pointer; color-scheme: dark; }
     .form-section, .sidebar { padding: 14px; }
     .hero-panel { display: block; padding: 18px; }
     .hero-metrics { justify-content: flex-start; margin-top: 18px; }
-    .form-row { grid-template-columns: 1fr; }
+    .form-row, .location-db-filters, .db-form-row, .db-form-row-city { grid-template-columns: 1fr; }
     .card-header { align-items: flex-start; }
     .badge-lock { max-width: 125px; text-align: center; }
     .form-actions .btn { flex: 1 1 100%; }
