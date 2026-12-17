@@ -376,6 +376,39 @@ function estimateMinutes(total) {
   return Math.max(1, Math.ceil((total * 45) / 60));
 }
 
+function formatPriceInput(value) {
+  const digits = String(value ?? "")
+    .replace(/\D/g, "")
+    .replace(/^0+(?=\d)/, "");
+  if (!digits) return "";
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function handlePriceInput() {
+  const input = els.price;
+  const raw = input.value;
+  const caret = input.selectionStart ?? raw.length;
+  const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, "").length;
+  const formatted = formatPriceInput(raw);
+  input.value = formatted;
+  if (document.activeElement === input) {
+    let position = 0;
+    if (digitsBeforeCaret > 0) {
+      let seen = 0;
+      position = formatted.length;
+      for (let index = 0; index < formatted.length; index += 1) {
+        if (/\d/.test(formatted[index])) seen += 1;
+        if (seen === digitsBeforeCaret) {
+          position = index + 1;
+          break;
+        }
+      }
+    }
+    input.setSelectionRange(position, position);
+  }
+  updatePairingInfo();
+}
+
 function updateMetrics() {
   const total = getEffectivePostings();
   state.totalPosts = total;
@@ -471,7 +504,7 @@ els.location.addEventListener("input", updatePairingInfo);
 els.loops.addEventListener("input", updatePairingInfo);
 els.maxPosts.addEventListener("input", updatePairingInfo);
 els.title.addEventListener("input", updatePairingInfo);
-els.price.addEventListener("input", updatePairingInfo);
+els.price.addEventListener("input", handlePriceInput);
 
 els.btnChooseAlarmSong?.addEventListener("click", () => {
   els.alarmSongFile?.click();
@@ -626,6 +659,9 @@ function validateListing() {
     return `Judul produk maksimal ${MAX_TITLE_LENGTH} karakter.`;
   }
   if (!els.price.value.trim()) return "Harga wajib diisi.";
+  if (Number(els.price.value.replace(/\D/g, "")) <= 0) {
+    return "Harga produk wajib berupa angka lebih dari 0.";
+  }
   if (!els.category.value) return "Pilih kategori utama Marketplace.";
 
   if (els.category.value !== "vehicles" && !els.subcategory.value) {

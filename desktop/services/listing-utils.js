@@ -33,6 +33,16 @@ export function buildPostingPlan(locationTargets = [], loops = 1, maxPosts = DEF
   };
 }
 
+// Format a price for display with Indonesian thousands separators:
+// "1500000" -> "1.500.000". Empty or non-numeric input becomes "".
+export function formatPriceInput(value) {
+  const digits = String(value ?? "")
+    .replace(/\D/g, "")
+    .replace(/^0+(?=\d)/, "");
+  if (!digits) return "";
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
 // Parse a price typed by a human. "1,5" must stay 1.5, never become 15.
 // "1.500", "1,500" and "Rp 1.500.000" are read as thousands separators.
 export function parsePriceInput(value) {

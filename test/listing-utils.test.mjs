@@ -4,8 +4,21 @@ import {
   buildPostingPlan,
   clampMaxPosts,
   estimateRunMinutes,
+  formatPriceInput,
   parsePriceInput,
 } from "../desktop/services/listing-utils.js";
+
+test("formatPriceInput adds Indonesian thousands separators", () => {
+  assert.equal(formatPriceInput("1500000"), "1.500.000");
+  assert.equal(formatPriceInput("1500"), "1.500");
+  assert.equal(formatPriceInput("999"), "999");
+  assert.equal(formatPriceInput("Rp 1.500.000"), "1.500.000");
+  assert.equal(formatPriceInput("001500"), "1.500");
+  assert.equal(formatPriceInput("0"), "0");
+  assert.equal(formatPriceInput(""), "");
+  assert.equal(formatPriceInput("abc"), "");
+  assert.equal(parsePriceInput(formatPriceInput("1500000")), "1500000");
+});
 
 test("parsePriceInput keeps a decimal comma as a decimal, never as thousands", () => {
   assert.equal(parsePriceInput("1,5"), "1.5");
