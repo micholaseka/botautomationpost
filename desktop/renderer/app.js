@@ -1,4 +1,5 @@
 const MAX_POSTS = 200;
+const MAX_TITLE_LENGTH = 99;
 
 const state = {
   photos: [],
@@ -620,6 +621,9 @@ function validateListing() {
   if (!marketplaceFieldsReady) return "Data kategori Marketplace masih dimuat. Tunggu sebentar.";
   if (!state.photos.length) return "Pilih minimal satu foto produk.";
   if (!els.title.value.trim()) return "Judul produk wajib diisi.";
+  if (els.title.value.trim().length > MAX_TITLE_LENGTH) {
+    return `Judul produk maksimal ${MAX_TITLE_LENGTH} karakter.`;
+  }
   if (!els.price.value.trim()) return "Harga wajib diisi.";
   if (!els.category.value) return "Pilih kategori utama Marketplace.";
 

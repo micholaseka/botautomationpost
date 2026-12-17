@@ -2,6 +2,7 @@
 
 export const DEFAULT_MAX_POSTS_PER_RUN = 100;
 export const MAX_POSTS = 200;
+export const MAX_TITLE_LENGTH = 99;
 export const SECONDS_PER_POSTING_ESTIMATE = 45;
 
 export function clampMaxPosts(value, fallback = DEFAULT_MAX_POSTS_PER_RUN) {

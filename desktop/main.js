@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'url';
 import { AutomationService } from './services/automation.js';
 import { openLocationDatabase } from './services/location-db.js';
-import { MAX_POSTS } from './services/listing-utils.js';
+import { MAX_POSTS, MAX_TITLE_LENGTH } from './services/listing-utils.js';
 import { RunLedger } from './services/run-ledger.js';
 import {
     DEFAULT_ALARM_FILENAME,
@@ -184,8 +184,8 @@ function ensureStartPayload(payload) {
     if (payload.photos.some((photo) => typeof photo !== 'string' || !photo.trim())) {
         throw new Error('Path foto tidak valid.');
     }
-    if (typeof payload.title !== 'string' || payload.title.trim().length > 200) {
-        throw new Error('Judul produk tidak valid atau lebih dari 200 karakter.');
+    if (typeof payload.title !== 'string' || payload.title.trim().length > MAX_TITLE_LENGTH) {
+        throw new Error(`Judul produk tidak valid atau lebih dari ${MAX_TITLE_LENGTH} karakter.`);
     }
     if (typeof payload.description !== 'string' || payload.description.length > 10000) {
         throw new Error('Deskripsi produk lebih dari 10000 karakter.');

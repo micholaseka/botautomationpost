@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import { BrowserSession } from "./browser-session.js";
 import {
+  MAX_TITLE_LENGTH,
   buildPostingPlan,
   clampMaxPosts,
   parsePriceInput,
@@ -648,6 +649,8 @@ export class RunController extends BrowserSession {
     const maxPosts = clampMaxPosts(payload.maxPosts ?? this.maxPostsPerRun, this.maxPostsPerRun);
 
     if (!title) throw new Error("Judul produk wajib diisi.");
+    if (title.length > MAX_TITLE_LENGTH)
+      throw new Error(`Judul produk maksimal ${MAX_TITLE_LENGTH} karakter.`);
     if (!price || Number(price) <= 0)
       throw new Error("Harga produk wajib berupa angka lebih dari 0.");
     if (!locationTargets.length)
