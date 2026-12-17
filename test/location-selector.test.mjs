@@ -94,15 +94,64 @@ test("PRD 5.4: tier 3 wins when only the postal label is present", () => {
   assert.equal(result.tier, 3);
 });
 
-test("PRD 5.4: equal tier picks the first dropdown entry", () => {
+test("PRD 5.4: equal best candidates are ambiguous instead of guessing", () => {
   const result = rankSuggestions(
     ["Surabaya, Jawa Timur", "Surabaya, East Java"],
     postalTarget,
   );
+  assert.equal(result.status, "ambiguous");
+  assert.equal(result.index, null);
+  assert.equal(result.text, null);
+  assert.equal(result.tier, 1);
+  assert.equal(result.reason, "AMBIGUOUS_SUGGESTION");
+  assert.equal(result.candidateCount, 2);
+  assert.equal(result.relevantCount, 2);
+});
+
+test("exact target match wins over a broader same-tier label", () => {
+  const exactTarget = {
+    value: "Surabaya, East Java",
+    kind: "location",
+    city: "Surabaya",
+  };
+  const result = rankSuggestions(
+    ["Surabaya, East Java, Indonesia", "Surabaya, East Java"],
+    exactTarget,
+  );
+  assert.equal(result.status, "selected");
+  assert.equal(result.index, 1);
+  assert.equal(result.text, "Surabaya, East Java");
+  assert.equal(result.tier, 1);
+});
+
+test("identical normalized labels are not treated as ambiguous", () => {
+  const result = rankSuggestions(
+    ["Surabaya, East Java", "Surabaya,  East Java"],
+    postalTarget,
+  );
   assert.equal(result.status, "selected");
   assert.equal(result.index, 0);
-  assert.equal(result.text, "Surabaya, Jawa Timur");
-  assert.equal(result.tier, 1);
+  assert.equal(result.text, "Surabaya, East Java");
+});
+
+test("location target requires the value in the suggestion, not only the city", () => {
+  const streetTarget = {
+    value: "JALAN A",
+    kind: "location",
+    city: "SURABAYA",
+  };
+  assert.equal(isRelevantSuggestion("Surabaya, East Java", streetTarget), false);
+  assert.equal(
+    isRelevantSuggestion("Jalan A, Surabaya, East Java", streetTarget),
+    true,
+  );
+  const result = rankSuggestions(["Surabaya, East Java"], streetTarget);
+  assert.equal(result.status, "skipped");
+  assert.equal(result.reason, "NO_QUALIFIED_SUGGESTION");
+  assert.equal(
+    verifySelectedLabel("Surabaya, East Java", streetTarget).ok,
+    false,
+  );
 });
 
 test("PRD 5.4: irrelevant city is rejected by the relevance gate", () => {

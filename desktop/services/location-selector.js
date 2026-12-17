@@ -43,20 +43,32 @@ export function resolvePriorityTiers(priorities, { postalCode = "" } = {}) {
   return tiers;
 }
 
-export function isRelevantSuggestion(suggestionText, target) {
+function relevanceMatchRank(suggestionText, target) {
   const suggestion = normalizeLocationText(suggestionText);
-  if (!suggestion) return false;
+  if (!suggestion) return null;
 
   const value = normalizeLocationText(target?.value ?? "");
   const city = normalizeLocationText(target?.city ?? "");
-  if (!value && !city) return false;
+  if (!value && !city) return null;
 
-  // Both postal_code and location targets pass when the target value or city
-  // appears in the suggestion. Postal targets need the city fallback because
-  // labels such as "Surabaya, East Java" do not repeat the postal code.
-  if (value && suggestion.includes(value)) return true;
-  if (city && suggestion.includes(city)) return true;
-  return false;
+  if (value && suggestion.includes(value)) {
+    if (suggestion === value) return 0;
+    if (suggestion.startsWith(`${value} `)) return 1;
+    return 2;
+  }
+
+  // A postal label such as "Surabaya, East Java" often omits the postal code,
+  // so postal targets may still match by city. A street/location target must
+  // contain the value itself; city-only matches are too broad and caused the
+  // bot to publish in the wrong location.
+  if (target?.kind === "postal_code" && city && suggestion.includes(city)) {
+    return 3;
+  }
+  return null;
+}
+
+export function isRelevantSuggestion(suggestionText, target) {
+  return relevanceMatchRank(suggestionText, target) !== null;
 }
 
 export function suggestionTier(suggestionText, tiers) {
@@ -89,8 +101,14 @@ export function rankSuggestions(
 
   const candidates = [];
   list.forEach((text, index) => {
-    if (!isRelevantSuggestion(text, target ?? {})) return;
-    candidates.push({ index, text, tier: suggestionTier(text, tiers) });
+    const matchRank = relevanceMatchRank(text, target ?? {});
+    if (matchRank === null) return;
+    candidates.push({
+      index,
+      text,
+      tier: suggestionTier(text, tiers),
+      matchRank,
+    });
   });
 
   const relevantCount = candidates.length;
@@ -121,7 +139,32 @@ export function rankSuggestions(
   }
 
   const bestTier = Math.min(...tiered.map((candidate) => candidate.tier));
-  const chosen = tiered.find((candidate) => candidate.tier === bestTier);
+  const bestTierCandidates = tiered.filter(
+    (candidate) => candidate.tier === bestTier,
+  );
+  const bestMatchRank = Math.min(
+    ...bestTierCandidates.map((candidate) => candidate.matchRank),
+  );
+  const finalists = bestTierCandidates.filter(
+    (candidate) => candidate.matchRank === bestMatchRank,
+  );
+  const distinctLabels = new Set(
+    finalists.map((candidate) => normalizeLocationText(candidate.text)),
+  );
+
+  if (distinctLabels.size > 1) {
+    return {
+      status: "ambiguous",
+      index: null,
+      text: null,
+      tier: bestTier,
+      candidateCount,
+      reason: "AMBIGUOUS_SUGGESTION",
+      relevantCount,
+    };
+  }
+
+  const chosen = finalists[0];
 
   return {
     status: "selected",
