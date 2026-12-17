@@ -1,12 +1,13 @@
 // Pure helpers for listing payloads. No browser or Electron dependency.
 
 export const DEFAULT_MAX_POSTS_PER_RUN = 100;
+export const MAX_POSTS = 200;
 export const SECONDS_PER_POSTING_ESTIMATE = 45;
 
 export function clampMaxPosts(value, fallback = DEFAULT_MAX_POSTS_PER_RUN) {
   const parsed = Number.parseInt(value, 10);
   if (!Number.isInteger(parsed) || parsed < 1) return fallback;
-  return Math.min(1000, parsed);
+  return Math.min(MAX_POSTS, parsed);
 }
 
 export function buildPostingPlan(locationTargets = [], loops = 1, maxPosts = DEFAULT_MAX_POSTS_PER_RUN) {

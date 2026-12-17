@@ -33,7 +33,8 @@ test("clampMaxPosts applies a safe default and hard ceiling", () => {
   assert.equal(clampMaxPosts(undefined, 100), 100);
   assert.equal(clampMaxPosts(0, 100), 100);
   assert.equal(clampMaxPosts("25", 100), 25);
-  assert.equal(clampMaxPosts(5000, 100), 1000);
+  assert.equal(clampMaxPosts(1000), 200);
+  assert.equal(clampMaxPosts(5000, 100), 200);
 });
 
 test("buildPostingPlan orders loops then locations and caps the total", () => {

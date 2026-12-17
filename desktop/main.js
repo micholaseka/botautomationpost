@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'url';
 import { AutomationService } from './services/automation.js';
 import { openLocationDatabase } from './services/location-db.js';
+import { MAX_POSTS } from './services/listing-utils.js';
 import { RunLedger } from './services/run-ledger.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -39,7 +40,7 @@ function readSettings() {
     try {
         const value = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
         return {
-            maxPosts: Math.min(1000, Math.max(1, Number.parseInt(value.maxPosts, 10) || DEFAULT_MAX_POSTS)),
+            maxPosts: Math.min(MAX_POSTS, Math.max(1, Number.parseInt(value.maxPosts, 10) || DEFAULT_MAX_POSTS)),
             showBrowser: value.showBrowser !== false
         };
     } catch {
@@ -261,7 +262,7 @@ ipcMain.handle('runs:csv', (_event, runId) => {
 ipcMain.handle('marketplace-fields', () => marketplaceFields);
 ipcMain.handle('settings:get', () => settings);
 ipcMain.handle('settings:set-max-posts', (_event, value) => {
-    const maxPosts = Math.min(1000, Math.max(1, Number.parseInt(value, 10) || DEFAULT_MAX_POSTS));
+    const maxPosts = Math.min(MAX_POSTS, Math.max(1, Number.parseInt(value, 10) || DEFAULT_MAX_POSTS));
     settings.maxPosts = maxPosts;
     automation.maxPostsPerRun = maxPosts;
     writeSettings(settings);

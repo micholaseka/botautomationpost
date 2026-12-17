@@ -1,3 +1,5 @@
+const MAX_POSTS = 200;
+
 const state = {
   photos: [],
   locationChoices: [],
@@ -252,7 +254,7 @@ async function loadLocationChoices() {
 }
 
 function getMaxPosts() {
-  return Math.max(1, Math.min(1000, Number.parseInt(els.maxPosts.value, 10) || 1));
+  return Math.max(1, Math.min(MAX_POSTS, Number.parseInt(els.maxPosts.value, 10) || 1));
 }
 
 function getPlannedPostings() {
@@ -468,8 +470,8 @@ function validateListing() {
   }
 
   const maxPosts = Number.parseInt(els.maxPosts.value, 10);
-  if (Number.isNaN(maxPosts) || maxPosts < 1 || maxPosts > 1000) {
-    return "Batas posting per run harus antara 1 sampai 1000.";
+  if (Number.isNaN(maxPosts) || maxPosts < 1 || maxPosts > MAX_POSTS) {
+    return `Batas posting per run harus antara 1 sampai ${MAX_POSTS}.`;
   }
 
   const effective = getEffectivePostings();
