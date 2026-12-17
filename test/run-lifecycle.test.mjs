@@ -208,11 +208,11 @@ test("crash after publish click is UNCONFIRMED and never reposted automatically"
   assertSummaryInvariant(result.summary);
 });
 
-test("listing found becomes PUBLISHED with one attempt and no retry", async (t) => {
+test("UNCONFIRMED is final and never retried automatically", async (t) => {
   const ledger = withLedger(t);
   const { runId } = seedRun(ledger, ["QUEUED"]);
   const automation = lifecycleService(t, ledger, {
-    fakePage: new FakePage("Your listings Surabaya Sepatu"),
+    fakePage: new FakePage("Your listings"),
   });
   let calls = 0;
   automation.executeSinglePost = async () => {
@@ -224,12 +224,13 @@ test("listing found becomes PUBLISHED with one attempt and no retry", async (t) 
   const [item] = ledger.listItems(runId);
 
   assert.equal(calls, 1);
-  assert.equal(item.status, "PUBLISHED");
+  assert.equal(item.status, "UNCONFIRMED");
+  assert.equal(item.error_code, "PUBLISH_UNCONFIRMED");
   assert.equal(item.attempts, 1);
   assertSummaryInvariant(result.summary);
 });
 
-test("listing absent retries at most once and can finish PUBLISHED", async (t) => {
+test("UNCONFIRMED is not reposted even when the listing page shows the item absent", async (t) => {
   const ledger = withLedger(t);
   const { runId } = seedRun(ledger, ["QUEUED"]);
   const automation = lifecycleService(t, ledger, {
@@ -241,19 +242,18 @@ test("listing absent retries at most once and can finish PUBLISHED", async (t) =
     if (calls === 1) {
       return { status: "UNCONFIRMED", errorCode: "PUBLISH_UNCONFIRMED" };
     }
-    return { status: "PUBLISHED", evidence: "url" };
+    return { status: "PUBLISHED", evidence: "message" };
   };
 
-  const result = await resume(automation, runId);
+  await resume(automation, runId);
   const [item] = ledger.listItems(runId);
 
-  assert.equal(calls, 2);
-  assert.equal(item.status, "PUBLISHED");
-  assert.equal(item.attempts, 2);
-  assertSummaryInvariant(result.summary);
+  assert.equal(calls, 1);
+  assert.equal(item.status, "UNCONFIRMED");
+  assert.equal(item.attempts, 1);
 });
 
-test("listing unknown keeps UNCONFIRMED without retry", async (t) => {
+test("UNCONFIRMED stays final when the listing page is unreadable", async (t) => {
   const ledger = withLedger(t);
   const { runId } = seedRun(ledger, ["QUEUED"]);
   const automation = lifecycleService(t, ledger, {

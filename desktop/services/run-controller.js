@@ -380,7 +380,6 @@ export class RunController extends BrowserSession {
 
         let outcome = null;
         let attempts = 0;
-        let listingCheckUsed = false;
         while (!outcome) {
           attempts++;
           this.currentRunItem.attempts = attempts;
@@ -423,34 +422,6 @@ export class RunController extends BrowserSession {
                 errorCode: err.code || "FORM_ERROR",
                 message: err.message,
               };
-            }
-          }
-
-          // PRD 7.2: an unconfirmed publish may only be retried after the
-          // account listings prove the item is absent. At most one retry.
-          if (outcome?.status === "UNCONFIRMED" && !listingCheckUsed) {
-            listingCheckUsed = true;
-            const check = await this.lookupListingOnAccount(item.title, tag);
-            if (check === "found") {
-              outcome = {
-                status: "PUBLISHED",
-                evidence: "listings",
-                message: "Listing ditemukan di halaman listing akun.",
-              };
-            } else if (check === "absent") {
-              this.emit(
-                "log",
-                `${tag} Listing tidak ditemukan di akun; mengulang posting sekali.`,
-                "warn",
-              );
-              await this.waitWithCancellation(3000);
-              outcome = null;
-            } else {
-              this.emit(
-                "log",
-                `${tag} Halaman listing tidak dapat dipastikan; item tidak diulang.`,
-                "warn",
-              );
             }
           }
         }
