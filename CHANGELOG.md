@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.2 — 2026-12-17
+
+- Bot mengingat verifikasi lokasi manual yang dipilih pengguna dan menyimpannya ke kolom `verified_label` di database lokasi, lalu memakainya ulang pada posting berikutnya.
+- Database lokasi dapat diedit dari panel **Edit DB** (kota, lokasi/kode pos, dan label verifikasi).
+- Judul listing dibatasi maksimal 99 karakter.
+- Tampilan aplikasi memakai panel samping: Listing, Edit DB, Monitor Run, dan Log.
+- Workflow release otomatis membuat GitHub Release dengan tag `v3.0.2` saat push ke `main`.
+
 ## 3.0.1 — 2026-12-09
 
 - `automation.js` dipecah menjadi `browser-session.js`, `listing-form.js`, `publisher.js`, dan `run-controller.js`; `AutomationService` tetap menjadi facade yang kompatibel.

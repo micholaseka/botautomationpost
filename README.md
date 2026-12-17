@@ -1,6 +1,6 @@
 # Marketplace AutoPost Bot
 
-Aplikasi desktop (Electron) untuk membantu menyiapkan dan memposting listing di Facebook Marketplace. Versi saat ini adalah **v3.0.1**.
+Aplikasi desktop (Electron) untuk membantu menyiapkan dan memposting listing di Facebook Marketplace. Versi saat ini adalah **v3.0.2**.
 
 Aplikasi berjalan di desktop, membuka browser Chromium terpisah untuk sesi Facebook, dan menyediakan data lokasi Indonesia (kota, provinsi, kode pos) dari database SQLite lokal.
 
@@ -151,10 +151,11 @@ config/
 Workflow `.github/workflows/release.yml` berjalan pada:
 
 - `pull_request` — hanya job `test`.
-- push tag `v*` — test, build Windows/Linux, lalu publish release.
-- `workflow_dispatch` — test dan build; publish hanya jika input `publish_release` diisi `true` (default `false`).
+- push ke branch `main` — test, build Windows/Linux, lalu otomatis membuat GitHub Release dengan tag dari versi `package.json` (saat ini `v3.0.2`).
+- push tag `v*` — test, build Windows/Linux, lalu publish release untuk tag tersebut.
+- `workflow_dispatch` — test dan build; publish release dengan tag dari versi `package.json` secara default (`publish_release` default `true`).
 
-Build installer tidak berjalan pada push biasa ke branch.
+Build installer tidak berjalan pada push ke branch selain `main`.
 
 ## Mode full auto
 
