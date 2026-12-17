@@ -4,7 +4,11 @@ import {
   MARKETPLACE_CATEGORIES,
   MARKETPLACE_CONDITIONS,
 } from "./marketplace-fields.js";
-import { rankSuggestions, verifySelectedLabel } from "./location-selector.js";
+import {
+  normalizeLocationText,
+  rankSuggestions,
+  verifySelectedLabel,
+} from "./location-selector.js";
 
 export class ListingForm extends EventEmitter {
   async uploadPhotos(photos, tag) {
@@ -821,6 +825,25 @@ export class ListingForm extends EventEmitter {
     await this.humanMouseMove(option.locator);
     await option.locator.click();
     await this.humanDelay(250, 500);
+
+    const shownValue = await field.inputValue().catch(() => "");
+    if (
+      normalizeLocationText(shownValue) !== normalizeLocationText(selectedText)
+    ) {
+      this.emit(
+        "log",
+        `${tag} Isi kolom lokasi "${shownValue}" tidak cocok dengan saran "${selectedText}"; lokasi dilewati.`,
+        "warn",
+      );
+      return {
+        status: "skipped",
+        reason: "LOCATION_VERIFY_FAILED",
+        message: `Isi kolom lokasi "${shownValue}" tidak cocok dengan saran "${selectedText}".`,
+        tier: null,
+        label: selectedText,
+        candidateCount: decision.candidateCount,
+      };
+    }
 
     // PRD 5.3 step 7: verify the chosen label still passes relevance + tier.
     const verification = verifySelectedLabel(

@@ -53,7 +53,15 @@ test("typeLocation types the exact SQL value and selects the ranked suggestion",
   automation.humanMouseMove = async () => {};
   automation.humanDelay = async () => {};
   automation.collectLocationSuggestions = async () => [
-    { locator: { click: async () => { clicks += 1; } }, text: "Surabaya, East Java" },
+    {
+      locator: {
+        click: async () => {
+          clicks += 1;
+          typed = "Surabaya, East Java";
+        },
+      },
+      text: "Surabaya, East Java",
+    },
     { locator: { click: async () => { clicks += 1; } }, text: "Surabaya, Indonesia" },
   ];
   automation.pollUntil = async (getter) => getter();
@@ -64,11 +72,42 @@ test("typeLocation types the exact SQL value and selects the ranked suggestion",
     city: "Surabaya",
   });
 
-  assert.equal(typed, "60111");
+  assert.equal(typed, "Surabaya, East Java");
   assert.equal(result.status, "selected");
   assert.equal(result.tier, 1);
   assert.equal(result.label, "Surabaya, East Java");
   assert.equal(clicks, 1);
+});
+
+test("typeLocation skips when the field value after click differs from the suggestion", async () => {
+  const automation = service();
+  let typed = "";
+  const field = { inputValue: async () => typed };
+
+  automation.page = { locator: () => ({}) };
+  automation.findFirstVisible = async () => field;
+  automation.setMarketplaceText = async (_field, value) => {
+    typed = value;
+  };
+  automation.humanScrollTo = async () => {};
+  automation.humanMouseMove = async () => {};
+  automation.humanDelay = async () => {};
+  automation.collectLocationSuggestions = async () => [
+    {
+      locator: { click: async () => { typed = "Malang, East Java"; } },
+      text: "Surabaya, East Java",
+    },
+  ];
+  automation.pollUntil = async (getter) => getter();
+
+  const result = await automation.typeLocation("60111", "[1]", {
+    value: "60111",
+    kind: "postal_code",
+    city: "Surabaya",
+  });
+
+  assert.equal(result.status, "skipped");
+  assert.equal(result.reason, "LOCATION_VERIFY_FAILED");
 });
 
 test("typeLocation skips when no suggestion passes the relevance gate", async () => {
