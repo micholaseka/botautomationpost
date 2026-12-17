@@ -130,12 +130,13 @@ export class Publisher extends ListingForm {
 
   async autoPublish(tag, locationTarget, locationResult) {
     const selected = String(locationResult?.label ?? "").trim();
+    const manual = Boolean(locationResult?.manual);
     const verification = verifySelectedLabel(
       selected,
       locationTarget,
       this.locationPriorities,
     );
-    if (!verification.ok) {
+    if (!verification.ok && !manual) {
       return {
         status: "SKIPPED",
         errorCode: "LOCATION_VERIFY_FAILED",
@@ -144,7 +145,16 @@ export class Publisher extends ListingForm {
         label: selected,
       };
     }
-    this.emit("log", `${tag} Lokasi terverifikasi: "${selected}".`, "info");
+    const selectedTier = locationResult?.tier ?? verification.tier ?? null;
+    if (manual) {
+      this.emit(
+        "log",
+        `${tag} Lokasi dipilih manual oleh pengguna: "${selected}".`,
+        "info",
+      );
+    } else {
+      this.emit("log", `${tag} Lokasi terverifikasi: "${selected}".`, "info");
+    }
 
     await this.selectDeliveryPreferences(tag);
 
@@ -201,7 +211,7 @@ export class Publisher extends ListingForm {
       return {
         status: "PUBLISHED",
         evidence: evidence.evidence,
-        tier: locationResult.tier,
+        tier: selectedTier,
         label: selected,
       };
     }
@@ -219,7 +229,7 @@ export class Publisher extends ListingForm {
       return {
         status: "PUBLISHED",
         evidence: finalDecision.evidence,
-        tier: locationResult.tier,
+        tier: selectedTier,
         label: selected,
       };
     }
@@ -233,7 +243,7 @@ export class Publisher extends ListingForm {
       status: "UNCONFIRMED",
       errorCode: "PUBLISH_UNCONFIRMED",
       message: "Tidak ada bukti URL berubah atau teks sukses.",
-      tier: locationResult.tier,
+      tier: selectedTier,
       label: selected,
     };
   }

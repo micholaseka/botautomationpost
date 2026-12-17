@@ -788,15 +788,19 @@ export class ListingForm extends EventEmitter {
     const picked = ranked || lastDecision;
 
     if (!picked) {
-      this.emit("log", `${tag} Dropdown lokasi kosong; lokasi dilewati.`, "warn");
-      return {
-        status: "skipped",
-        reason: "NO_SUGGESTIONS",
-        message: "Dropdown lokasi tidak menampilkan saran.",
-        tier: null,
-        label: null,
-        candidateCount: 0,
-      };
+      const message = "Dropdown lokasi tidak menampilkan saran.";
+      this.emit("log", `${tag} ${message}`, "warn");
+      return this.waitForManualLocation(
+        field,
+        locationTarget,
+        {
+          reason: "NO_SUGGESTIONS",
+          suggestions: [],
+          candidateCount: 0,
+          message,
+        },
+        tag,
+      );
     }
 
     const { decision, suggestions } = picked;
@@ -806,17 +810,24 @@ export class ListingForm extends EventEmitter {
       "info",
     );
     if (decision.status !== "selected") {
-      return {
-        status: "skipped",
-        reason: decision.reason,
-        message:
-          decision.reason === "NO_QUALIFIED_SUGGESTION"
+      const message =
+        decision.reason === "AMBIGUOUS_SUGGESTION"
+          ? "Beberapa saran lokasi sama kuat; bot tidak memilih otomatis."
+          : decision.reason === "NO_QUALIFIED_SUGGESTION"
             ? "Tidak ada saran yang lolos gerbang relevansi dan tier."
-            : "Tidak ada saran lokasi.",
-        tier: null,
-        label: null,
-        candidateCount: decision.candidateCount,
-      };
+            : "Tidak ada saran lokasi.";
+      this.emit("log", `${tag} ${message}`, "warn");
+      return this.waitForManualLocation(
+        field,
+        locationTarget,
+        {
+          reason: decision.reason,
+          suggestions: suggestions.map((suggestion) => suggestion.text),
+          candidateCount: decision.candidateCount,
+          message,
+        },
+        tag,
+      );
     }
 
     const option = suggestions[decision.index];
@@ -879,6 +890,103 @@ export class ListingForm extends EventEmitter {
       tier: decision.tier,
       candidateCount: decision.candidateCount,
     };
+  }
+
+  async waitForManualLocation(
+    field,
+    target,
+    { reason, suggestions = [], candidateCount = 0, message = "" } = {},
+    tag,
+  ) {
+    const suggestionTexts = suggestions
+      .map((entry) => (typeof entry === "string" ? entry : entry?.text))
+      .filter(Boolean);
+    const context = {
+      runId: this.currentRunItem?.runId ?? null,
+      itemId: this.currentRunItem?.itemId ?? null,
+      position: this.currentRunItem?.position ?? null,
+      target: { ...target },
+      reason,
+      message,
+      suggestions: suggestionTexts,
+      candidateCount,
+    };
+
+    this.emit(
+      "log",
+      `${tag} ALARM: ${message} Pilih lokasi yang benar secara manual di jendela Chromium.`,
+      "warn",
+    );
+    this.emit("location_manual_required", context);
+
+    const typedStart = normalizeLocationText(target.value);
+    const observedLabels = new Set(suggestionTexts.map(normalizeLocationText));
+    let sawOpenDropdown = suggestionTexts.length > 0;
+
+    for (;;) {
+      this.throwIfCancelled();
+      if (this.browser && !this.browserIsAlive()) {
+        const error = new Error(
+          "Browser Chromium ditutup saat menunggu pilihan lokasi manual.",
+        );
+        error.code = "BROWSER_CLOSED";
+        throw error;
+      }
+      if (this.page?.isClosed?.()) {
+        const error = new Error(
+          "Tab Marketplace ditutup saat menunggu pilihan lokasi manual.",
+        );
+        error.code = "BROWSER_CLOSED";
+        throw error;
+      }
+
+      const shownRaw = await field.inputValue().catch(() => "");
+      const shown = String(shownRaw ?? "").trim();
+      const normalizedShown = normalizeLocationText(shown);
+      if (normalizedShown) {
+        const visible = await this.collectLocationSuggestions().catch(() => []);
+        if (visible.length > 0) {
+          sawOpenDropdown = true;
+          for (const item of visible) {
+            const normalized = normalizeLocationText(item?.text ?? "");
+            if (normalized) observedLabels.add(normalized);
+          }
+        }
+        const dropdownClosed = visible.length === 0;
+        const changed = normalizedShown !== typedStart;
+        const matchesObserved = observedLabels.has(normalizedShown);
+        if (
+          (changed && (dropdownClosed || matchesObserved)) ||
+          (!changed && matchesObserved && sawOpenDropdown && dropdownClosed)
+        ) {
+          const result = {
+            status: "selected",
+            label: shown,
+            shownLabel: shown,
+            tier: verifySelectedLabel(
+              shown,
+              target,
+              this.locationPriorities,
+            ).tier,
+            candidateCount,
+            manual: true,
+          };
+          this.emit("location_manual_resolved", {
+            ...context,
+            label: shown,
+            manual: true,
+          });
+          this.emit(
+            "log",
+            `${tag} Lokasi dipilih manual: "${shown}".`,
+            "success",
+          );
+          return result;
+        }
+      }
+
+      await this.waitWithCancellation(250);
+    }
   }
 
   async collectLocationSuggestions() {

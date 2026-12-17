@@ -110,16 +110,35 @@ test("typeLocation skips when the field value after click differs from the sugge
   assert.equal(result.reason, "LOCATION_VERIFY_FAILED");
 });
 
-test("typeLocation skips when no suggestion passes the relevance gate", async () => {
+test("typeLocation raises manual alarm when no suggestion passes the relevance gate", async () => {
   const automation = service();
+  let typed = "";
+  let suggestionsVisible = true;
+  let clicks = 0;
+  let manualEvent = null;
+  const field = { inputValue: async () => typed };
+
   automation.page = { locator: () => ({}) };
-  automation.findFirstVisible = async () => ({ inputValue: async () => "" });
-  automation.setMarketplaceText = async () => {};
+  automation.findFirstVisible = async () => field;
+  automation.setMarketplaceText = async (_field, value) => {
+    typed = value;
+  };
   automation.humanDelay = async () => {};
-  automation.collectLocationSuggestions = async () => [
-    { locator: { click: async () => { throw new Error("must not click"); } }, text: "Malang, East Java" },
-  ];
+  automation.collectLocationSuggestions = async () =>
+    suggestionsVisible
+      ? [
+          {
+            locator: { click: async () => { clicks += 1; } },
+            text: "Malang, East Java",
+          },
+        ]
+      : [];
   automation.pollUntil = async (getter) => getter();
+  automation.on("location_manual_required", (data) => {
+    manualEvent = data;
+    typed = "Surabaya, East Java";
+    suggestionsVisible = false;
+  });
 
   const result = await automation.typeLocation("60111", "[1]", {
     value: "60111",
@@ -127,8 +146,95 @@ test("typeLocation skips when no suggestion passes the relevance gate", async ()
     city: "Surabaya",
   });
 
-  assert.equal(result.status, "skipped");
-  assert.equal(result.reason, "NO_QUALIFIED_SUGGESTION");
+  assert.ok(manualEvent, "manual alarm event must be emitted");
+  assert.equal(manualEvent.reason, "NO_QUALIFIED_SUGGESTION");
+  assert.equal(manualEvent.target.value, "60111");
+  assert.deepEqual(manualEvent.suggestions, ["Malang, East Java"]);
+  assert.equal(clicks, 0);
+  assert.equal(result.status, "selected");
+  assert.equal(result.manual, true);
+  assert.equal(result.label, "Surabaya, East Java");
+});
+
+test("typeLocation raises manual alarm for ambiguous suggestions instead of clicking one", async () => {
+  const automation = service();
+  let typed = "";
+  let suggestionsVisible = true;
+  let clicks = 0;
+  let manualEvent = null;
+  const field = { inputValue: async () => typed };
+
+  automation.page = { locator: () => ({}) };
+  automation.findFirstVisible = async () => field;
+  automation.setMarketplaceText = async (_field, value) => {
+    typed = value;
+  };
+  automation.humanDelay = async () => {};
+  automation.collectLocationSuggestions = async () =>
+    suggestionsVisible
+      ? [
+          {
+            locator: { click: async () => { clicks += 1; } },
+            text: "Surabaya, Jawa Timur",
+          },
+          {
+            locator: { click: async () => { clicks += 1; } },
+            text: "Surabaya, East Java",
+          },
+        ]
+      : [];
+  automation.pollUntil = async (getter) => getter();
+  automation.on("location_manual_required", (data) => {
+    manualEvent = data;
+    typed = "Surabaya, East Java";
+    suggestionsVisible = false;
+  });
+
+  const result = await automation.typeLocation("60111", "[1]", {
+    value: "60111",
+    kind: "postal_code",
+    city: "Surabaya",
+  });
+
+  assert.ok(manualEvent, "manual alarm event must be emitted");
+  assert.equal(manualEvent.reason, "AMBIGUOUS_SUGGESTION");
+  assert.deepEqual(manualEvent.suggestions, [
+    "Surabaya, Jawa Timur",
+    "Surabaya, East Java",
+  ]);
+  assert.equal(clicks, 0);
+  assert.equal(result.status, "selected");
+  assert.equal(result.manual, true);
+  assert.equal(result.label, "Surabaya, East Java");
+});
+
+test("autoPublish trusts a location selected manually by the user", async () => {
+  const automation = service();
+  automation.page = {
+    url: () => "https://www.facebook.com/marketplace/item/123",
+    locator: () => ({ innerText: async () => "" }),
+  };
+  automation.selectDeliveryPreferences = async () => {};
+  automation.humanScrollTo = async () => {};
+  automation.humanMouseMove = async () => {};
+  automation.findActionButton = async (pattern) =>
+    pattern === UI_TEXT.publishButton ? publishButton() : null;
+  automation.pollUntil = async (getter, { timeout } = {}) =>
+    timeout === 10000 ? publishButton() : getter();
+
+  const result = await automation.autoPublish(
+    "[1]",
+    { value: "JALAN A", kind: "location", city: "SURABAYA" },
+    {
+      status: "selected",
+      label: "Surabaya, East Java",
+      tier: null,
+      manual: true,
+    },
+  );
+
+  assert.equal(result.status, "PUBLISHED");
+  assert.equal(result.evidence, "url");
 });
 
 test("autoPublish returns UNCONFIRMED instead of a false success", async () => {
