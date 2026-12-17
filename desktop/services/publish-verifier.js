@@ -1,9 +1,13 @@
 // Publish evidence verifier (PRD 7.2).
-// A listing is only PUBLISHED when there is hard evidence: the browser left
-// the create-item URL, or the page reported a success message. Anything else
-// is UNCONFIRMED and must NOT be retried blindly.
+// A listing is only PUBLISHED when there is hard evidence: the page reports
+// a success message, or the browser reached the known listing item URL.
+// Any other URL (including the homepage) is UNCONFIRMED and must NOT be
+// retried blindly.
 
 export const CREATE_ITEM_PATH = "/marketplace/create/item";
+
+// Known success destination observed after publishing a Marketplace listing.
+export const SUCCESS_ITEM_PATH = /^\/marketplace\/item\/\d+\/?$/i;
 
 export const SUCCESS_TEXT_PATTERN =
   /(your listing (is|was) (now )?(published|live)|listing published|your item (is|was) (now )?published|iklan anda (sudah |telah )?diterbitkan|barang anda (sudah |telah )?diterbitkan|listing berhasil diterbitkan|berhasil menerbitkan|berhasil dipublikasikan)/i;
@@ -42,23 +46,21 @@ export function isBlockedNavigationUrl(url) {
 
 /**
  * Decide publish status from observable evidence.
- * - Navigated away from create-item (and URL is valid) => PUBLISHED via "url".
- * - Still on create-item but success text present   => PUBLISHED via "message".
- * - No evidence                                     => UNCONFIRMED.
- * Empty/garbage URL never counts as navigation.
+ * - Reached the known listing item URL           => PUBLISHED via "url".
+ * - Success text present                         => PUBLISHED via "message".
+ * - Any other URL or no evidence                 => UNCONFIRMED.
+ * Empty/garbage URL and homepage never count as navigation.
  */
 export function detectPublishEvidence({ url = "", bodyText = "" } = {}) {
   const rawUrl = String(url || "");
 
-  if (!isCreateItemUrl(rawUrl)) {
-    // Guard: an empty or unparseable URL is not proof of navigation.
-    if (rawUrl && isValidUrl(rawUrl) && !isBlockedNavigationUrl(rawUrl)) {
-      return { status: "PUBLISHED", evidence: "url", url: rawUrl };
-    }
-    if (isPublishSuccessText(bodyText)) {
-      return { status: "PUBLISHED", evidence: "message", url: rawUrl };
-    }
-    return { status: "UNCONFIRMED", evidence: null, url: rawUrl };
+  if (
+    rawUrl &&
+    isValidUrl(rawUrl) &&
+    !isBlockedNavigationUrl(rawUrl) &&
+    isSuccessItemUrl(rawUrl)
+  ) {
+    return { status: "PUBLISHED", evidence: "url", url: rawUrl };
   }
 
   if (isPublishSuccessText(bodyText)) {
@@ -89,6 +91,14 @@ function isValidUrl(value) {
   try {
     new URL(value);
     return true;
+  } catch {
+    return false;
+  }
+}
+
+function isSuccessItemUrl(value) {
+  try {
+    return SUCCESS_ITEM_PATH.test(new URL(value).pathname);
   } catch {
     return false;
   }

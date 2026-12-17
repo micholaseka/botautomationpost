@@ -55,6 +55,25 @@ test("redirected to item URL is PUBLISHED via url", () => {
   });
 });
 
+test("T0 success example: item URL after publish is PUBLISHED via url", () => {
+  const url = "https://www.facebook.com/marketplace/item/123456789/";
+  const result = detectPublishEvidence({ url, bodyText: "" });
+  assert.equal(result.status, "PUBLISHED");
+  assert.equal(result.evidence, "url");
+});
+
+test("landing on homepage or marketplace root is UNCONFIRMED", () => {
+  for (const url of [
+    "https://www.facebook.com/",
+    "https://www.facebook.com/marketplace/",
+    "https://www.facebook.com/marketplace/you/selling",
+  ]) {
+    const result = detectPublishEvidence({ url, bodyText: "" });
+    assert.equal(result.status, "UNCONFIRMED", `${url} must not be publish evidence`);
+    assert.equal(result.evidence, null);
+  }
+});
+
 test("empty URL is UNCONFIRMED, never counted as navigation", () => {
   const result = detectPublishEvidence({ url: "", bodyText: "" });
   assert.equal(result.status, "UNCONFIRMED");
