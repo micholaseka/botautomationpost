@@ -583,6 +583,7 @@ export class ListingForm extends EventEmitter {
       fieldName: "label",
       selectors: SELECTORS.label,
       fieldLabels: UI_TEXT.labelFieldLabels,
+      commitWithEnter: true,
     });
   }
 
@@ -597,7 +598,7 @@ export class ListingForm extends EventEmitter {
   async fillMarketplaceTextField(
     value,
     tag,
-    { fieldName, selectors, fieldLabels },
+    { fieldName, selectors, fieldLabels, commitWithEnter = false },
   ) {
     if (!value) return;
     this.emit("log", `${tag} Mengisi ${fieldName}: "${value}"`, "info");
@@ -653,6 +654,18 @@ export class ListingForm extends EventEmitter {
           "log",
           `${tag} Kolom ${fieldName} tidak dapat dibuka pada formulir ini. Lewati isian dan lanjutkan ke formulir.`,
           "warn",
+        );
+        return;
+      }
+
+      if (commitWithEnter) {
+        // Kolom Label Marketplace menyimpan teks sebagai chip hanya setelah
+        // Enter ditekan; tanpa itu teks dibuang saat fokus berpindah.
+        await this.page.keyboard.press("Enter");
+        this.emit(
+          "log",
+          `${tag} Kolom ${fieldName} dikonfirmasi dengan Enter: "${value}".`,
+          "info",
         );
         return;
       }

@@ -37,6 +37,47 @@ test("validatePayload rejects renamed non-image files", async () => {
   fs.rmSync(file, { force: true });
 });
 
+test("fillLabel fills the label field and presses Enter to commit it", async () => {
+  const automation = service();
+  let typed = "";
+  const pressedKeys = [];
+  let optionLookupCalled = false;
+  const field = {
+    click: async () => {},
+    fill: async () => {},
+    type: async (char) => {
+      typed += char;
+    },
+  };
+
+  automation.page = {
+    locator: () => ({}),
+    keyboard: {
+      press: async (key) => {
+        pressedKeys.push(key);
+      },
+      type: async () => {},
+    },
+  };
+  automation.skipAiLabel = async () => {};
+  automation.findFirstVisible = async () => field;
+  automation.humanScrollTo = async () => {};
+  automation.humanMouseMove = async () => {};
+  automation.setMarketplaceText = async (_field, value) => {
+    typed = value;
+  };
+  automation.findOptionByAliases = async () => {
+    optionLookupCalled = true;
+    return null;
+  };
+
+  await automation.fillLabel("Sepatu Ori", "[1]");
+
+  assert.equal(typed, "Sepatu Ori");
+  assert.deepEqual(pressedKeys, ["Enter"]);
+  assert.equal(optionLookupCalled, false);
+});
+
 test("typeLocation types the exact SQL value and selects the ranked suggestion", async () => {
   const automation = service();
   let typed = "";
