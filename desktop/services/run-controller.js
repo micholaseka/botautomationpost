@@ -137,6 +137,9 @@ export class RunController extends BrowserSession {
       errorCode: outcome.errorCode ?? null,
       message: outcome.message ?? null,
     });
+    // The item is final. Clear it so a later pause/auth error cannot
+    // overwrite its stored status.
+    this.currentRunItem = null;
   }
 
   async postBatch(payload) {

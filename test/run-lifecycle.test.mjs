@@ -163,6 +163,28 @@ test("resume continues safe items and marks PUBLISHING as UNCONFIRMED without re
   assert.equal(ledger.getRun(runId).status, "COMPLETED");
 });
 
+test("completed item stays PUBLISHED when login is lost before the next item", async (t) => {
+  const ledger = withLedger(t);
+  const { runId } = seedRun(ledger, ["QUEUED", "QUEUED"]);
+  const automation = lifecycleService(t, ledger);
+  let loginChecks = 0;
+  automation.checkLoginStatus = async () => {
+    loginChecks += 1;
+    return loginChecks === 1;
+  };
+  const executed = [];
+  automation.executeSinglePost = async (item) => {
+    executed.push(item.expectedLocation);
+    return { status: "PUBLISHED", evidence: "message" };
+  };
+
+  const result = await resume(automation, runId);
+
+  assert.deepEqual(executed, ["LOC-1"]);
+  assert.equal(result.paused, true);
+  assert.deepEqual(statuses(ledger, runId), ["PUBLISHED", "QUEUED"]);
+});
+
 test("crash after publish click is UNCONFIRMED and never reposted automatically", async (t) => {
   const ledger = withLedger(t);
   const { runId } = seedRun(ledger, ["QUEUED"]);
