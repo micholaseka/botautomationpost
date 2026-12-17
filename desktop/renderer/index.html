@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketplace AutoPost 3</title>
     <link rel="stylesheet" href="styles.css">
@@ -175,13 +175,13 @@
                                         <label><input type="radio" name="locationMode" value="postal"> Kode pos saja</label>
                                     </div>
                                     <div id="locationChoices" class="location-choices" aria-live="polite"></div>
-                                    <textarea id="location" class="location-input" rows="3" placeholder="Lokasi terpilih akan muncul di sini" readonly></textarea>
-                                    <p class="help-text">Pilih kota, lalu pilih semua lokasi atau kode pos. Centang item yang masuk daftar posting.</p>
+                                    <textarea id="location" class="location-input" rows="3" placeholder="Lokasi terpilih muncul di sini; bisa diedit manual, pisahkan dengan /"></textarea>
+                                    <p class="help-text">Pilih kota, lalu centang lokasi/kode pos. Data lokasi di kotak teks bisa diedit manual: pisahkan tiap lokasi dengan <code>/</code> atau baris baru. Lokasi tambahan memakai kota yang sedang dipilih.</p>
                                 </div>
 
                                 <div class="manual-step" role="note">
-                                    <strong>Mode full auto</strong>
-                                    <p>Setelah Mulai, bot mengisi form, memilih lokasi dari saran Facebook, dan menerbitkan listing tanpa klik manual. Lokasi tanpa saran yang memenuhi syarat akan dilewati dan dicatat.</p>
+                                    <strong>Mode full auto dengan alarm manual</strong>
+                                    <p>Bot memilih lokasi dari saran Facebook secara otomatis. Jika saran ambigu, tidak lolos verifikasi, atau kolom tidak bisa dipastikan, bot membunyikan alarm dan menunggu Anda memilih lokasi yang benar langsung di jendela Chromium. Bot melanjutkan otomatis setelah pilihan terverifikasi.</p>
                                 </div>
 
                                 <div class="form-group">
@@ -210,6 +210,17 @@
                                             Tampilkan Chromium saat sesi dimulai
                                         </label>
                                         <p class="help-text">Chromium tetap visible dan tidak mengambil fokus saat automasi berjalan. Jika dimatikan, jendela Chromium dimulai minimized.</p>
+                                    </div>
+                                    <div class="form-group alarm-settings">
+                                        <label for="alarmSongFile">Lagu Alarm Lokasi Manual</label>
+                                        <div class="alarm-song-row">
+                                            <span class="alarm-song-name" id="alarmSongName">erbj-sirene-boa-207574.mp3</span>
+                                            <input type="file" id="alarmSongFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm" hidden>
+                                            <button type="button" class="secondary-btn" id="btnChooseAlarmSong">Ganti Lagu</button>
+                                            <button type="button" class="secondary-btn" id="btnResetAlarmSong" hidden>Pakai Default</button>
+                                            <button type="button" class="secondary-btn" id="btnTestAlarmSong">Tes Suara</button>
+                                        </div>
+                                        <p class="help-text">Dipakai saat bot ragu memilih lokasi. Format MP3, WAV, OGG, M4A, AAC, FLAC, atau WEBM (maks. 25 MB). Lagu disimpan di folder data aplikasi.</p>
                                     </div>
                                 </div>
 
@@ -275,6 +286,11 @@
                             <div><strong id="countQueued">0</strong><span>Antrean</span></div>
                         </div>
                         <div class="monitor-banner" id="monitorBanner" hidden></div>
+                        <div class="alarm-status" id="alarmStatus" role="alert" hidden>
+                            <strong>&#x26A0; ALARM LOKASI MANUAL</strong>
+                            <p id="alarmMessage">Pilih lokasi yang benar di jendela Chromium.</p>
+                            <button type="button" class="secondary-btn" id="btnDismissAlarm">Matikan Suara Alarm</button>
+                        </div>
                         <div class="monitor-active" id="monitorActive">Belum ada item yang diproses.</div>
                         <div class="run-table-wrap">
                             <table class="run-table">

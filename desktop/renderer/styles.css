@@ -143,6 +143,12 @@ select { cursor: pointer; color-scheme: dark; }
 .manual-step .manual-location-status { margin-top: 10px; color: #e7e2d3; font-weight: 700; }
 .manual-step .manual-location-status.detected { color: var(--green); }
 .manual-step .manual-location-status.mismatch { color: #ffcf5b; }
+.alarm-settings { padding-top: 4px; }
+.alarm-song-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.alarm-song-name { flex: 1 1 180px; color: #e7e2d3; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.alarm-status { padding: 10px; border: 1px solid rgba(255,104,104,.45); border-radius: 8px; background: rgba(255,104,104,.1); color: #ffd0d0; font-size: 11px; line-height: 1.45; }
+.alarm-status strong { display: block; color: var(--red); font-size: 11px; letter-spacing: .04em; }
+.alarm-status p { margin: 4px 0 8px; }
 .form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 14px; border: 1px solid transparent; border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; font-weight: 800; transition: transform var(--ease), background var(--ease), border-color var(--ease), color var(--ease); }
 .btn:hover:not(:disabled) { transform: translateY(-1px); }

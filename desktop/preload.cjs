@@ -18,6 +18,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getSettings: () => ipcRenderer.invoke('settings:get'),
     setMaxPosts: (value) => ipcRenderer.invoke('settings:set-max-posts', value),
     setShowBrowser: (value) => ipcRenderer.invoke('settings:set-show-browser', value),
+    getAlarmSong: () => ipcRenderer.invoke('alarm:get-song'),
+    setAlarmSong: (filePath) => ipcRenderer.invoke('alarm:set-song', filePath),
+    resetAlarmSong: () => ipcRenderer.invoke('alarm:reset-song'),
     getSecurityStatus: () => ipcRenderer.invoke('security:status'),
     onLocationDatabaseError: (callback) => {
         const listener = (_event, error) => callback(error);
@@ -76,6 +79,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
         const listener = (_event, data) => callback(data);
         ipcRenderer.on('bot-screenshot', listener);
         return () => ipcRenderer.removeListener('bot-screenshot', listener);
+    },
+    onLocationManualRequired: (callback) => {
+        const listener = (_event, data) => callback(data);
+        ipcRenderer.on('location-manual-required', listener);
+        return () => ipcRenderer.removeListener('location-manual-required', listener);
+    },
+    onLocationManualResolved: (callback) => {
+        const listener = (_event, data) => callback(data);
+        ipcRenderer.on('location-manual-resolved', listener);
+        return () => ipcRenderer.removeListener('location-manual-resolved', listener);
     },
     onMarketplaceFieldsError: (callback) => {
         const listener = (_event, message) => callback(message);

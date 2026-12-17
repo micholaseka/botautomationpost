@@ -6,8 +6,19 @@ import { AutomationService } from './services/automation.js';
 import { openLocationDatabase } from './services/location-db.js';
 import { MAX_POSTS } from './services/listing-utils.js';
 import { RunLedger } from './services/run-ledger.js';
+import {
+    DEFAULT_ALARM_FILENAME,
+    clearCustomAlarm,
+    readAlarmFile,
+    resolveAlarmPath,
+    saveCustomAlarm
+} from './services/alarm-sound.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// The manual-location alarm must be able to play without a fresh click in the
+// Electron window, even while the user is working in Chromium.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 let mainWindow = null;
 // Each Windows account gets an independent login session. In a packaged app
@@ -34,6 +45,8 @@ try {
 }
 
 const settingsPath = path.join(userDataDirectory, 'settings.json');
+const defaultAlarmPath = path.join(__dirname, 'assets', DEFAULT_ALARM_FILENAME);
+const customAlarmDirectory = path.join(userDataDirectory, 'alarm-sounds');
 const DEFAULT_MAX_POSTS = 100;
 const DEFAULT_SHOW_BROWSER = true;
 function readSettings() {
@@ -41,15 +54,38 @@ function readSettings() {
         const value = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
         return {
             maxPosts: Math.min(MAX_POSTS, Math.max(1, Number.parseInt(value.maxPosts, 10) || DEFAULT_MAX_POSTS)),
-            showBrowser: value.showBrowser !== false
+            showBrowser: value.showBrowser !== false,
+            alarmSongPath: typeof value.alarmSongPath === 'string' ? value.alarmSongPath : '',
+            alarmSongName: typeof value.alarmSongName === 'string' ? value.alarmSongName : ''
         };
     } catch {
-        return { maxPosts: DEFAULT_MAX_POSTS, showBrowser: DEFAULT_SHOW_BROWSER };
+        return {
+            maxPosts: DEFAULT_MAX_POSTS,
+            showBrowser: DEFAULT_SHOW_BROWSER,
+            alarmSongPath: '',
+            alarmSongName: ''
+        };
     }
 }
 function writeSettings(settings) {
     fs.mkdirSync(userDataDirectory, { recursive: true });
     fs.writeFileSync(settingsPath, JSON.stringify(settings), 'utf8');
+}
+function currentAlarmSelection() {
+    return resolveAlarmPath({
+        customPath: settings.alarmSongPath,
+        customName: settings.alarmSongName,
+        defaultPath: defaultAlarmPath
+    });
+}
+function publicSettings() {
+    const alarm = currentAlarmSelection();
+    return {
+        maxPosts: settings.maxPosts,
+        showBrowser: settings.showBrowser,
+        alarmSongName: alarm.name,
+        alarmSongCustom: alarm.custom
+    };
 }
 const settings = readSettings();
 
@@ -122,6 +158,8 @@ automation.on('run_update', (data) => sendToRenderer('bot-run-update', data));
 automation.on('batch_paused', (data) => sendToRenderer('bot-batch-paused', data));
 automation.on('browser_status', (data) => sendToRenderer('bot-browser-status', data));
 automation.on('screenshot', (data) => sendToRenderer('bot-screenshot', data));
+automation.on('location_manual_required', (data) => sendToRenderer('location-manual-required', data));
+automation.on('location_manual_resolved', (data) => sendToRenderer('location-manual-resolved', data));
 automation.on('error', (err) => {
     sendToRenderer('bot-error', typeof err === 'string' ? err : (err.message || 'Unknown error'));
 });
@@ -260,7 +298,7 @@ ipcMain.handle('runs:csv', (_event, runId) => {
 });
 
 ipcMain.handle('marketplace-fields', () => marketplaceFields);
-ipcMain.handle('settings:get', () => settings);
+ipcMain.handle('settings:get', () => publicSettings());
 ipcMain.handle('settings:set-max-posts', (_event, value) => {
     const maxPosts = Math.min(MAX_POSTS, Math.max(1, Number.parseInt(value, 10) || DEFAULT_MAX_POSTS));
     settings.maxPosts = maxPosts;
@@ -274,6 +312,55 @@ ipcMain.handle('settings:set-show-browser', (_event, value) => {
     automation.showBrowser = showBrowser;
     writeSettings(settings);
     return { showBrowser };
+});
+ipcMain.handle('alarm:get-song', async () => {
+    try {
+        const selection = currentAlarmSelection();
+        const song = await readAlarmFile(selection.path);
+        return {
+            success: true,
+            name: selection.custom ? selection.name : song.name,
+            custom: selection.custom,
+            mimeType: song.mimeType,
+            data: song.bytes
+        };
+    } catch (err) {
+        return { success: false, error: err instanceof Error ? err.message : String(err) };
+    }
+});
+ipcMain.handle('alarm:set-song', async (_event, sourcePath) => {
+    try {
+        if (typeof sourcePath !== 'string' || !sourcePath.trim()) {
+            throw new Error('Pilih file lagu alarm terlebih dahulu.');
+        }
+        const saved = await saveCustomAlarm(sourcePath, customAlarmDirectory);
+        settings.alarmSongPath = saved.path;
+        settings.alarmSongName = saved.name;
+        writeSettings(settings);
+        return {
+            success: true,
+            name: saved.name,
+            custom: true,
+            mimeType: saved.mimeType
+        };
+    } catch (err) {
+        return { success: false, error: err instanceof Error ? err.message : String(err) };
+    }
+});
+ipcMain.handle('alarm:reset-song', async () => {
+    try {
+        await clearCustomAlarm(customAlarmDirectory);
+        settings.alarmSongPath = '';
+        settings.alarmSongName = '';
+        writeSettings(settings);
+        return {
+            success: true,
+            name: currentAlarmSelection().name,
+            custom: false
+        };
+    } catch (err) {
+        return { success: false, error: err instanceof Error ? err.message : String(err) };
+    }
 });
 
 ipcMain.handle('security:status', () => ({

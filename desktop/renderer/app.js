@@ -11,6 +11,13 @@ const state = {
   currentRunItems: [],
   currentCounts: null,
   resumableRun: null,
+  alarmSongUrl: null,
+  alarmSongName: "",
+  alarmSongCustom: false,
+  alarmLoadPromise: null,
+  alarmEventActive: false,
+  alarmMuted: false,
+  alarmPreviewTimer: null,
 };
 
 const els = {
@@ -41,6 +48,14 @@ const els = {
   loops: document.getElementById("loops"),
   maxPosts: document.getElementById("maxPosts"),
   showBrowser: document.getElementById("showBrowser"),
+  alarmSongName: document.getElementById("alarmSongName"),
+  alarmSongFile: document.getElementById("alarmSongFile"),
+  btnChooseAlarmSong: document.getElementById("btnChooseAlarmSong"),
+  btnResetAlarmSong: document.getElementById("btnResetAlarmSong"),
+  btnTestAlarmSong: document.getElementById("btnTestAlarmSong"),
+  alarmStatus: document.getElementById("alarmStatus"),
+  alarmMessage: document.getElementById("alarmMessage"),
+  btnDismissAlarm: document.getElementById("btnDismissAlarm"),
   logContainer: document.getElementById("logContainer"),
   statusBadge: document.getElementById("statusBadge"),
   statusDot: document.getElementById("statusDot"),
@@ -71,11 +86,20 @@ const els = {
 };
 
 const api = window.electronAPI;
+const alarmAudio = new Audio();
+alarmAudio.loop = true;
+alarmAudio.preload = "auto";
 
 api?.getSettings?.().then((settings) => {
   if (settings?.maxPosts && els.maxPosts) els.maxPosts.value = settings.maxPosts;
   if (els.showBrowser && typeof settings?.showBrowser === "boolean") {
     els.showBrowser.checked = settings.showBrowser;
+  }
+  if (settings?.alarmSongName && els.alarmSongName) {
+    els.alarmSongName.textContent = settings.alarmSongName;
+  }
+  if (els.btnResetAlarmSong) {
+    els.btnResetAlarmSong.hidden = !settings?.alarmSongCustom;
   }
 });
 api?.onBrowserStatus?.((status) => {
@@ -166,19 +190,68 @@ document.querySelectorAll('input[name="locationMode"]').forEach((input) =>
   input.addEventListener("change", loadLocationChoices),
 );
 
+function parseLocationEntries(text) {
+  const seen = new Set();
+  const entries = [];
+  for (const raw of String(text || "").split(/[\/\n]+/)) {
+    const value = raw.trim();
+    if (!value) continue;
+    const key = value.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    entries.push(value);
+  }
+  return entries;
+}
+
 function getLocations() {
-  return els.location.value.split("/").map((value) => value.trim()).filter(Boolean);
+  return parseLocationEntries(els.location.value);
+}
+
+function getChoiceValues() {
+  return new Set(
+    state.locationChoices.map((item) => String(item.value).trim().toLowerCase()),
+  );
+}
+
+function getCustomLocationValues() {
+  const choices = getChoiceValues();
+  return getLocations().filter((value) => !choices.has(value.toLowerCase()));
 }
 
 function getSelectedTargets() {
-  const selected = new Set(getLocations());
-  return state.locationChoices
-    .filter((item) => selected.has(item.value))
-    .map((item) => ({
-      value: item.value,
-      kind: item.kind === "postal_code" ? "postal_code" : "location",
-      city: item.city,
-    }));
+  const choiceByValue = new Map(
+    state.locationChoices.map((item) => [
+      String(item.value).trim().toLowerCase(),
+      item,
+    ]),
+  );
+  const selectedCity = els.citySelector?.value || "";
+  return getLocations().map((value) => {
+    const choice = choiceByValue.get(value.toLowerCase());
+    if (choice) {
+      return {
+        value: choice.value,
+        kind: choice.kind === "postal_code" ? "postal_code" : "location",
+        city: choice.city,
+      };
+    }
+    const looksPostal = /^\d{5}$/.test(value);
+    return {
+      value,
+      kind: looksPostal ? "postal_code" : "location",
+      city: selectedCity,
+    };
+  });
+}
+
+function updateChoiceCheckboxes() {
+  const selected = new Set(getLocations().map((value) => value.toLowerCase()));
+  for (const checkbox of els.locationChoices.querySelectorAll(
+    'input[type="checkbox"]',
+  )) {
+    checkbox.checked = selected.has(checkbox.value.trim().toLowerCase());
+  }
 }
 
 function renderLocationChoices(errorMessage = "") {
@@ -195,17 +268,21 @@ function renderLocationChoices(errorMessage = "") {
     selectAll.textContent = "Centang semua";
     selectAll.addEventListener("click", () => {
       const values = state.locationChoices.map((item) => item.value);
-      els.location.value = values.join(" / ");
+      const custom = getCustomLocationValues();
+      els.location.value = [...values, ...custom].join(" / ");
       renderLocationChoices();
       updatePairingInfo();
     });
     els.locationChoices.appendChild(selectAll);
   }
 
-  const selected = new Set(getLocations());
+  const selected = new Set(getLocations().map((value) => value.toLowerCase()));
+  const selectedChoices = state.locationChoices.filter((item) =>
+    selected.has(String(item.value).trim().toLowerCase()),
+  ).length;
   summary.textContent = errorMessage
     ? errorMessage
-    : `${selected.size} dari ${state.locationChoices.length} lokasi dipilih.`;
+    : `${selectedChoices} dari ${state.locationChoices.length} lokasi dipilih.`;
 
   state.locationChoices.forEach((item) => {
     const label = document.createElement("label");
@@ -213,13 +290,14 @@ function renderLocationChoices(errorMessage = "") {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.value = item.value;
-    checkbox.checked = selected.has(item.value);
+    checkbox.checked = selected.has(String(item.value).trim().toLowerCase());
     checkbox.addEventListener("change", () => {
       const values = Array.from(
         els.locationChoices.querySelectorAll("input:checked"),
         (input) => input.value,
       );
-      els.location.value = values.join(" / ");
+      const custom = getCustomLocationValues();
+      els.location.value = [...values, ...custom].join(" / ");
       renderLocationChoices();
       updatePairingInfo();
     });
@@ -361,11 +439,77 @@ els.photosInput.addEventListener("change", () => {
   addPhotos(Array.from(els.photosInput.files));
   els.photosInput.value = "";
 });
-els.location.addEventListener("input", updatePairingInfo);
+els.location.addEventListener("input", () => {
+  updateChoiceCheckboxes();
+  updatePairingInfo();
+});
 els.loops.addEventListener("input", updatePairingInfo);
 els.maxPosts.addEventListener("input", updatePairingInfo);
 els.title.addEventListener("input", updatePairingInfo);
 els.price.addEventListener("input", updatePairingInfo);
+
+els.btnChooseAlarmSong?.addEventListener("click", () => {
+  els.alarmSongFile?.click();
+});
+els.alarmSongFile?.addEventListener("change", async () => {
+  const file = els.alarmSongFile.files?.[0];
+  els.alarmSongFile.value = "";
+  if (!file || !api?.setAlarmSong) return;
+  try {
+    const sourcePath = api.getFilePath?.(file) || file.path || "";
+    if (!sourcePath) throw new Error("Path lagu alarm tidak dapat dibaca.");
+    const result = await api.setAlarmSong(sourcePath);
+    if (!result?.success) {
+      throw new Error(result?.error || "Lagu alarm gagal disimpan.");
+    }
+    appendLog(`Lagu alarm diganti: ${result.name}.`, "success");
+    await loadAlarmSong();
+  } catch (error) {
+    appendLog(`Gagal mengganti lagu alarm: ${error.message}`, "error");
+  }
+});
+els.btnResetAlarmSong?.addEventListener("click", async () => {
+  if (!api?.resetAlarmSong) return;
+  try {
+    const result = await api.resetAlarmSong();
+    if (!result?.success) {
+      throw new Error(result?.error || "Lagu alarm default gagal dipulihkan.");
+    }
+    await loadAlarmSong();
+    appendLog("Lagu alarm dikembalikan ke default.", "info");
+  } catch (error) {
+    appendLog(`Gagal mengembalikan lagu alarm default: ${error.message}`, "error");
+  }
+});
+els.btnTestAlarmSong?.addEventListener("click", async () => {
+  if (state.alarmEventActive && !state.alarmMuted) return;
+  const loaded = await ensureAlarmSong();
+  if (!loaded) return;
+  stopAlarmSound();
+  alarmAudio.loop = false;
+  try {
+    alarmAudio.currentTime = 0;
+    await alarmAudio.play();
+  } catch (error) {
+    appendLog(`Tes lagu alarm gagal diputar: ${error.message}`, "error");
+    return;
+  }
+  appendLog("Tes lagu alarm diputar (maksimal 4 detik).", "info");
+  state.alarmPreviewTimer = setTimeout(() => {
+    state.alarmPreviewTimer = null;
+    if (!state.alarmEventActive) stopAlarmSound();
+  }, 4000);
+});
+els.btnDismissAlarm?.addEventListener("click", () => {
+  if (!state.alarmEventActive) return;
+  state.alarmMuted = true;
+  stopAlarmSound();
+  if (els.btnDismissAlarm) els.btnDismissAlarm.hidden = true;
+  if (els.alarmMessage) {
+    els.alarmMessage.textContent =
+      "Suara alarm dimatikan. Pilih lokasi manual di Chromium; bot akan lanjut setelah lokasi terverifikasi.";
+  }
+});
 
 function appendLog(message, type = "") {
   els.logContainer.querySelector(".log-placeholder")?.remove();
@@ -673,6 +817,124 @@ function showBanner(message, level = "warn") {
   els.monitorBanner.textContent = message;
 }
 
+function toAudioBytes(data) {
+  if (data instanceof Uint8Array) return data;
+  if (data instanceof ArrayBuffer) return new Uint8Array(data);
+  if (Array.isArray(data)) return new Uint8Array(data);
+  if (data?.type === "Buffer" && Array.isArray(data.data)) {
+    return new Uint8Array(data.data);
+  }
+  return new Uint8Array(0);
+}
+
+function stopAlarmSound() {
+  alarmAudio.pause();
+  try {
+    alarmAudio.currentTime = 0;
+  } catch {
+    /* Audio may not have media loaded yet. */
+  }
+  if (state.alarmPreviewTimer) {
+    clearTimeout(state.alarmPreviewTimer);
+    state.alarmPreviewTimer = null;
+  }
+}
+
+function playAlarmSound() {
+  if (!state.alarmSongUrl) {
+    ensureAlarmSong().then((loaded) => {
+      if (loaded && state.alarmEventActive && !state.alarmMuted) {
+        playAlarmSound();
+      }
+    });
+    return;
+  }
+  alarmAudio.loop = true;
+  try {
+    alarmAudio.currentTime = 0;
+  } catch {
+    /* Audio may not have media loaded yet. */
+  }
+  alarmAudio.play().catch((error) => {
+    appendLog(`Alarm gagal diputar: ${error.message}`, "error");
+  });
+}
+
+async function loadAlarmSong() {
+  if (!api?.getAlarmSong) return false;
+  try {
+    const result = await api.getAlarmSong();
+    if (!result?.success) {
+      throw new Error(result?.error || "Lagu alarm tidak dapat dimuat.");
+    }
+    const bytes = toAudioBytes(result.data);
+    if (!bytes.length) throw new Error("Data lagu alarm kosong.");
+    if (state.alarmSongUrl) URL.revokeObjectURL(state.alarmSongUrl);
+    state.alarmSongUrl = URL.createObjectURL(
+      new Blob([bytes], { type: result.mimeType || "audio/mpeg" }),
+    );
+    alarmAudio.src = state.alarmSongUrl;
+    alarmAudio.loop = true;
+    alarmAudio.load();
+    state.alarmSongName = result.name || "";
+    state.alarmSongCustom = Boolean(result.custom);
+    if (els.alarmSongName && result.name) {
+      els.alarmSongName.textContent = result.name;
+    }
+    if (els.btnResetAlarmSong) {
+      els.btnResetAlarmSong.hidden = !result.custom;
+    }
+    if (state.alarmEventActive && !state.alarmMuted) {
+      playAlarmSound();
+    }
+    return true;
+  } catch (error) {
+    appendLog(`Gagal memuat lagu alarm: ${error.message}`, "error");
+    return false;
+  }
+}
+
+function ensureAlarmSong() {
+  if (state.alarmSongUrl) return Promise.resolve(true);
+  if (!state.alarmLoadPromise) {
+    state.alarmLoadPromise = loadAlarmSong().finally(() => {
+      state.alarmLoadPromise = null;
+    });
+  }
+  return state.alarmLoadPromise;
+}
+
+function clearManualAlarm() {
+  state.alarmEventActive = false;
+  state.alarmMuted = false;
+  stopAlarmSound();
+  if (els.alarmStatus) els.alarmStatus.hidden = true;
+}
+
+function showManualAlarm(data) {
+  state.alarmEventActive = true;
+  state.alarmMuted = false;
+  const target = data?.target?.value || "-";
+  const message = data?.message || "Bot tidak yakin memilih lokasi.";
+  const suggestions = Array.isArray(data?.suggestions)
+    ? data.suggestions.filter(Boolean)
+    : [];
+  const suggestionText = suggestions.length
+    ? ` Saran yang terlihat: ${suggestions.join(", ")}.`
+    : "";
+  if (els.alarmMessage) {
+    els.alarmMessage.textContent =
+      `Lokasi "${target}" perlu dipilih manual di Chromium. ${message}${suggestionText}`;
+  }
+  if (els.alarmStatus) els.alarmStatus.hidden = false;
+  if (els.btnDismissAlarm) els.btnDismissAlarm.hidden = false;
+  showBanner(
+    `Alarm lokasi manual: "${target}" perlu dipilih langsung di jendela Chromium.`,
+    "warn",
+  );
+  playAlarmSound();
+}
+
 function downloadFile(filename, content, mime) {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
@@ -727,6 +989,7 @@ function bridgeIpc() {
   });
   api.onLoginStatus((data) => setLoginState(data.isLoggedIn));
   api.onRunStarted((data) => {
+    clearManualAlarm();
     const sameRun = Boolean(data.resume) && state.currentRun?.id === data.runId;
     state.currentRun = { ...(state.currentRun || {}), id: data.runId };
     if (!sameRun) {
@@ -761,6 +1024,7 @@ function bridgeIpc() {
     }
   });
   api.onBatchPaused(async (data) => {
+    clearManualAlarm();
     setPostingState(false);
     setStatus("error", "Batch dijeda");
     showBanner(
@@ -789,7 +1053,16 @@ function bridgeIpc() {
     els.screenshotImage.src = data.dataUrl;
     els.screenshotBox.hidden = false;
   });
+  api.onLocationManualRequired?.((data) => {
+    showManualAlarm(data);
+  });
+  api.onLocationManualResolved?.(() => {
+    const wasActive = state.alarmEventActive;
+    clearManualAlarm();
+    if (wasActive) showBanner("");
+  });
   api.onComplete((data) => {
+    clearManualAlarm();
     setPostingState(false);
     if (data?.summary?.counts) updateCounters(data.summary.counts);
     updateProgressFromCounts(data?.summary?.counts || state.currentCounts);
@@ -812,6 +1085,7 @@ function bridgeIpc() {
     }
   });
   api.onCancelled((data) => {
+    clearManualAlarm();
     setPostingState(false);
     setProgress(0, state.totalPosts, "Batch dibatalkan");
     appendLog("Batch dihentikan oleh pengguna.", "warn");
@@ -823,6 +1097,7 @@ function bridgeIpc() {
     appendLog(`Gagal memuat database lokasi: ${error}`, "error");
   });
   api.onError((error) => {
+    clearManualAlarm();
     setPostingState(false);
     appendLog(`Error: ${error}`, "error");
     setStatus("error", "Proses perlu diperiksa");
@@ -990,6 +1265,7 @@ async function loadRunHistory() {
 }
 
 bridgeIpc();
+loadAlarmSong();
 loadCities().catch((error) => appendLog(`Gagal memuat database lokasi: ${error.message}`, "error"));
 loadRunHistory();
 
