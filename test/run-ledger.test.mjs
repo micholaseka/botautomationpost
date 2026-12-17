@@ -179,7 +179,16 @@ test("recoverInterrupted marks PUBLISHING as UNCONFIRMED and closes runs without
     city: "JAKARTA",
   });
 
-  assert.equal(ledger.recoverInterrupted(), 2);
+  const cancelledRun = ledger.createRun({ totalPlanned: 1 });
+  const cancelledItem = ledger.addItem(cancelledRun, {
+    position: 1,
+    targetValue: "BANDUNG",
+    city: "BANDUNG",
+  });
+  ledger.startItem(cancelledItem, { status: "PUBLISHING" });
+  ledger.finishRun(cancelledRun, "CANCELLED");
+
+  assert.equal(ledger.recoverInterrupted(), 3);
 
   const [recoveredOnly] = ledger.listItems(onlyPublishingRun);
   assert.equal(recoveredOnly.status, "UNCONFIRMED");
@@ -192,6 +201,10 @@ test("recoverInterrupted marks PUBLISHING as UNCONFIRMED and closes runs without
   assert.equal(items[1].id, queuedItem);
   assert.equal(items[1].status, "QUEUED");
   assert.equal(ledger.getRun(queuedRun).status, "RUNNING");
+
+  const [cancelledRecovered] = ledger.listItems(cancelledRun);
+  assert.equal(cancelledRecovered.status, "UNCONFIRMED");
+  assert.equal(ledger.getRun(cancelledRun).status, "CANCELLED");
 
   assert.equal(ledger.recoverInterrupted(), 0);
 });

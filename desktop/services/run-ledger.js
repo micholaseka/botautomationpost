@@ -259,6 +259,10 @@ export class RunLedger {
       WHERE run_id = ? AND status IN (${placeholders})
     `);
     for (const runId of affectedRuns) {
+      const run = this.getRun(runId);
+      if (!run || run.status === "COMPLETED" || run.status === "CANCELLED") {
+        continue;
+      }
       const pending = pendingStatement.get(Number(runId), ...RESUMABLE_STATUSES);
       if (Number(pending?.total ?? 0) === 0) {
         this.finishRun(runId, "COMPLETED");
