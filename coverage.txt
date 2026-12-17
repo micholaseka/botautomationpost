@@ -1,0 +1,136 @@
+✔ bundled default alarm song exists (4.995ms)
+✔ validateAlarmFile accepts the bundled MP3 and common audio files (16.959ms)
+✔ validateAlarmFile rejects missing, empty, oversized, wrong-extension, and fake audio files (10.3641ms)
+✔ saveCustomAlarm copies a valid song and replaces previous custom extensions (39.9702ms)
+✔ resolveAlarmPath uses the custom song when present and falls back otherwise (3.6005ms)
+✔ readAlarmFile returns bytes, MIME type, and display name (3.237ms)
+✔ main process forwards manual-location events and serves the alarm song (2.5765ms)
+✔ preload exposes alarm events and song selection IPC (1.273ms)
+✔ renderer plays looping alarm audio and supports changing the song (2.4499ms)
+✔ location textarea is editable and alarm controls are present (0.9719ms)
+✔ validatePayload rejects renamed non-image files (11.025ms)
+✔ typeLocation types the exact SQL value and selects the ranked suggestion (6.0607ms)
+✔ typeLocation skips when the field value after click differs from the suggestion (0.9494ms)
+✔ typeLocation raises manual alarm when no suggestion passes the relevance gate (2.7133ms)
+✔ typeLocation raises manual alarm for ambiguous suggestions instead of clicking one (0.8808ms)
+✔ autoPublish trusts a location selected manually by the user (2.1289ms)
+✔ autoPublish returns UNCONFIRMED instead of a false success (3.2177ms)
+✔ listing lookup classifies found, absent, and unknown pages (1.7239ms)
+✔ autoPublish returns PUBLISHED only when the URL left create-item (0.8785ms)
+✔ cancelBatch marks cancellation without a manual action channel (0.6501ms)
+✔ postBatch pauses and requeues the active item when Facebook asks for login (72.1378ms)
+✔ postBatch caps the plan and records every item in the ledger (110.6575ms)
+✔ parsePriceInput keeps a decimal comma as a decimal, never as thousands (2.2927ms)
+✔ parsePriceInput reads thousand separators in Indonesian and English formats (0.3768ms)
+✔ parsePriceInput rejects empty and non-numeric input (0.1538ms)
+✔ clampMaxPosts applies a safe default and hard ceiling (0.2131ms)
+✔ buildPostingPlan orders loops then locations and caps the total (1.7583ms)
+✔ estimateRunMinutes gives a positive estimate (2.5441ms)
+✔ queries imported locations by city and postal code (8.9647ms)
+✔ prioritizes East Java cities and postal values (83.6039ms)
+✔ postal mode returns candidate cities, including unpaired postal values (80.8955ms)
+✔ search treats LIKE wildcards as literal text (90.5483ms)
+✔ listLocations filters by city and search text with editable row ids (95.1124ms)
+✔ addLocation creates a new city when needed and rejects invalid or duplicate rows (121.4124ms)
+✔ updateLocation edits a row and moves it to another city (102.0167ms)
+✔ deleteLocation removes only the selected row (93.6512ms)
+✔ database edits persist after reopening the file (143.6874ms)
+✔ city helpers add, rename, and remove cities with their locations (160.7691ms)
+✔ main process opens an editable location database and exposes CRUD IPC (1.6636ms)
+✔ preload exposes location database CRUD methods (0.4551ms)
+✔ renderer interface contains the editable location database card (2.0085ms)
+✔ renderer wires database CRUD and refreshes location choices (0.6954ms)
+✔ location fixture covers at least 100 suggestions (2.0883ms)
+✔ fixture selects target city or skips unrelated suggestions (7.8337ms)
+✔ location and postal targets preserve exact input values (0.3857ms)
+✔ normalizeLocationText applies NFKC, lowercase, punctuation, and whitespace rules (3.1503ms)
+✔ resolvePriorityTiers replaces the postal token and drops empty tiers (4.9208ms)
+✔ isRelevantSuggestion gates by target value or city (0.3736ms)
+✔ suggestionTier assigns 1-based tiers in priority order (0.6562ms)
+✔ PRD 5.4: tier 1 wins when all tiers are present (5.2687ms)
+✔ PRD 5.4: tier 2 wins when tier 1 is absent (0.3045ms)
+✔ PRD 5.4: tier 3 wins when only the postal label is present (0.2161ms)
+✔ PRD 5.4: equal best candidates are ambiguous instead of guessing (0.459ms)
+✔ exact target match wins over a broader same-tier label (0.3153ms)
+✔ identical normalized labels are not treated as ambiguous (0.2032ms)
+✔ location target requires the value in the suggestion, not only the city (0.608ms)
+✔ PRD 5.4: irrelevant city is rejected by the relevance gate (0.1632ms)
+✔ PRD 5.4: empty dropdown returns NO_SUGGESTIONS (0.1471ms)
+✔ kind location ranks Surabaya and drops Malang (0.1772ms)
+✔ verifySelectedLabel accepts a valid tier 1 label (0.1856ms)
+✔ verifySelectedLabel rejects an unrelated city (0.1167ms)
+✔ loadLocationPriorities reads the real config file (0.4937ms)
+✔ loadLocationPriorities falls back to defaults for a missing path (0.2871ms)
+✔ AC-L1: rank returns the original suggestion text unchanged (1.1844ms)
+✔ exposes documented constants (1.8616ms)
+✔ create item URL with no text is UNCONFIRMED (6.567ms)
+✔ create item URL with English success text is PUBLISHED via message (1.2941ms)
+✔ create item URL with Indonesian success text is PUBLISHED via message (0.1484ms)
+✔ redirected to item URL is PUBLISHED via url (0.2184ms)
+✔ T0 success example: item URL after publish is PUBLISHED via url (0.1985ms)
+✔ landing on homepage or marketplace root is UNCONFIRMED (0.2034ms)
+✔ empty URL is UNCONFIRMED, never counted as navigation (0.166ms)
+✔ login and checkpoint redirects are not publish evidence (0.2378ms)
+✔ empty URL with success text is still PUBLISHED via message (0.1422ms)
+✔ shouldRetryAfterUnconfirmed only true when checked and not found (0.1945ms)
+✔ isCreateItemUrl handles query strings and hashes (0.294ms)
+✔ isPublishSuccessText matches both languages (0.0878ms)
+✔ creates run and items, startItem increments attempts, finishItem sets status (69.6812ms)
+✔ summary counts match finished item statuses (72.2436ms)
+✔ getLatestRun returns run, items ordered by position, and counts (54.6745ms)
+✔ findResumableRun finds RUNNING run with queued item, null after completion (51.4774ms)
+✔ findResumableRun finds PAUSED and FAILED runs with queued items (63.4196ms)
+✔ recoverInterrupted marks PUBLISHING as UNCONFIRMED and closes runs without queue (80.3861ms)
+✔ toCsv writes header and escapes comma, quote and newline (50.8062ms)
+✔ updateItem maps camelCase columns and rejects unknown keys (48.1736ms)
+✔ invalid statuses throw for item and run operations (43.966ms)
+✔ resume continues safe items and marks PUBLISHING as UNCONFIRMED without retry (109.8764ms)
+✔ completed item stays PUBLISHED when login is lost before the next item (49.6157ms)
+✔ crash after publish click is UNCONFIRMED and never reposted automatically (53.1786ms)
+✔ UNCONFIRMED is final and never retried automatically (44.4348ms)
+✔ UNCONFIRMED is not reposted even when the listing page shows the item absent (45.6355ms)
+✔ UNCONFIRMED stays final when the listing page is unreadable (44.132ms)
+✔ three consecutive UI failures store UI_CHANGED and stop unsafe continuation (84.8154ms)
+✔ closing Chromium before publish fails the run with BROWSER_CLOSED (50.3275ms)
+✔ PAUSED and FAILED runs with queued items can be resumed without repeating PUBLISHED items (138.0165ms)
+✔ closing Chromium after publish click keeps the item UNCONFIRMED (46.5244ms)
+✔ two-item run paused after first item resumes without duplicate posting (63.5826ms)
+✔ summary invariant holds for mixed final statuses (86.3099ms)
+✔ AutomationService keeps the public facade methods from every module (3.664ms)
+✔ selector registry covers every moved marketplace control (0.4219ms)
+✔ moved modules contain no inline marketplace locators (0.7334ms)
+✔ Chromium stays visible and no focus-stealing API is used (5.4631ms)
+✔ showBrowser defaults to visible and can be turned off without headless mode (0.6685ms)
+✔ a closed browser stops the run with BROWSER_CLOSED (1.121ms)
+✔ location and listing helpers keep pure behavior (0.5411ms)
+ℹ tests 105
+ℹ suites 0
+ℹ pass 105
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3385.3694
+ℹ start of coverage report
+ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ file                    | line % | branch % | funcs % | uncovered lines
+ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ desktop                 |        |          |         | 
+ℹ  services               |        |          |         | 
+ℹ   alarm-sound.js        |  86.39 |    61.70 |   66.67 | 32 34 36-39 41 43-48 50 61-62 84-85 94 123-127 150-151
+ℹ   automation.js         | 100.00 |    66.67 |  100.00 | 
+ℹ   browser-session.js    |  10.72 |    37.50 |   10.53 | 55-57 59-61 68-79 85-455 459-468 471-488 491-632 635-670 673-729 732-765 768-820 823-876 878-890 906-924 927-932 935-949 951-987
+ℹ   listing-form.js       |  29.07 |    42.86 |   13.95 | 15-29 35-47 52-91 97-99 103-112 118-131 135-143 151-159 163-170 174-223 226-229 232-235 238-244 247-255 258-268 271-317 320-334 337-381 384-394 397-441 444-501 504-520 523-537 540-546 549-556 559-578 581-587 590-595 598-671 674-705 708-717 726-734 747-760 762-765 791-804 866-879 929-934 936-941 949-954 960 987-989 993-1007
+ℹ   listing-utils.js      |  98.18 |    85.71 |  100.00 | 71-72
+ℹ   location-db.js        |  98.11 |    70.59 |  100.00 | 12-13 52-53 314-315
+ℹ   location-selector.js  | 100.00 |    76.92 |  100.00 | 
+ℹ   marketplace-fields.js | 100.00 |   100.00 |  100.00 | 
+ℹ   publish-verifier.js   |  94.29 |    88.46 |  100.00 | 43-44 95-96 103-104
+ℹ   publisher.js          |  56.80 |    66.67 |   46.15 | 40-41 44-50 55-73 75-112 115-129 140-147 163-168 175-180 229-235
+ℹ   run-controller.js     |  75.81 |    54.01 |   70.83 | 25 28-40 81-89 107-120 147-150 155-158 185-186 190-191 224-229 231-232 241-244 350-351 550-562 606-607 610-611 624-625 627 634-635 639-641 653-667 669-670 675-680 695-699 720-728 735-804
+ℹ   run-ledger.js         |  97.55 |    84.29 |   96.30 | 148-149 151-152 316-320
+ℹ   selectors.js          |  98.21 |   100.00 |    0.00 | 82-83
+ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ all files               |  57.07 |    68.14 |   61.66 | 
+ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report
