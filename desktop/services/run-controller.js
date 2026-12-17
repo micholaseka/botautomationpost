@@ -186,7 +186,7 @@ export class RunController extends BrowserSession {
       }
       const resumeRun = this.ledger.getRun(runId);
       if (!resumeRun) throw new Error("Run yang ingin dilanjutkan tidak ditemukan.");
-      if (resumeRun.status !== "RUNNING") {
+      if (!["RUNNING", "PAUSED", "FAILED"].includes(resumeRun.status)) {
         throw new Error("Run tersebut sudah selesai dan tidak dapat dilanjutkan.");
       }
       // AC-R1: an item stuck in PUBLISHING may already have been published
@@ -247,6 +247,10 @@ export class RunController extends BrowserSession {
     this.running = true;
     this.stopRequested = false;
     this.pauseRequested = false;
+
+    if (runId && this.ledger) {
+      this.ledger.resumeRun(runId);
+    }
 
     if (!runId && this.ledger) {
       runId = this.ledger.createRun({
@@ -458,6 +462,7 @@ export class RunController extends BrowserSession {
 
         if (this.pauseRequested) {
           this.pauseRequested = false;
+          this.ledger?.finishRun(runId, "PAUSED");
           const pausedSummary = this.ledger?.summary(runId) ?? null;
           this.emit(
             "log",
@@ -531,9 +536,9 @@ export class RunController extends BrowserSession {
               : "Browser Chromium ditutup sebelum item diterbitkan.",
           });
         }
-        this.ledger?.finishRun(runId, "FAILED");
+        this.ledger?.finishRun(runId, "PAUSED");
         const message =
-          "Browser Chromium ditutup. Run dihentikan dengan status gagal; periksa daftar listing bila publish sudah diklik.";
+          "Browser Chromium ditutup. Run dijeda; lanjutkan setelah browser dibuka kembali. Periksa daftar listing bila publish sudah diklik.";
         this.emit("log", message, "error");
         this.emit("status", { state: "error", text: "Browser Ditutup — Run Gagal" });
         this.emit("error", message);
@@ -561,6 +566,7 @@ export class RunController extends BrowserSession {
           this.ledger?.updateItem(item.itemId, { status: "QUEUED" });
           this.emitRunUpdate("QUEUED");
         }
+        this.ledger?.finishRun(runId, "PAUSED");
         const summary = runId && this.ledger ? this.ledger.summary(runId) : null;
         this.emit("log", `Batch dijeda: ${err.message}`, "warn");
         this.emit("status", {
@@ -575,7 +581,7 @@ export class RunController extends BrowserSession {
         });
         return { cancelled: false, paused: true, runId, summary };
       }
-      this.ledger?.finishRun(runId, "FAILED");
+      this.ledger?.finishRun(runId, err.code === "UI_CHANGED" ? "PAUSED" : "FAILED");
       this.emit("log", `Error saat posting: ${err.message}`, "error");
       this.emit("status", { state: "error", text: "Error Posting" });
       this.emit("error", err.message);

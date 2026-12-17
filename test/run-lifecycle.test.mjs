@@ -292,7 +292,7 @@ test("three consecutive UI failures store UI_CHANGED and stop unsafe continuatio
 
   assert.equal(calls, 9);
   assert.deepEqual(statuses(ledger, runId), ["FAILED", "FAILED", "FAILED"]);
-  assert.equal(ledger.getRun(runId).status, "FAILED");
+  assert.equal(ledger.getRun(runId).status, "PAUSED");
   assert.ok(errors.some((message) => /UI Facebook berubah/i.test(message)));
   const summary = ledger.summary(runId);
   assertSummaryInvariant(summary);
@@ -318,8 +318,36 @@ test("closing Chromium before publish fails the run with BROWSER_CLOSED", async 
   assert.equal(items[0].status, "FAILED");
   assert.equal(items[0].error_code, "BROWSER_CLOSED");
   assert.equal(items[1].status, "QUEUED");
-  assert.equal(ledger.getRun(runId).status, "FAILED");
+  assert.equal(ledger.getRun(runId).status, "PAUSED");
   assert.equal(ledger.summary(runId).counts.total, 2);
+});
+
+test("PAUSED and FAILED runs with queued items can be resumed without repeating PUBLISHED items", async (t) => {
+  for (const runStatus of ["PAUSED", "FAILED"]) {
+    const ledger = withLedger(t);
+    const { runId } = seedRun(ledger, ["PUBLISHED", "QUEUED", "QUEUED"]);
+    ledger.finishRun(runId, runStatus);
+    const automation = lifecycleService(t, ledger);
+    const executed = [];
+    let statusDuringRun = null;
+    automation.executeSinglePost = async (item) => {
+      statusDuringRun = ledger.getRun(runId).status;
+      executed.push(item.expectedLocation);
+      return { status: "PUBLISHED", evidence: "message" };
+    };
+
+    const result = await resume(automation, runId);
+
+    assert.equal(statusDuringRun, "RUNNING");
+    assert.deepEqual(executed, ["LOC-2", "LOC-3"]);
+    assert.deepEqual(statuses(ledger, runId), [
+      "PUBLISHED",
+      "PUBLISHED",
+      "PUBLISHED",
+    ]);
+    assert.equal(ledger.getRun(runId).status, "COMPLETED");
+    assertSummaryInvariant(result.summary);
+  }
 });
 
 test("closing Chromium after publish click keeps the item UNCONFIRMED", async (t) => {

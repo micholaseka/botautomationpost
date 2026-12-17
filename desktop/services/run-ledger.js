@@ -13,7 +13,7 @@ const ITEM_STATUSES = new Set([
   "UNCONFIRMED"
 ]);
 
-const RUN_STATUSES = new Set(["RUNNING", "COMPLETED", "CANCELLED", "FAILED"]);
+const RUN_STATUSES = new Set(["RUNNING", "COMPLETED", "CANCELLED", "FAILED", "PAUSED"]);
 
 const COUNT_STATUSES = [
   "PUBLISHED",
@@ -229,6 +229,13 @@ export class RunLedger {
     return Number(runId);
   }
 
+  resumeRun(runId) {
+    this.db.prepare(`
+      UPDATE runs SET status = 'RUNNING', finished_at = NULL WHERE id = ?
+    `).run(Number(runId));
+    return Number(runId);
+  }
+
   getRun(runId) {
     const row = this.db.prepare("SELECT * FROM runs WHERE id = ?").get(Number(runId));
     return row ?? null;
@@ -257,7 +264,7 @@ export class RunLedger {
     const placeholders = RESUMABLE_STATUSES.map(() => "?").join(", ");
     const run = this.db.prepare(`
       SELECT * FROM runs r
-      WHERE r.status = 'RUNNING'
+      WHERE r.status IN ('RUNNING', 'PAUSED', 'FAILED')
         AND EXISTS (
           SELECT 1 FROM run_items i
           WHERE i.run_id = r.id AND i.status IN (${placeholders})

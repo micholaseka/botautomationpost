@@ -209,7 +209,7 @@ test("postBatch pauses and requeues the active item when Facebook asks for login
   assert.equal(result.paused, true);
   assert.equal(result.cancelled, false);
   const run = ledger.getRun(result.runId);
-  assert.equal(run.status, "RUNNING");
+  assert.equal(run.status, "PAUSED");
   const items = ledger.listItems(result.runId);
   assert.equal(items[0].status, "QUEUED");
   assert.equal(items[1].status, "QUEUED");

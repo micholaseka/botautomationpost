@@ -127,6 +127,34 @@ test("findResumableRun finds RUNNING run with queued item, null after completion
   assert.equal(ledger.findResumableRun(), null);
 });
 
+test("findResumableRun finds PAUSED and FAILED runs with queued items", (t) => {
+  const ledger = withLedger(t);
+  const { runId, itemIds } = seedThreeItems(ledger);
+  ledger.finishItem(itemIds[0], { status: "PUBLISHED" });
+
+  ledger.finishRun(runId, "PAUSED");
+  const paused = ledger.findResumableRun();
+  assert.ok(paused);
+  assert.equal(paused.run.id, runId);
+  assert.equal(paused.run.status, "PAUSED");
+  assert.equal(paused.counts.PUBLISHED, 1);
+  assert.equal(paused.counts.QUEUED, 2);
+
+  ledger.finishRun(runId, "FAILED");
+  const failed = ledger.findResumableRun();
+  assert.ok(failed);
+  assert.equal(failed.run.id, runId);
+  assert.equal(failed.run.status, "FAILED");
+
+  ledger.resumeRun(runId);
+  const resumed = ledger.getRun(runId);
+  assert.equal(resumed.status, "RUNNING");
+  assert.equal(resumed.finished_at, null);
+
+  ledger.finishRun(runId, "CANCELLED");
+  assert.equal(ledger.findResumableRun(), null);
+});
+
 test("toCsv writes header and escapes comma, quote and newline", (t) => {
   const ledger = withLedger(t);
   const runId = ledger.createRun({ totalPlanned: 1 });
