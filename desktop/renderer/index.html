@@ -53,6 +53,13 @@
                                 <small>Kota &amp; lokasi</small>
                             </span>
                         </button>
+                        <button class="side-nav-item" id="tabMonitor" type="button" role="tab" aria-selected="false" aria-controls="panel-monitor" data-panel-tab="monitor" tabindex="-1">
+                            <span class="side-nav-icon" aria-hidden="true">&#x1F4C8;</span>
+                            <span class="side-nav-copy">
+                                <strong>Monitor Run</strong>
+                                <small>Progres &amp; antrean</small>
+                            </span>
+                        </button>
                         <button class="side-nav-item" id="tabLog" type="button" role="tab" aria-selected="false" aria-controls="panel-log" data-panel-tab="log" tabindex="-1">
                             <span class="side-nav-icon" aria-hidden="true">&#x1F4CB;</span>
                             <span class="side-nav-copy">
@@ -269,7 +276,7 @@
 
                         </div>
 
-                        <aside class="listing-aside" aria-label="Progres dan monitor run">
+                        <aside class="listing-aside" aria-label="Progres batch">
                             <div class="action-card">
                                 <div class="progress-heading">
                                     <span>Progres batch</span>
@@ -281,54 +288,6 @@
                                 <div class="photo-pairing-info" id="photoPairingInfo">
                                     <strong>Pratinjau run:</strong>
                                     <span id="pairingDetail">Belum ada foto / lokasi.</span>
-                                </div>
-                            </div>
-
-                            <div class="action-card monitor-card">
-                                <div class="progress-heading">
-                                    <span>Monitor run</span>
-                                    <strong id="runIdLabel">Belum ada run</strong>
-                                </div>
-                                <div class="monitor-counters" id="runCounters">
-                                    <div><strong id="countPublished">0</strong><span>Published</span></div>
-                                    <div><strong id="countSkipped">0</strong><span>Skipped</span></div>
-                                    <div><strong id="countFailed">0</strong><span>Failed</span></div>
-                                    <div><strong id="countUnconfirmed">0</strong><span>Unconfirmed</span></div>
-                                    <div><strong id="countQueued">0</strong><span>Antrean</span></div>
-                                </div>
-                                <div class="monitor-banner" id="monitorBanner" hidden></div>
-                                <div class="alarm-status" id="alarmStatus" role="alert" hidden>
-                                    <strong>&#x26A0; ALARM LOKASI MANUAL</strong>
-                                    <p id="alarmMessage">Pilih lokasi yang benar di jendela Chromium.</p>
-                                    <button type="button" class="secondary-btn" id="btnDismissAlarm">Matikan Suara Alarm</button>
-                                </div>
-                                <div class="monitor-active" id="monitorActive">Belum ada item yang diproses.</div>
-                                <div class="run-table-wrap">
-                                    <table class="run-table">
-                                        <thead>
-                                            <tr>
-                                                <th>#</th>
-                                                <th>Lokasi</th>
-                                                <th>Status</th>
-                                                <th>Mulai</th>
-                                                <th>Selesai</th>
-                                                <th>Tier</th>
-                                                <th>Label / alasan</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="runTableBody">
-                                            <tr><td colspan="7">Riwayat run akan muncul di sini.</td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="monitor-actions">
-                                    <button class="secondary-btn" id="btnExportCsv" type="button" disabled>Ekspor CSV</button>
-                                    <button class="secondary-btn" id="btnExportJson" type="button" disabled>Ekspor JSON</button>
-                                    <button class="secondary-btn" id="btnResumeRun" type="button" hidden>Lanjutkan run</button>
-                                </div>
-                                <div class="screenshot-box" id="screenshotBox" hidden>
-                                    <span>Cuplikan layar terakhir</span>
-                                    <img id="screenshotImage" alt="Cuplikan layar terakhir dari browser" />
                                 </div>
                             </div>
                         </aside>
@@ -453,6 +412,57 @@
                             </div>
                         </div>
                     </div>
+                    </section>
+
+                    <!-- Monitor Run Panel -->
+                    <section class="workspace-panel" id="panel-monitor" role="tabpanel" aria-labelledby="tabMonitor" data-panel-view="monitor" hidden>
+                        <div class="action-card monitor-card">
+                            <div class="progress-heading">
+                                <span>Monitor run</span>
+                                <strong id="runIdLabel">Belum ada run</strong>
+                            </div>
+                            <div class="monitor-counters" id="runCounters">
+                                <div><strong id="countPublished">0</strong><span>Published</span></div>
+                                <div><strong id="countSkipped">0</strong><span>Skipped</span></div>
+                                <div><strong id="countFailed">0</strong><span>Failed</span></div>
+                                <div><strong id="countUnconfirmed">0</strong><span>Unconfirmed</span></div>
+                                <div><strong id="countQueued">0</strong><span>Antrean</span></div>
+                            </div>
+                            <div class="monitor-banner" id="monitorBanner" hidden></div>
+                            <div class="alarm-status" id="alarmStatus" role="alert" hidden>
+                                <strong>&#x26A0; ALARM LOKASI MANUAL</strong>
+                                <p id="alarmMessage">Pilih lokasi yang benar di jendela Chromium.</p>
+                                <button type="button" class="secondary-btn" id="btnDismissAlarm">Matikan Suara Alarm</button>
+                            </div>
+                            <div class="monitor-active" id="monitorActive">Belum ada item yang diproses.</div>
+                            <div class="run-table-wrap">
+                                <table class="run-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Lokasi</th>
+                                            <th>Status</th>
+                                            <th>Mulai</th>
+                                            <th>Selesai</th>
+                                            <th>Tier</th>
+                                            <th>Label / alasan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="runTableBody">
+                                        <tr><td colspan="7">Riwayat run akan muncul di sini.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="monitor-actions">
+                                <button class="secondary-btn" id="btnExportCsv" type="button" disabled>Ekspor CSV</button>
+                                <button class="secondary-btn" id="btnExportJson" type="button" disabled>Ekspor JSON</button>
+                                <button class="secondary-btn" id="btnResumeRun" type="button" hidden>Lanjutkan run</button>
+                            </div>
+                            <div class="screenshot-box" id="screenshotBox" hidden>
+                                <span>Cuplikan layar terakhir</span>
+                                <img id="screenshotImage" alt="Cuplikan layar terakhir dari browser" />
+                            </div>
+                        </div>
                     </section>
 
                     <!-- Log Panel -->

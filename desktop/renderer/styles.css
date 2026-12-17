@@ -142,6 +142,8 @@ button { -webkit-app-region: no-drag; }
 }
 #panel-listing[hidden] { display: none; }
 .listing-main, .listing-aside { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+#panel-monitor .monitor-card { max-width: 1200px; }
+#panel-monitor .run-table-wrap { max-height: min(50vh, 480px); }
 #panel-log { display: flex; flex-direction: column; }
 #panel-log[hidden] { display: none; }
 #panel-log .log-card { flex: 1; min-height: 0; }

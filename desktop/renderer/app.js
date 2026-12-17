@@ -1320,7 +1320,7 @@ function clearManualAlarm() {
 }
 
 function showManualAlarm(data) {
-  activateWorkspacePanel("listing");
+  activateWorkspacePanel("monitor");
   state.alarmEventActive = true;
   state.alarmMuted = false;
   const target = data?.target?.value || "-";
