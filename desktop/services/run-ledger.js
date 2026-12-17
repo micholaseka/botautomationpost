@@ -236,6 +236,37 @@ export class RunLedger {
     return Number(runId);
   }
 
+  recoverInterrupted() {
+    const publishingRows = this.db.prepare(`
+      SELECT id, run_id FROM run_items WHERE status = 'PUBLISHING'
+    `).all();
+    if (!publishingRows.length) return 0;
+
+    const affectedRuns = new Set();
+    for (const row of publishingRows) {
+      this.finishItem(row.id, {
+        status: "UNCONFIRMED",
+        errorCode: "CRASH_DURING_PUBLISH",
+        message:
+          "Aplikasi berhenti saat menerbitkan. Periksa daftar listing akun sebelum mengulang.",
+      });
+      affectedRuns.add(row.run_id);
+    }
+
+    const placeholders = RESUMABLE_STATUSES.map(() => "?").join(", ");
+    const pendingStatement = this.db.prepare(`
+      SELECT COUNT(*) AS total FROM run_items
+      WHERE run_id = ? AND status IN (${placeholders})
+    `);
+    for (const runId of affectedRuns) {
+      const pending = pendingStatement.get(Number(runId), ...RESUMABLE_STATUSES);
+      if (Number(pending?.total ?? 0) === 0) {
+        this.finishRun(runId, "COMPLETED");
+      }
+    }
+    return publishingRows.length;
+  }
+
   getRun(runId) {
     const row = this.db.prepare("SELECT * FROM runs WHERE id = ?").get(Number(runId));
     return row ?? null;

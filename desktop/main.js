@@ -289,6 +289,11 @@ ipcMain.handle('check-session', async () => {
 });
 
 app.whenReady().then(() => {
+    try {
+        ledger?.recoverInterrupted();
+    } catch (err) {
+        console.error('Gagal memulihkan run yang terputus:', err);
+    }
     createWindow();
 
     if (locationDbError) {

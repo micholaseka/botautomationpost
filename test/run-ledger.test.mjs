@@ -155,6 +155,47 @@ test("findResumableRun finds PAUSED and FAILED runs with queued items", (t) => {
   assert.equal(ledger.findResumableRun(), null);
 });
 
+test("recoverInterrupted marks PUBLISHING as UNCONFIRMED and closes runs without queue", (t) => {
+  const ledger = withLedger(t);
+
+  const onlyPublishingRun = ledger.createRun({ totalPlanned: 1 });
+  const publishingItem = ledger.addItem(onlyPublishingRun, {
+    position: 1,
+    targetValue: "60111",
+    city: "SURABAYA",
+  });
+  ledger.startItem(publishingItem, { status: "PUBLISHING" });
+
+  const queuedRun = ledger.createRun({ totalPlanned: 2 });
+  const interruptedItem = ledger.addItem(queuedRun, {
+    position: 1,
+    targetValue: "MALANG",
+    city: "MALANG",
+  });
+  ledger.startItem(interruptedItem, { status: "PUBLISHING" });
+  const queuedItem = ledger.addItem(queuedRun, {
+    position: 2,
+    targetValue: "JAKARTA",
+    city: "JAKARTA",
+  });
+
+  assert.equal(ledger.recoverInterrupted(), 2);
+
+  const [recoveredOnly] = ledger.listItems(onlyPublishingRun);
+  assert.equal(recoveredOnly.status, "UNCONFIRMED");
+  assert.equal(recoveredOnly.error_code, "CRASH_DURING_PUBLISH");
+  assert.equal(ledger.getRun(onlyPublishingRun).status, "COMPLETED");
+
+  const items = ledger.listItems(queuedRun);
+  assert.equal(items[0].status, "UNCONFIRMED");
+  assert.equal(items[0].error_code, "CRASH_DURING_PUBLISH");
+  assert.equal(items[1].id, queuedItem);
+  assert.equal(items[1].status, "QUEUED");
+  assert.equal(ledger.getRun(queuedRun).status, "RUNNING");
+
+  assert.equal(ledger.recoverInterrupted(), 0);
+});
+
 test("toCsv writes header and escapes comma, quote and newline", (t) => {
   const ledger = withLedger(t);
   const runId = ledger.createRun({ totalPlanned: 1 });
