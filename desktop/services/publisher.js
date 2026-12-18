@@ -131,12 +131,13 @@ export class Publisher extends ListingForm {
   async autoPublish(tag, locationTarget, locationResult) {
     const selected = String(locationResult?.label ?? "").trim();
     const manual = Boolean(locationResult?.manual);
+    const remembered = Boolean(locationResult?.remembered);
     const verification = verifySelectedLabel(
       selected,
       locationTarget,
       this.locationPriorities,
     );
-    if (!verification.ok && !manual) {
+    if (!verification.ok && !manual && !remembered) {
       return {
         status: "SKIPPED",
         errorCode: "LOCATION_VERIFY_FAILED",
@@ -150,6 +151,12 @@ export class Publisher extends ListingForm {
       this.emit(
         "log",
         `${tag} Lokasi dipilih manual oleh pengguna: "${selected}".`,
+        "info",
+      );
+    } else if (remembered && !verification.ok) {
+      this.emit(
+        "log",
+        `${tag} Lokasi memakai verifikasi tersimpan: "${selected}".`,
         "info",
       );
     } else {

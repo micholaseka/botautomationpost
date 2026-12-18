@@ -379,6 +379,35 @@ test("autoPublish trusts a location selected manually by the user", async () => 
   assert.equal(result.evidence, "url");
 });
 
+test("autoPublish trusts a remembered verified location label without priority keywords", async () => {
+  const automation = service();
+  automation.page = {
+    url: () => "https://www.facebook.com/marketplace/item/123",
+    locator: () => ({ innerText: async () => "" }),
+  };
+  automation.selectDeliveryPreferences = async () => {};
+  automation.humanScrollTo = async () => {};
+  automation.humanMouseMove = async () => {};
+  automation.findActionButton = async (pattern) =>
+    pattern === UI_TEXT.publishButton ? publishButton() : null;
+  automation.pollUntil = async (getter, { timeout } = {}) =>
+    timeout === 10000 ? publishButton() : getter();
+
+  const result = await automation.autoPublish(
+    "[1]",
+    { value: "Alang Alang Caruban", kind: "location", city: "JOMBANG" },
+    {
+      status: "selected",
+      label: "Alang Alang Caruban",
+      tier: null,
+      remembered: true,
+    },
+  );
+
+  assert.equal(result.status, "PUBLISHED");
+  assert.equal(result.evidence, "url");
+});
+
 test("autoPublish returns UNCONFIRMED instead of a false success", async () => {
   const automation = service();
   automation.page = {
