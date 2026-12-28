@@ -1,6 +1,6 @@
 # Marketplace AutoPost Bot
 
-Aplikasi desktop (Electron) untuk membantu menyiapkan dan memposting listing di Facebook Marketplace. Versi saat ini adalah **v3.0.2**.
+Aplikasi desktop (Electron) untuk membantu menyiapkan dan memposting listing di Facebook Marketplace. Versi saat ini adalah **v3.0.3**.
 
 Aplikasi berjalan di desktop, membuka browser Chromium terpisah untuk sesi Facebook, dan menyediakan data lokasi Indonesia (kota, provinsi, kode pos) dari database SQLite lokal.
 
@@ -27,6 +27,8 @@ Gunakan `npm install` bila `package-lock.json` sedang diubah.
 Database lokasi dibaca dari `data/locations.sqlite`. File ini sudah ada di repository dan dapat diedit langsung dari aplikasi melalui kartu **Database Lokasi** (tambah, edit, hapus kota dan lokasi/kode pos). Pada aplikasi terpaket, database disalin ke folder data pengguna saat pertama kali dijalankan agar perubahan pengguna tersimpan.
 
 Saat bot ragu memilih lokasi lalu Anda memilih lokasinya secara manual di jendela Chromium, label yang Anda pilih disimpan otomatis ke kolom `verified_label` pada baris lokasi tersebut. Pada posting berikutnya bot memakai label terverifikasi itu lebih dulu sehingga tidak mengulang alarm verifikasi untuk lokasi yang sama. Label verifikasi juga terlihat dan bisa diedit atau dihapus di kartu **Database Lokasi**.
+
+Dari kartu **Database Lokasi** Anda juga bisa mengekspor database ke CSV, XLSX, atau SQLite (`.db`), lalu mengimpornya kembali. Saat impor, pilih **Gabung** untuk menambah data ke database yang ada atau **Ganti Semua** untuk mengganti seluruh isi database lokasi. Format CSV lama (kolom kota berpasangan) tetap bisa diimpor.
 
 Database juga bisa dibuat ulang dari CSV (perintah ini menimpa perubahan manual pada database).
 
@@ -151,7 +153,7 @@ config/
 Workflow `.github/workflows/release.yml` berjalan pada:
 
 - `pull_request` — hanya job `test`.
-- push ke branch `main` — test, build Windows/Linux, lalu otomatis membuat GitHub Release dengan tag dari versi `package.json` (saat ini `v3.0.2`).
+- push ke branch `main` — test, build Windows/Linux, lalu otomatis membuat GitHub Release dengan tag dari versi `package.json` (saat ini `v3.0.3`).
 - push tag `v*` — test, build Windows/Linux, lalu publish release untuk tag tersebut.
 - `workflow_dispatch` — test dan build; publish release dengan tag dari versi `package.json` secara default (`publish_release` default `true`).
 

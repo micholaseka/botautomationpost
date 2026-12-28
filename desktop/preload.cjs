@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     addCity: (input) => ipcRenderer.invoke('locations:add-city', input),
     updateCity: (id, input) => ipcRenderer.invoke('locations:update-city', id, input),
     deleteCity: (id) => ipcRenderer.invoke('locations:delete-city', id),
+    exportLocationDatabase: (format) => ipcRenderer.invoke('locations:export', format),
+    importLocationDatabase: () => ipcRenderer.invoke('locations:import'),
     getLatestRun: () => ipcRenderer.invoke('runs:latest'),
     getResumableRun: () => ipcRenderer.invoke('runs:resumable'),
     getRunCsv: (runId) => ipcRenderer.invoke('runs:csv', runId),

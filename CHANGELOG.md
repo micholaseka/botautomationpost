@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.3 — 2026-12-28
+
+- Kartu **Database Lokasi** kini mendukung ekspor database lokasi ke CSV, XLSX, dan SQLite (`.db`).
+- Impor database lokasi dari CSV, XLSX/XLS, dan SQLite (`.db`) dengan mode **Gabung** atau **Ganti Semua**.
+- Format CSV lama dengan kolom kota berpasangan tetap dapat diimpor.
+- Data yang diekspor/diimpor mencakup kota, provinsi, nilai lokasi/kode pos, jenis, dan label verifikasi.
+- Workflow release otomatis membuat GitHub Release dengan tag `v3.0.3` saat push ke `main`.
+
 ## 3.0.2 — 2026-12-17
 
 - Bot mengingat verifikasi lokasi manual yang dipilih pengguna dan menyimpannya ke kolom `verified_label` di database lokasi, lalu memakainya ulang pada posting berikutnya.

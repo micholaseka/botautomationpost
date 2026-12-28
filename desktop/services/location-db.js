@@ -32,6 +32,34 @@ function normalizeLocationInput(input = {}) {
   return { city, province, value, kind, verifiedLabel };
 }
 
+function normalizeTransferKind(rawKind, value) {
+  const raw = String(rawKind ?? "").trim().toLowerCase();
+  if (!raw) {
+    return /^\d{5}$/.test(value) ? "postal_code" : "location";
+  }
+  if (["postal_code", "postal", "postal code", "kode pos", "kodepos"].includes(raw)) {
+    return "postal_code";
+  }
+  if (["location", "lokasi", "alamat"].includes(raw)) {
+    return "location";
+  }
+  throw new Error(`Jenis lokasi tidak dikenal: "${rawKind}".`);
+}
+
+function normalizeTransferRow(input = {}) {
+  const city = normalizeCityName(input.city);
+  const value = String(input.value ?? "").trim();
+  if (!city && !value) return null;
+  if (!city) throw new Error(`Kota wajib diisi untuk lokasi "${value}".`);
+  return {
+    city,
+    province: String(input.province ?? "").trim(),
+    value,
+    kind: value ? normalizeTransferKind(input.kind, value) : "",
+    verifiedLabel: String(input.verifiedLabel ?? "").trim(),
+  };
+}
+
 export class LocationDatabase {
   constructor(databasePath) {
     this.databasePath = databasePath;
@@ -356,6 +384,96 @@ export class LocationDatabase {
       .prepare("UPDATE location_values SET verified_label = ? WHERE id = ?")
       .run(verifiedLabel, row.id);
     return { id: row.id, city, value, kind, verifiedLabel };
+  }
+
+  exportRows() {
+    return this.db.prepare(`
+      SELECT c.name AS city, c.province AS province, v.value AS value,
+             v.kind AS kind, COALESCE(v.verified_label, '') AS verifiedLabel
+      FROM cities c
+      LEFT JOIN location_values v ON v.city_id = c.id
+      ORDER BY c.name COLLATE NOCASE,
+        CASE WHEN v.kind = 'postal_code' THEN 0 ELSE 1 END,
+        v.value COLLATE NOCASE
+    `).all().map((row) => ({
+      city: row.city,
+      province: row.province,
+      value: row.value ?? "",
+      kind: row.kind ?? "",
+      verifiedLabel: row.verifiedLabel ?? "",
+    }));
+  }
+
+  importRows(rows = [], { replace = false } = {}) {
+    const stats = {
+      citiesAdded: 0,
+      locationsAdded: 0,
+      locationsUpdated: 0,
+      skipped: 0,
+    };
+    return this.withTransaction(() => {
+      if (replace) {
+        this.db.exec("DELETE FROM location_values");
+        this.db.exec("DELETE FROM cities");
+      }
+      for (const raw of rows) {
+        const row = normalizeTransferRow(raw);
+        if (!row) {
+          stats.skipped++;
+          continue;
+        }
+        let city = this.findCity(row.city);
+        if (!city) {
+          if (!row.province) {
+            throw new Error(
+              `Provinsi wajib diisi untuk kota baru ${row.city}.`,
+            );
+          }
+          city = this.ensureCity(row.city, row.province);
+          stats.citiesAdded++;
+        } else if (
+          row.province &&
+          city.province &&
+          row.province.toLowerCase() !== city.province.toLowerCase()
+        ) {
+          this.db
+            .prepare("UPDATE cities SET province = ? WHERE id = ?")
+            .run(row.province, city.id);
+          city.province = row.province;
+        }
+        if (!row.value) continue;
+        const existing = this.db.prepare(`
+          SELECT v.id, v.verified_label AS verifiedLabel
+          FROM location_values v
+          WHERE v.city_id = ? AND v.value = ? COLLATE NOCASE AND v.kind = ?
+        `).get(city.id, row.value, row.kind);
+        if (existing) {
+          const nextLabel = row.verifiedLabel || existing.verifiedLabel || "";
+          if (nextLabel !== (existing.verifiedLabel || "")) {
+            this.db
+              .prepare("UPDATE location_values SET verified_label = ? WHERE id = ?")
+              .run(nextLabel || null, existing.id);
+            stats.locationsUpdated++;
+          } else {
+            stats.skipped++;
+          }
+          continue;
+        }
+        this.db
+          .prepare(
+            "INSERT INTO location_values(city_id, value, kind, verified_label) VALUES (?, ?, ?, ?)",
+          )
+          .run(city.id, row.value, row.kind, row.verifiedLabel || null);
+        stats.locationsAdded++;
+      }
+      return stats;
+    });
+  }
+
+  vacuumInto(destinationPath) {
+    const escaped = String(destinationPath).replace(/'/g, "''");
+    fs.rmSync(destinationPath, { force: true });
+    this.db.exec(`VACUUM INTO '${escaped}'`);
   }
 
   close() {

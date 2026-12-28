@@ -81,6 +81,10 @@ const els = {
   btnSaveLocationDb: document.getElementById("btnSaveLocationDb"),
   btnCancelLocationEdit: document.getElementById("btnCancelLocationEdit"),
   btnReloadLocationDb: document.getElementById("btnReloadLocationDb"),
+  btnImportLocationDb: document.getElementById("btnImportLocationDb"),
+  btnExportLocationDbCsv: document.getElementById("btnExportLocationDbCsv"),
+  btnExportLocationDbXlsx: document.getElementById("btnExportLocationDbXlsx"),
+  btnExportLocationDbDb: document.getElementById("btnExportLocationDbDb"),
   locationDbStatus: document.getElementById("locationDbStatus"),
   locationDbTableBody: document.getElementById("locationDbTableBody"),
   logContainer: document.getElementById("logContainer"),
@@ -1040,6 +1044,10 @@ els.btnCancelCityEdit?.addEventListener("click", resetCityForm);
 els.btnSaveLocationDb?.addEventListener("click", saveLocationRow);
 els.btnCancelLocationEdit?.addEventListener("click", resetLocationForm);
 els.btnReloadLocationDb?.addEventListener("click", () => loadLocationDatabaseRows());
+els.btnImportLocationDb?.addEventListener("click", importLocationDatabase);
+els.btnExportLocationDbCsv?.addEventListener("click", () => exportLocationDatabase("csv"));
+els.btnExportLocationDbXlsx?.addEventListener("click", () => exportLocationDatabase("xlsx"));
+els.btnExportLocationDbDb?.addEventListener("click", () => exportLocationDatabase("db"));
 els.locationDbSearch?.addEventListener("input", scheduleLocationDbSearch);
 els.locationDbCityFilter?.addEventListener("change", () => loadLocationDatabaseRows());
 els.locationDbKindFilter?.addEventListener("change", () => loadLocationDatabaseRows());
@@ -1052,6 +1060,67 @@ els.locationDbCity?.addEventListener("change", () => {
     els.locationDbProvince.value = match.province;
   }
 });
+
+async function importLocationDatabase() {
+  if (!api?.importLocationDatabase) return;
+  setLocationDbStatus(els.locationDbStatus, "Memilih file impor...");
+  try {
+    const result = await api.importLocationDatabase();
+    if (!result?.success) {
+      throw new Error(result?.error || "Impor database lokasi gagal.");
+    }
+    if (result.data?.canceled) {
+      setLocationDbStatus(els.locationDbStatus, "Impor dibatalkan.");
+      return;
+    }
+    const data = result.data || {};
+    const summary = `${data.citiesAdded ?? 0} kota baru, ${data.locationsAdded ?? 0} lokasi baru, ${data.locationsUpdated ?? 0} diperbarui, ${data.skipped ?? 0} dilewati`;
+    setLocationDbStatus(
+      els.locationDbStatus,
+      `Impor ${data.fileName || "file"} selesai (${data.replace ? "ganti semua" : "gabung"}): ${summary}.`,
+      "success",
+    );
+    appendLog(
+      `Database lokasi: impor ${data.fileName || "file"} (${data.replace ? "ganti semua" : "gabung"}) — ${summary}.`,
+      "success",
+    );
+    await refreshLocationDatabaseData();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    setLocationDbStatus(els.locationDbStatus, message, "error");
+    appendLog(message, "error");
+  }
+}
+
+async function exportLocationDatabase(format) {
+  if (!api?.exportLocationDatabase) return;
+  const label = String(format || "").toUpperCase();
+  setLocationDbStatus(els.locationDbStatus, `Menyiapkan ekspor ${label}...`);
+  try {
+    const result = await api.exportLocationDatabase(format);
+    if (!result?.success) {
+      throw new Error(result?.error || "Ekspor database lokasi gagal.");
+    }
+    if (result.data?.canceled) {
+      setLocationDbStatus(els.locationDbStatus, "Ekspor dibatalkan.");
+      return;
+    }
+    const data = result.data || {};
+    setLocationDbStatus(
+      els.locationDbStatus,
+      `Ekspor ${label} berhasil: ${data.rows ?? 0} lokasi dari ${data.cities ?? 0} kota disimpan ke ${data.path}.`,
+      "success",
+    );
+    appendLog(
+      `Database lokasi: ekspor ${label} ke ${data.path} (${data.rows ?? 0} lokasi, ${data.cities ?? 0} kota).`,
+      "success",
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    setLocationDbStatus(els.locationDbStatus, message, "error");
+    appendLog(message, "error");
+  }
+}
 
 async function loadCities() {
   if (!api?.listCities) return false;

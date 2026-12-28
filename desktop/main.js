@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'url';
 import { AutomationService } from './services/automation.js';
 import { openLocationDatabase } from './services/location-db.js';
+import { importLocationsFromFile, writeLocationsExport } from './services/location-transfer.js';
 import { MAX_POSTS, MAX_TITLE_LENGTH } from './services/listing-utils.js';
 import { RunLedger } from './services/run-ledger.js';
 import {
@@ -321,6 +322,80 @@ ipcMain.handle('locations:update-city', (_event, id, input) =>
 ipcMain.handle('locations:delete-city', (_event, id) =>
     runLocationMutation('menghapus kota dari', (database) => database.deleteCity(id))
 );
+
+ipcMain.handle('locations:export', async (_event, format = 'csv') => {
+    if (!locations) {
+        return { success: false, error: locationDatabaseErrorMessage('mengekspor', locationDbError) };
+    }
+    const normalized = String(format).toLowerCase();
+    const extensions = { csv: ['csv'], xlsx: ['xlsx'], db: ['db'] };
+    if (!extensions[normalized]) {
+        return { success: false, error: `Format ekspor tidak didukung: ${format}.` };
+    }
+    try {
+        const stamp = new Date().toISOString().slice(0, 10);
+        const result = await dialog.showSaveDialog(mainWindow, {
+            title: 'Ekspor Database Lokasi',
+            defaultPath: path.join(app.getPath('documents'), `locations-${stamp}.${normalized}`),
+            filters: [
+                { name: normalized === 'db' ? 'SQLite Database' : normalized.toUpperCase(), extensions: extensions[normalized] }
+            ]
+        });
+        if (result.canceled || !result.filePath) {
+            return { success: true, data: { canceled: true } };
+        }
+        const data = writeLocationsExport(locations, normalized, result.filePath);
+        return { success: true, data };
+    } catch (err) {
+        return { success: false, error: locationDatabaseErrorMessage('mengekspor', err) };
+    }
+});
+
+ipcMain.handle('locations:import', async () => {
+    if (!locations) {
+        return { success: false, error: locationDatabaseErrorMessage('mengimpor', locationDbError) };
+    }
+    try {
+        const picked = await dialog.showOpenDialog(mainWindow, {
+            title: 'Impor Database Lokasi',
+            properties: ['openFile'],
+            filters: [
+                { name: 'Database Lokasi (CSV, XLSX, DB)', extensions: ['csv', 'xlsx', 'xls', 'db', 'sqlite', 'sqlite3'] },
+                { name: 'CSV', extensions: ['csv'] },
+                { name: 'Excel', extensions: ['xlsx', 'xls'] },
+                { name: 'SQLite Database', extensions: ['db', 'sqlite', 'sqlite3'] }
+            ]
+        });
+        if (picked.canceled || !picked.filePaths?.length) {
+            return { success: true, data: { canceled: true } };
+        }
+        const filePath = picked.filePaths[0];
+        const rows = importLocationsFromFile(filePath);
+        if (!rows.length) {
+            throw new Error('File tidak berisi data lokasi.');
+        }
+        const choice = await dialog.showMessageBox(mainWindow, {
+            type: 'question',
+            title: 'Mode Impor',
+            message: `Impor ${rows.length} baris dari ${path.basename(filePath)}?`,
+            detail: 'Pilih "Gabung" untuk menambahkan ke data yang ada, atau "Ganti Semua" untuk menghapus database lokasi saat ini lalu mengimpor file.',
+            buttons: ['Gabung', 'Ganti Semua', 'Batal'],
+            defaultId: 0,
+            cancelId: 2
+        });
+        if (choice.response === 2) {
+            return { success: true, data: { canceled: true } };
+        }
+        const replace = choice.response === 1;
+        const stats = locations.importRows(rows, { replace });
+        return {
+            success: true,
+            data: { fileName: path.basename(filePath), replace, ...stats }
+        };
+    } catch (err) {
+        return { success: false, error: locationDatabaseErrorMessage('mengimpor', err) };
+    }
+});
 
 ipcMain.handle('runs:latest', () => {
     if (!ledger) return { error: ledgerError || 'Ledger run tidak tersedia.' };
