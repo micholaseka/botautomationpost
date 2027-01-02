@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { AutomationService } from './services/automation.js';
 import { openLocationDatabase } from './services/location-db.js';
 import { importLocationsFromFile, writeLocationsExport } from './services/location-transfer.js';
-import { MAX_POSTS, MAX_TITLE_LENGTH } from './services/listing-utils.js';
+import { MAX_TITLE_LENGTH } from './services/listing-utils.js';
 import { RunLedger } from './services/run-ledger.js';
 import {
     DEFAULT_ALARM_FILENAME,
@@ -48,20 +48,17 @@ try {
 const settingsPath = path.join(userDataDirectory, 'settings.json');
 const defaultAlarmPath = path.join(__dirname, 'assets', DEFAULT_ALARM_FILENAME);
 const customAlarmDirectory = path.join(userDataDirectory, 'alarm-sounds');
-const DEFAULT_MAX_POSTS = 100;
 const DEFAULT_SHOW_BROWSER = true;
 function readSettings() {
     try {
         const value = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
         return {
-            maxPosts: Math.min(MAX_POSTS, Math.max(1, Number.parseInt(value.maxPosts, 10) || DEFAULT_MAX_POSTS)),
             showBrowser: value.showBrowser !== false,
             alarmSongPath: typeof value.alarmSongPath === 'string' ? value.alarmSongPath : '',
             alarmSongName: typeof value.alarmSongName === 'string' ? value.alarmSongName : ''
         };
     } catch {
         return {
-            maxPosts: DEFAULT_MAX_POSTS,
             showBrowser: DEFAULT_SHOW_BROWSER,
             alarmSongPath: '',
             alarmSongName: ''
@@ -82,7 +79,6 @@ function currentAlarmSelection() {
 function publicSettings() {
     const alarm = currentAlarmSelection();
     return {
-        maxPosts: settings.maxPosts,
         showBrowser: settings.showBrowser,
         alarmSongName: alarm.name,
         alarmSongCustom: alarm.custom
@@ -113,7 +109,6 @@ const automation = new AutomationService({
     sessionDirectory: userDataDirectory,
     safeStorage,
     ledger,
-    maxPostsPerRun: settings.maxPosts,
     showBrowser: settings.showBrowser,
     locations
 });
@@ -179,9 +174,6 @@ function ensureStartPayload(payload) {
     }
     if (!Array.isArray(payload.photos) || payload.photos.length === 0) {
         throw new Error('Minimal sertakan 1 foto produk.');
-    }
-    if (payload.photos.length > 200) {
-        throw new Error('Jumlah foto melebihi batas 200 file.');
     }
     if (payload.photos.some((photo) => typeof photo !== 'string' || !photo.trim())) {
         throw new Error('Path foto tidak valid.');
@@ -426,12 +418,10 @@ ipcMain.handle('runs:csv', (_event, runId) => {
 
 ipcMain.handle('marketplace-fields', () => marketplaceFields);
 ipcMain.handle('settings:get', () => publicSettings());
-ipcMain.handle('settings:set-max-posts', (_event, value) => {
-    const maxPosts = Math.min(MAX_POSTS, Math.max(1, Number.parseInt(value, 10) || DEFAULT_MAX_POSTS));
-    settings.maxPosts = maxPosts;
-    automation.maxPostsPerRun = maxPosts;
-    writeSettings(settings);
-    return { maxPosts };
+ipcMain.handle('settings:set-max-posts', () => {
+    // Batas posting per run sudah dihapus; handler dipertahankan agar API lama
+    // tidak error saat dipanggil.
+    return { maxPosts: null };
 });
 ipcMain.handle('settings:set-show-browser', (_event, value) => {
     const showBrowser = Boolean(value);

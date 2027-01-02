@@ -14,6 +14,11 @@ function service(options = {}) {
   });
 }
 
+const TINY_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 function tempPhoto(name, bytes) {
   const file = path.join(os.tmpdir(), `automation-${process.pid}-${name}`);
   fs.writeFileSync(file, bytes);
@@ -35,6 +40,72 @@ test("validatePayload rejects renamed non-image files", async () => {
     category: "vehicles", condition: "new", loops: 1,
   }), /Isi file foto tidak cocok/);
   fs.rmSync(file, { force: true });
+});
+
+test("validatePayload accepts image bytes even when the extension is wrong or unusual", async () => {
+  const automation = service();
+  const pngAsJpg = tempPhoto("ai-image.jpg", TINY_PNG);
+  const jpegAsJfif = tempPhoto(
+    "ai-image.jfif",
+    Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]),
+  );
+  const avifHeader = Buffer.alloc(24);
+  avifHeader.writeUInt32BE(24, 0);
+  avifHeader.write("ftyp", 4, "latin1");
+  avifHeader.write("avif", 8, "latin1");
+  const avif = tempPhoto("ai-image.bin", avifHeader);
+  try {
+    for (const photo of [pngAsJpg, jpegAsJfif, avif]) {
+      await automation.validatePayload({
+        photos: [photo], title: "Sepatu", price: "1000", locations: ["Surabaya"],
+        category: "vehicles", condition: "new", loops: 1, maxPosts: 1,
+      });
+    }
+  } finally {
+    for (const file of [pngAsJpg, jpegAsJfif, avif]) fs.rmSync(file, { force: true });
+  }
+});
+
+test("validatePayload rejects HEIC with a clear message", async () => {
+  const automation = service();
+  const heicHeader = Buffer.alloc(24);
+  heicHeader.writeUInt32BE(24, 0);
+  heicHeader.write("ftyp", 4, "latin1");
+  heicHeader.write("heic", 8, "latin1");
+  const file = tempPhoto("ai-image.heic", heicHeader);
+  try {
+    await assert.rejects(() => automation.validatePayload({
+      photos: [file], title: "Sepatu", price: "1000", locations: ["Surabaya"],
+      category: "vehicles", condition: "new", loops: 1,
+    }), /HEIC\/HEIF belum didukung/);
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+});
+
+test("uploadPhotos sends the real MIME type and matching extension", async () => {
+  const automation = service();
+  const file = tempPhoto("ai-image.jpg", TINY_PNG);
+  let uploaded = null;
+  automation.page = {
+    locator: () => ({
+      first: () => ({
+        waitFor: async () => {},
+        setInputFiles: async (files) => {
+          uploaded = files;
+        },
+      }),
+    }),
+  };
+  try {
+    await automation.uploadPhotos([file], "[1]");
+    assert.equal(uploaded.length, 1);
+    assert.equal(uploaded[0].name.endsWith(".png"), true);
+    assert.equal(uploaded[0].mimeType, "image/png");
+    assert.equal(uploaded[0].buffer.subarray(1, 4).toString(), "PNG");
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
 });
 
 test("fillLabel fills the label field and presses Enter to commit it", async () => {
@@ -533,7 +604,7 @@ test("postBatch pauses and requeues the active item when Facebook asks for login
   fs.rmSync(databasePath, { force: true });
 });
 
-test("postBatch caps the plan and records every item in the ledger", async () => {
+test("postBatch runs every planned posting and records each item in the ledger", async () => {
   const databasePath = path.join(
     os.tmpdir(),
     `automation-ledger-test-${process.pid}-${Date.now()}.sqlite`,
@@ -543,7 +614,10 @@ test("postBatch caps the plan and records every item in the ledger", async () =>
   const automation = service({ ledger });
 
   automation.validatePayload = async () => ({
-    photoPaths: ["/tmp/photo-1.jpg", "/tmp/photo-2.jpg", "/tmp/photo-3.jpg", "/tmp/photo-4.jpg"],
+    photoPaths: [
+      "/tmp/photo-1.jpg", "/tmp/photo-2.jpg", "/tmp/photo-3.jpg",
+      "/tmp/photo-4.jpg", "/tmp/photo-5.jpg", "/tmp/photo-6.jpg",
+    ],
     locations: ["60111", "JALAN A"],
     locationTargets: [
       { value: "60111", kind: "postal_code", city: "SURABAYA" },
@@ -559,7 +633,6 @@ test("postBatch caps the plan and records every item in the ledger", async () =>
     condition: "new",
     description: "",
     loops: 3,
-    maxPosts: 4,
     locationCity: "SURABAYA",
   });
   automation.checkLoginStatus = async () => true;
@@ -571,13 +644,13 @@ test("postBatch caps the plan and records every item in the ledger", async () =>
   assert.equal(result.cancelled, false);
   assert.ok(result.runId);
   const items = ledger.listItems(result.runId);
-  assert.equal(items.length, 4);
+  assert.equal(items.length, 6);
   assert.deepEqual(
     items.map(({ status }) => status),
-    ["PUBLISHED", "PUBLISHED", "PUBLISHED", "PUBLISHED"],
+    ["PUBLISHED", "PUBLISHED", "PUBLISHED", "PUBLISHED", "PUBLISHED", "PUBLISHED"],
   );
-  assert.deepEqual(result.summary.counts.PUBLISHED, 4);
-  assert.equal(result.summary.counts.total, 4);
+  assert.deepEqual(result.summary.counts.PUBLISHED, 6);
+  assert.equal(result.summary.counts.total, 6);
   ledger.close();
   fs.rmSync(databasePath, { force: true });
 });

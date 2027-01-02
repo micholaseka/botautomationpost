@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { stripListNumbering } from "./listing-utils.js";
 
 function escapeLike(value) {
   return value.replace(/[\\%_]/g, "\\$&");
@@ -47,16 +48,16 @@ function normalizeTransferKind(rawKind, value) {
 }
 
 function normalizeTransferRow(input = {}) {
-  const city = normalizeCityName(input.city);
-  const value = String(input.value ?? "").trim();
+  const city = normalizeCityName(stripListNumbering(input.city));
+  const value = stripListNumbering(input.value);
   if (!city && !value) return null;
   if (!city) throw new Error(`Kota wajib diisi untuk lokasi "${value}".`);
   return {
     city,
-    province: String(input.province ?? "").trim(),
+    province: stripListNumbering(input.province),
     value,
     kind: value ? normalizeTransferKind(input.kind, value) : "",
-    verifiedLabel: String(input.verifiedLabel ?? "").trim(),
+    verifiedLabel: stripListNumbering(input.verifiedLabel),
   };
 }
 

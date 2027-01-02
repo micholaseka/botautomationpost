@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.4 — 2027-01-02
+
+- Upload foto menerima gambar AI walau ekstensi tidak sesuai dengan isi file (misalnya `.jpg` berisi PNG/WebP), serta mendukung AVIF dan `.jfif`; MIME dan ekstensi dikirim sesuai isi asli.
+- Batas maksimal posting per run dan batas 150 putaran dihapus; semua rencana lokasi × putaran dijalankan.
+- Impor database lokasi otomatis menghapus awalan nomor seperti `1.`, `2)`, atau `No. 3.` dari kota, nilai lokasi, provinsi, dan label verifikasi.
+- Workflow rilis otomatis menaikkan tag patch (`v*.*.+1`) saat push ke `main`.
+
 ## 3.0.3 — 2026-12-28
 
 - Kartu **Database Lokasi** kini mendukung ekspor database lokasi ke CSV, XLSX, dan SQLite (`.db`).

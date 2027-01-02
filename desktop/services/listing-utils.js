@@ -1,18 +1,9 @@
 // Pure helpers for listing payloads. No browser or Electron dependency.
 
-export const DEFAULT_MAX_POSTS_PER_RUN = 100;
-export const MAX_POSTS = 200;
 export const MAX_TITLE_LENGTH = 99;
 export const SECONDS_PER_POSTING_ESTIMATE = 45;
 
-export function clampMaxPosts(value, fallback = DEFAULT_MAX_POSTS_PER_RUN) {
-  const parsed = Number.parseInt(value, 10);
-  if (!Number.isInteger(parsed) || parsed < 1) return fallback;
-  return Math.min(MAX_POSTS, parsed);
-}
-
-export function buildPostingPlan(locationTargets = [], loops = 1, maxPosts = DEFAULT_MAX_POSTS_PER_RUN) {
-  const limit = clampMaxPosts(maxPosts);
+export function buildPostingPlan(locationTargets = [], loops = 1) {
   const safeLoops = Math.max(1, Number.parseInt(loops, 10) || 1);
   const plan = [];
   for (let loop = 1; loop <= safeLoops; loop++) {
@@ -26,11 +17,25 @@ export function buildPostingPlan(locationTargets = [], loops = 1, maxPosts = DEF
     }
   }
   return {
-    plan: plan.slice(0, limit),
+    plan,
     planned: plan.length,
-    limit,
-    capped: plan.length > limit,
+    limit: plan.length,
+    capped: false,
   };
+}
+
+// Remove list numbering such as "1. ", "2) ", "(3) - ", or "No. 4."
+// from imported location text while preserving postal codes and "1.5"-style
+// numbers that are not list markers.
+export function stripListNumbering(value) {
+  let text = String(value ?? "").trim();
+  const pattern = /^(?:no\.?\s*)?\(?\d+\)?\s*[.):\-]\s*(?!\d)/i;
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(pattern, "").trim();
+  } while (text && text !== previous);
+  return text;
 }
 
 // Format a price for display with Indonesian thousands separators:
@@ -112,6 +117,54 @@ export function parseSpintax(text) {
       result.slice(0, match.index) + chosen + result.slice(match.index + match[0].length);
   }
   return result;
+}
+
+// Identify an image from its magic bytes instead of trusting the file
+// extension. AI-generated downloads often carry a .jpg name while the actual
+// bytes are PNG, WebP, or AVIF.
+export function detectPhotoFormat(bytes) {
+  if (!bytes || bytes.length < 3) return null;
+
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { format: "jpeg", mimeType: "image/jpeg", extension: ".jpg" };
+  }
+  if (
+    bytes.length >= 8 &&
+    bytes
+      .subarray(0, 8)
+      .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+  ) {
+    return { format: "png", mimeType: "image/png", extension: ".png" };
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes.subarray(0, 4).toString("latin1") === "RIFF" &&
+    bytes.subarray(8, 12).toString("latin1") === "WEBP"
+  ) {
+    return { format: "webp", mimeType: "image/webp", extension: ".webp" };
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes.subarray(4, 8).toString("latin1") === "ftyp"
+  ) {
+    const boxSize = bytes.readUInt32BE(0);
+    const end = Math.min(bytes.length, boxSize >= 12 ? boxSize : bytes.length);
+    const brands = bytes.subarray(8, end);
+    if (
+      brands.includes(Buffer.from("avif")) ||
+      brands.includes(Buffer.from("avis"))
+    ) {
+      return { format: "avif", mimeType: "image/avif", extension: ".avif" };
+    }
+    if (
+      brands.includes(Buffer.from("heic")) ||
+      brands.includes(Buffer.from("heix")) ||
+      brands.includes(Buffer.from("mif1"))
+    ) {
+      return { format: "heic", mimeType: "image/heic", extension: ".heic" };
+    }
+  }
+  return null;
 }
 
 export function estimateRunMinutes(totalPostings) {

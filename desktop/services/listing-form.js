@@ -1,5 +1,8 @@
 import { EventEmitter } from "events";
+import fs from "fs/promises";
+import path from "path";
 import { SELECTORS, UI_TEXT, marketplaceLabelButton } from "./selectors.js";
+import { detectPhotoFormat } from "./listing-utils.js";
 import {
   MARKETPLACE_CATEGORIES,
   MARKETPLACE_CONDITIONS,
@@ -16,7 +19,7 @@ export class ListingForm extends EventEmitter {
     this.emit("log", `${tag} Mengunggah foto...`, "info");
     const fileInput = this.page.locator(SELECTORS.photoInput).first();
     await fileInput.waitFor({ state: "attached", timeout: 20000 });
-    await fileInput.setInputFiles(photos);
+    await fileInput.setInputFiles(await this.preparePhotoUploads(photos));
 
     // Tidak menunggu proses upload selesai: form langsung diisi sambil foto
     // diproses Facebook. Pengecekan upload dilakukan sebelum langkah manual
@@ -26,6 +29,56 @@ export class ListingForm extends EventEmitter {
       `${tag} Foto dikirim. Melanjutkan mengisi formulir...`,
       "success",
     );
+  }
+
+  // Kirim MIME dan ekstensi sesuai isi file, bukan sekadar nama file. Ini
+  // mencegah foto AI ber-ekstensi .jpg yang sebenarnya PNG/WebP/AVIF ditolak
+  // Facebook atau dibaca dengan tipe yang salah.
+  async preparePhotoUploads(photos) {
+    const canonicalExtensions = {
+      jpeg: [".jpg", ".jpeg"],
+      png: [".png"],
+      webp: [".webp"],
+      avif: [".avif"],
+    };
+    const prepared = [];
+    for (const photoPath of photos) {
+      if (typeof photoPath !== "string") {
+        prepared.push(photoPath);
+        continue;
+      }
+      let detected = null;
+      try {
+        const header = Buffer.alloc(64);
+        const handle = await fs.open(photoPath, "r");
+        let bytesRead = 0;
+        try {
+          ({ bytesRead } = await handle.read(header, 0, header.length, 0));
+        } finally {
+          await handle.close();
+        }
+        detected = detectPhotoFormat(header.subarray(0, bytesRead));
+      } catch {
+        prepared.push(photoPath);
+        continue;
+      }
+      if (!detected) {
+        prepared.push(photoPath);
+        continue;
+      }
+      const extension = path.extname(photoPath).toLowerCase();
+      if (canonicalExtensions[detected.format]?.includes(extension)) {
+        prepared.push(photoPath);
+        continue;
+      }
+      const baseName = path.basename(photoPath, path.extname(photoPath));
+      prepared.push({
+        name: `${baseName}${detected.extension}`,
+        mimeType: detected.mimeType,
+        buffer: await fs.readFile(photoPath),
+      });
+    }
+    return prepared;
   }
 
   // Hanya menunggu kalau ada progress bar yang BENAR-BENAR terlihat.

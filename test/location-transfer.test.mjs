@@ -80,6 +80,42 @@ test("legacy wide CSV format is still importable", () => {
   );
 });
 
+test("import strips list numbering from city, value, and verified label", () => {
+  const csv = [
+    "Kota,Provinsi,Nilai,Jenis,Label Verifikasi",
+    "1. SURABAYA,Jawa Timur,1. 60111,Kode Pos,2. Surabaya Kota",
+    "2. MALANG,Jawa Timur,3. Jl. Mawar,Lokasi,4. Malang Kota",
+  ].join("\n");
+  const rows = parseCsvLocations(csv);
+  assert.deepEqual(rows, [
+    {
+      city: "SURABAYA",
+      province: "Jawa Timur",
+      value: "60111",
+      kind: "Kode Pos",
+      verifiedLabel: "Surabaya Kota",
+    },
+    {
+      city: "MALANG",
+      province: "Jawa Timur",
+      value: "Jl. Mawar",
+      kind: "Lokasi",
+      verifiedLabel: "Malang Kota",
+    },
+  ]);
+
+  const db = new LocationDatabase(makeDatabase());
+  const stats = db.importRows(rows, { replace: true });
+  assert.equal(stats.citiesAdded, 2);
+  assert.equal(stats.locationsAdded, 2);
+  assert.deepEqual(db.listCities().map((city) => city.name), ["MALANG", "SURABAYA"]);
+  const imported = db.listLocations({ limit: 10 }).find((row) => row.city === "SURABAYA");
+  assert.equal(imported.value, "60111");
+  assert.equal(imported.kind, "postal_code");
+  assert.equal(imported.verifiedLabel, "Surabaya Kota");
+  db.close();
+});
+
 test("DB export and import reads a valid SQLite location database", () => {
   const sourcePath = makeDatabase();
   const db = new LocationDatabase(sourcePath);

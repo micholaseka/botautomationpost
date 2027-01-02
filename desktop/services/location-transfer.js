@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import XLSX from "xlsx";
+import { stripListNumbering } from "./listing-utils.js";
 
 export const EXPORT_HEADERS = [
   "Kota",
@@ -139,10 +140,10 @@ function rowsFromLegacyMatrix(matrix) {
   const headers = matrix[0] || [];
   const records = [];
   for (let column = 0; column < headers.length; column += 2) {
-    const city = String(headers[column] ?? "").trim();
+    const city = stripListNumbering(headers[column]);
     if (!city) continue;
     for (const row of matrix.slice(2)) {
-      const value = String(row[column] ?? "").trim();
+      const value = stripListNumbering(row[column]);
       if (!value || value.toUpperCase() === "LOKASI") continue;
       records.push({
         city: city.toUpperCase(),
@@ -170,11 +171,11 @@ export function rowsFromMatrix(matrix = []) {
       const get = (key) =>
         headerMap[key] === undefined ? "" : String(row[headerMap[key]] ?? "").trim();
       const record = {
-        city: get("city"),
-        province: get("province"),
-        value: get("value"),
+        city: stripListNumbering(get("city")),
+        province: stripListNumbering(get("province")),
+        value: stripListNumbering(get("value")),
         kind: get("kind"),
-        verifiedLabel: get("verifiedLabel"),
+        verifiedLabel: stripListNumbering(get("verifiedLabel")),
       };
       if (!record.city && !record.value) continue;
       records.push(record);
@@ -240,11 +241,11 @@ export function readDbLocations(filePath) {
       )
       .all()
       .map((row) => ({
-        city: row.city,
-        province: row.province,
-        value: row.value ?? "",
+        city: stripListNumbering(row.city),
+        province: stripListNumbering(row.province),
+        value: stripListNumbering(row.value ?? ""),
         kind: row.kind ?? "",
-        verifiedLabel: row.verifiedLabel ?? "",
+        verifiedLabel: stripListNumbering(row.verifiedLabel ?? ""),
       }));
   } finally {
     db.close();

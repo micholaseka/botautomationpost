@@ -1,4 +1,3 @@
-const MAX_POSTS = 200;
 const MAX_TITLE_LENGTH = 99;
 
 const state = {
@@ -50,7 +49,6 @@ const els = {
   location: document.getElementById("location"),
   description: document.getElementById("description"),
   loops: document.getElementById("loops"),
-  maxPosts: document.getElementById("maxPosts"),
   showBrowser: document.getElementById("showBrowser"),
   alarmSongName: document.getElementById("alarmSongName"),
   alarmSongFile: document.getElementById("alarmSongFile"),
@@ -166,7 +164,6 @@ alarmAudio.loop = true;
 alarmAudio.preload = "auto";
 
 api?.getSettings?.().then((settings) => {
-  if (settings?.maxPosts && els.maxPosts) els.maxPosts.value = settings.maxPosts;
   if (els.showBrowser && typeof settings?.showBrowser === "boolean") {
     els.showBrowser.checked = settings.showBrowser;
   }
@@ -186,7 +183,6 @@ api?.getSecurityStatus?.().then((status) => {
 api?.onSecurityStatus?.((status) => {
   if (!status?.available) appendLog("SafeStorage tidak tersedia. Sesi login tidak akan disimpan.", "warn");
 });
-els.maxPosts?.addEventListener("change", () => api?.setMaxPosts?.(getMaxPosts()));
 els.showBrowser?.addEventListener("change", () => api?.setShowBrowser?.(els.showBrowser.checked));
 
 let MARKETPLACE_CATEGORY_TREE = {};
@@ -265,10 +261,21 @@ document.querySelectorAll('input[name="locationMode"]').forEach((input) =>
   input.addEventListener("change", loadLocationChoices),
 );
 
+function stripListNumbering(value) {
+  let text = String(value ?? "").trim();
+  const pattern = /^(?:no\.?\s*)?\(?\d+\)?\s*[.):\-]\s*(?!\d)/i;
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(pattern, "").trim();
+  } while (text && text !== previous);
+  return text;
+}
+
 function getLocations() {
   return els.location.value
     .split("/")
-    .map((value) => value.trim())
+    .map((value) => stripListNumbering(value))
     .filter(Boolean);
 }
 
@@ -363,16 +370,12 @@ async function loadLocationChoices(options = {}) {
   updatePairingInfo();
 }
 
-function getMaxPosts() {
-  return Math.max(1, Math.min(MAX_POSTS, Number.parseInt(els.maxPosts.value, 10) || 1));
-}
-
 function getPlannedPostings() {
   return getLocations().length * Math.max(1, Number.parseInt(els.loops.value, 10) || 1);
 }
 
 function getEffectivePostings() {
-  return Math.min(getPlannedPostings(), getMaxPosts());
+  return getPlannedPostings();
 }
 
 function estimateMinutes(total) {
@@ -423,8 +426,14 @@ function updateMetrics() {
   }
 }
 
+const PHOTO_FILE_PATTERN = /\.(jpe?g|jfif|png|webp|avif)$/i;
+
 function addPhotos(files) {
-  const imageFiles = files.filter((file) => file.type.startsWith("image/"));
+  // Some OS/file-manager combinations provide an empty MIME type, especially
+  // on drag & drop, so fall back to the extension.
+  const imageFiles = files.filter(
+    (file) => file.type?.startsWith("image/") || PHOTO_FILE_PATTERN.test(file.name || ""),
+  );
   if (!imageFiles.length) {
     appendLog("Hanya file gambar yang dapat ditambahkan.", "warn");
     return;
@@ -466,8 +475,7 @@ function renderPreviews() {
 function updatePairingInfo() {
   const locations = getLocations();
   const loops = Math.max(1, Number.parseInt(els.loops.value, 10) || 1);
-  const planned = locations.length * loops;
-  const effective = Math.min(planned, getMaxPosts());
+  const effective = locations.length * loops;
   updateMetrics();
 
   if (!state.photos.length) {
@@ -482,9 +490,8 @@ function updatePairingInfo() {
 
   const title = els.title.value.trim() || "(judul belum diisi)";
   const price = els.price.value.trim() || "(harga belum diisi)";
-  const capped = planned > effective ? ` (dibatasi dari ${planned})` : "";
   els.pairingDetail.textContent =
-    `${effective} posting${capped} · ${locations.length} lokasi × ${loops} putaran · estimasi ${estimateMinutes(effective)} menit · ${title} @ Rp${price}.`;
+    `${effective} posting · ${locations.length} lokasi × ${loops} putaran · estimasi ${estimateMinutes(effective)} menit · ${title} @ Rp${price}.`;
 }
 
 els.uploadArea.addEventListener("click", () => els.photosInput.click());
@@ -506,7 +513,6 @@ els.photosInput.addEventListener("change", () => {
 });
 els.location.addEventListener("input", updatePairingInfo);
 els.loops.addEventListener("input", updatePairingInfo);
-els.maxPosts.addEventListener("input", updatePairingInfo);
 els.title.addEventListener("input", updatePairingInfo);
 els.price.addEventListener("input", handlePriceInput);
 
@@ -677,13 +683,8 @@ function validateListing() {
   }
 
   const loops = Number.parseInt(els.loops.value, 10);
-  if (Number.isNaN(loops) || loops < 1 || loops > 150) {
-    return "Jumlah posting harus antara 1 sampai 150.";
-  }
-
-  const maxPosts = Number.parseInt(els.maxPosts.value, 10);
-  if (Number.isNaN(maxPosts) || maxPosts < 1 || maxPosts > MAX_POSTS) {
-    return `Batas posting per run harus antara 1 sampai ${MAX_POSTS}.`;
+  if (Number.isNaN(loops) || loops < 1) {
+    return "Jumlah putaran minimal 1.";
   }
 
   const effective = getEffectivePostings();
@@ -711,7 +712,6 @@ function buildListing() {
     locations: getLocations(),
     locationTargets: getSelectedTargets(),
     loops: Number.parseInt(els.loops.value, 10) || 1,
-    maxPosts: getMaxPosts(),
   };
 }
 
@@ -1667,10 +1667,9 @@ els.btnCloseBrowser.addEventListener("click", async () => {
 });
 
 async function startListing(listing) {
-  state.totalPosts = Math.min(
-    (listing.locationTargets?.length || listing.locations.length || 1) * listing.loops,
-    listing.maxPosts || getMaxPosts(),
-  );
+  state.totalPosts =
+    (listing.locationTargets?.length || listing.locations.length || 1) *
+    (Number.parseInt(listing.loops, 10) || 1);
   setPostingState(true);
   setProgress(0, state.totalPosts, `Menyiapkan ${state.totalPosts} formulir`);
   setStatus("busy", "Memulai batch…");

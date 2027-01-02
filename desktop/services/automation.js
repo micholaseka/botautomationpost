@@ -5,10 +5,7 @@ import {
   DEFAULT_CONFIG_PATH,
   loadLocationPriorities,
 } from "./location-selector.js";
-import {
-  clampMaxPosts,
-  DEFAULT_MAX_POSTS_PER_RUN,
-} from "./listing-utils.js";
+
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..", "..");
@@ -20,7 +17,6 @@ export class AutomationService extends RunController {
     sessionDirectory,
     safeStorage = null,
     ledger = null,
-    maxPostsPerRun = DEFAULT_MAX_POSTS_PER_RUN,
     locationConfigPath = DEFAULT_CONFIG_PATH,
     showBrowser = true,
     locations = null,
@@ -37,7 +33,6 @@ export class AutomationService extends RunController {
     this.mainPage = null;
     this.safeStorage = safeStorage;
     this.ledger = ledger;
-    this.maxPostsPerRun = clampMaxPosts(maxPostsPerRun);
     this.locationPriorities = loadLocationPriorities(locationConfigPath);
     // Chromium is always visible. This flag only decides whether its window
     // starts maximised or minimised; it never enables headless mode.

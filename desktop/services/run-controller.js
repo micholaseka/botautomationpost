@@ -1,10 +1,9 @@
 import fs from "fs/promises";
-import path from "path";
 import { BrowserSession } from "./browser-session.js";
 import {
   MAX_TITLE_LENGTH,
   buildPostingPlan,
-  clampMaxPosts,
+  detectPhotoFormat,
   parsePriceInput,
   parseSpintax,
   randomInt,
@@ -15,31 +14,7 @@ import {
 } from "./marketplace-fields.js";
 
 const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
-const PHOTO_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
-
-function photoSignatureMatches(extension, bytes) {
-  if (extension === ".jpg" || extension === ".jpeg") {
-    return (
-      bytes.length >= 3 &&
-      bytes[0] === 0xff &&
-      bytes[1] === 0xd8 &&
-      bytes[2] === 0xff
-    );
-  }
-  if (extension === ".png") {
-    return bytes
-      .subarray(0, 8)
-      .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  }
-  if (extension === ".webp") {
-    return (
-      bytes.length >= 12 &&
-      bytes.subarray(0, 4).toString() === "RIFF" &&
-      bytes.subarray(8, 12).toString() === "WEBP"
-    );
-  }
-  return false;
-}
+const PHOTO_HEADER_BYTES = 64;
 
 export class RunController extends BrowserSession {
   serializeRunItem(row) {
@@ -171,15 +146,14 @@ export class RunController extends BrowserSession {
       condition,
       description,
       loops,
-      maxPosts,
     } = listing;
     const resumeRunId = Number.parseInt(payload?.resumeRunId, 10) || null;
 
     let runId = resumeRunId;
     let plan;
     let planned;
-    let capped = false;
-    let limit = maxPosts;
+    const capped = false;
+    let limit = 0;
 
     if (runId) {
       if (!this.ledger) {
@@ -232,10 +206,9 @@ export class RunController extends BrowserSession {
         throw new Error("Minimal sertakan 1 foto produk untuk melanjutkan run.");
       }
     } else {
-      const built = buildPostingPlan(locationTargets, loops, maxPosts);
+      const built = buildPostingPlan(locationTargets, loops);
       plan = built.plan;
       planned = built.planned;
-      capped = built.capped;
       limit = built.limit;
       if (!plan.length) throw new Error("Tidak ada posting yang dapat dijalankan.");
       if (photoPaths.length < plan.length) {
@@ -268,7 +241,6 @@ export class RunController extends BrowserSession {
           condition,
           description,
           loops,
-          maxPosts: limit,
           locationTargets,
           locations: locationTargets.map((target) => target.value),
         },
@@ -606,22 +578,30 @@ export class RunController extends BrowserSession {
       if (typeof photoPath !== "string" || !photoPath.trim()) {
         throw new Error("Path foto tidak valid.");
       }
-      const extension = path.extname(photoPath).toLowerCase();
-      if (!PHOTO_EXTENSIONS.has(extension)) {
-        throw new Error("Format foto harus JPG, JPEG, PNG, atau WEBP.");
-      }
       try {
         const stat = await fs.stat(photoPath);
         if (!stat.isFile()) throw new Error("not-file");
         if (stat.size <= 0) throw new Error("empty");
         if (stat.size > MAX_PHOTO_BYTES) throw new Error("large");
         await fs.access(photoPath);
-        const header = await fs.readFile(photoPath, { encoding: null, flag: "r" });
-        if (!photoSignatureMatches(extension, header)) throw new Error("signature");
+        const header = Buffer.alloc(PHOTO_HEADER_BYTES);
+        const handle = await fs.open(photoPath, "r");
+        let bytesRead = 0;
+        try {
+          ({ bytesRead } = await handle.read(header, 0, header.length, 0));
+        } finally {
+          await handle.close();
+        }
+        const detected = detectPhotoFormat(header.subarray(0, bytesRead));
+        if (!detected) throw new Error("signature");
+        if (detected.format === "heic") throw new Error("heic");
       } catch (error) {
         if (error.message === "large") throw new Error("Ukuran foto maksimal 20 MB.");
         if (error.message === "empty") throw new Error("File foto kosong dan tidak dapat digunakan.");
-        if (error.message === "signature") throw new Error("Isi file foto tidak cocok dengan ekstensi.");
+        if (error.message === "heic")
+          throw new Error("Format foto HEIC/HEIF belum didukung. Simpan ulang foto sebagai JPG atau PNG.");
+        if (error.message === "signature")
+          throw new Error("Isi file foto tidak cocok dengan format gambar yang didukung (JPG, PNG, WEBP, atau AVIF).");
         throw new Error("Satu atau lebih foto tidak ditemukan atau tidak dapat dibaca. Pilih ulang foto produk.");
       }
     }
@@ -646,7 +626,6 @@ export class RunController extends BrowserSession {
     const subcategory = String(payload.subcategory || "").trim();
     const condition = String(payload.condition || "").trim();
     const loops = Number.parseInt(payload.loops, 10);
-    const maxPosts = clampMaxPosts(payload.maxPosts ?? this.maxPostsPerRun, this.maxPostsPerRun);
 
     if (!title) throw new Error("Judul produk wajib diisi.");
     if (title.length > MAX_TITLE_LENGTH)
@@ -673,8 +652,8 @@ export class RunController extends BrowserSession {
     }
     if (condition && !MARKETPLACE_CONDITIONS[condition])
       throw new Error("Pilih kondisi barang dari daftar yang tersedia.");
-    if (!Number.isInteger(loops) || loops < 1 || loops > 150)
-      throw new Error("Jumlah posting harus antara 1 sampai 150.");
+    if (!Number.isInteger(loops) || loops < 1)
+      throw new Error("Jumlah putaran minimal 1.");
     return {
       photoPaths,
       locations: locationTargets.map((target) => target.value),
@@ -690,7 +669,6 @@ export class RunController extends BrowserSession {
       description: String(payload.description || "").trim(),
       locationCity: String(payload.locationCity || "").trim(),
       loops,
-      maxPosts,
     };
   }
 

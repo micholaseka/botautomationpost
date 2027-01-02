@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildPostingPlan,
-  clampMaxPosts,
   estimateRunMinutes,
   formatPriceInput,
   parsePriceInput,
+  stripListNumbering,
 } from "../desktop/services/listing-utils.js";
 
 test("formatPriceInput adds Indonesian thousands separators", () => {
@@ -42,23 +42,15 @@ test("parsePriceInput rejects empty and non-numeric input", () => {
   assert.equal(parsePriceInput(null), "");
 });
 
-test("clampMaxPosts applies a safe default and hard ceiling", () => {
-  assert.equal(clampMaxPosts(undefined, 100), 100);
-  assert.equal(clampMaxPosts(0, 100), 100);
-  assert.equal(clampMaxPosts("25", 100), 25);
-  assert.equal(clampMaxPosts(1000), 200);
-  assert.equal(clampMaxPosts(5000, 100), 200);
-});
-
-test("buildPostingPlan orders loops then locations and caps the total", () => {
+test("buildPostingPlan orders loops then locations without a posting limit", () => {
   const targets = [
     { value: "60111", kind: "postal_code", city: "SURABAYA" },
     { value: "JALAN A", kind: "location", city: "SURABAYA" },
   ];
-  const result = buildPostingPlan(targets, 3, 4);
+  const result = buildPostingPlan(targets, 3);
   assert.equal(result.planned, 6);
-  assert.equal(result.capped, true);
-  assert.equal(result.plan.length, 4);
+  assert.equal(result.capped, false);
+  assert.equal(result.plan.length, 6);
   assert.deepEqual(
     result.plan.map(({ value, loop }) => ({ value, loop })),
     [
@@ -66,8 +58,20 @@ test("buildPostingPlan orders loops then locations and caps the total", () => {
       { value: "JALAN A", loop: 1 },
       { value: "60111", loop: 2 },
       { value: "JALAN A", loop: 2 },
+      { value: "60111", loop: 3 },
+      { value: "JALAN A", loop: 3 },
     ],
   );
+});
+
+test("stripListNumbering removes numbered list prefixes and keeps real values", () => {
+  assert.equal(stripListNumbering("1. Surabaya"), "Surabaya");
+  assert.equal(stripListNumbering("2) Malang"), "Malang");
+  assert.equal(stripListNumbering("10. Jl. Mawar"), "Jl. Mawar");
+  assert.equal(stripListNumbering("No. 3. Kediri"), "Kediri");
+  assert.equal(stripListNumbering("60111"), "60111");
+  assert.equal(stripListNumbering("1.5 km"), "1.5 km");
+  assert.equal(stripListNumbering("Surabaya"), "Surabaya");
 });
 
 test("estimateRunMinutes gives a positive estimate", () => {
